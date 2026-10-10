@@ -12,9 +12,9 @@ export function requireCatalogPermission(permission: CatalogPermission): Request
       const user = await getOrCreateLocalUser(req);
       if (!user) return res.status(401).json({ error: "Unauthorized" });
       const membership = await getMembership(user.id, organizationId);
-      if (!membership) return res.status(403).json({ error: "Organization access denied" });
-      if (!(await hasModuleEntitlement(organizationId, "finance" as ModuleKey))) {
-        return res.status(403).json({ error: "Module is not enabled" });
+      if (!membership || membership.status !== "ACTIVE") return res.status(403).json({ error: "Organization access denied" });
+      if (!(await hasModuleEntitlement(organizationId, "catalog" as ModuleKey))) {
+        return res.status(403).json({ error: "Module is locked", moduleKey: "catalog", upgradeRequired: true });
       }
       if (!hasCatalogPermission(membership, permission)) return res.status(403).json({ error: "Permission denied" });
       res.locals.partyUser = user;

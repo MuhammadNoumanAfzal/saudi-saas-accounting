@@ -10,12 +10,12 @@ import type { UserPreferencesDensity } from './userPreferencesDensity';
 import type { UserPreferencesLanguage } from './userPreferencesLanguage';
 
 export interface UserPreferences {
+  /** @nullable */
+  currentBranchId?: string | null;
   language: UserPreferencesLanguage;
   appearance: UserPreferencesAppearance;
   density: UserPreferencesDensity;
   sidebarCollapsed: boolean;
   /** @nullable */
   currentOrganizationId?: string | null;
-  /** @nullable */
-  currentBranchId?: string | null;
 }

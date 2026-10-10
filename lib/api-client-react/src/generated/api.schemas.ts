@@ -101,6 +101,10 @@ export interface Organization {
   numberFormat?: OrganizationNumberFormat;
   invoiceLanguage?: OrganizationInvoiceLanguage;
   onboardingCompleted?: boolean;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
   onboardingCurrentStep?: number;
   createdAt?: string;
 }
@@ -189,6 +193,10 @@ export interface OrganizationInput {
   numberFormat?: OrganizationInputNumberFormat;
   invoiceLanguage?: OrganizationInputInvoiceLanguage;
   onboardingCompleted?: boolean;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
   onboardingCurrentStep?: number;
 }
 
@@ -207,11 +215,10 @@ export const OrganizationMembershipRole = {
 } as const;
 
 export interface OrganizationMembership {
-  organization: Organization;
-  role: OrganizationMembershipRole;
   /** @nullable */
   branchId?: string | null;
-  status?: string;
+  organization: Organization;
+  role: OrganizationMembershipRole;
 }
 
 export type UserPreferencesLanguage = typeof UserPreferencesLanguage[keyof typeof UserPreferencesLanguage];
@@ -240,14 +247,14 @@ export const UserPreferencesDensity = {
 } as const;
 
 export interface UserPreferences {
+  /** @nullable */
+  currentBranchId?: string | null;
   language: UserPreferencesLanguage;
   appearance: UserPreferencesAppearance;
   density: UserPreferencesDensity;
   sidebarCollapsed: boolean;
   /** @nullable */
   currentOrganizationId?: string | null;
-  /** @nullable */
-  currentBranchId?: string | null;
 }
 
 export interface CurrentSession {
@@ -282,14 +289,14 @@ export const UserPreferencesInputDensity = {
 } as const;
 
 export interface UserPreferencesInput {
+  /** @nullable */
+  currentBranchId?: string | null;
   language?: UserPreferencesInputLanguage;
   appearance?: UserPreferencesInputAppearance;
   density?: UserPreferencesInputDensity;
   sidebarCollapsed?: boolean;
   /** @nullable */
   currentOrganizationId?: string | null;
-  /** @nullable */
-  currentBranchId?: string | null;
 }
 
 export type DashboardSummaryRecentTransactionsItem = {
@@ -472,6 +479,16 @@ export type ModuleDefinitionKey = typeof ModuleDefinitionKey[keyof typeof Module
 
 export const ModuleDefinitionKey = {
   finance: 'finance',
+  sales: 'sales',
+  purchases: 'purchases',
+  catalog: 'catalog',
+  accounting: 'accounting',
+  reports: 'reports',
+  zatca: 'zatca',
+  inventory: 'inventory',
+  banking: 'banking',
+  users: 'users',
+  branches: 'branches',
   fleet: 'fleet',
   projects: 'projects',
   assets: 'assets',
@@ -1075,6 +1092,8 @@ export type InvoiceInputInvoiceType = typeof InvoiceInputInvoiceType[keyof typeo
 export const InvoiceInputInvoiceType = {
   STANDARD: 'STANDARD',
   SIMPLIFIED: 'SIMPLIFIED',
+  CREDIT_NOTE: 'CREDIT_NOTE',
+  DEBIT_NOTE: 'DEBIT_NOTE',
 } as const;
 
 export interface InvoiceInput {
@@ -1133,7 +1152,29 @@ export type InvoiceInvoiceType = typeof InvoiceInvoiceType[keyof typeof InvoiceI
 export const InvoiceInvoiceType = {
   STANDARD: 'STANDARD',
   SIMPLIFIED: 'SIMPLIFIED',
+  CREDIT_NOTE: 'CREDIT_NOTE',
+  DEBIT_NOTE: 'DEBIT_NOTE',
 } as const;
+
+/**
+ * @nullable
+ */
+export type InvoiceOriginalInvoice = {
+  id?: string;
+  invoiceNumber?: string;
+  invoiceType?: string;
+} | null;
+
+export type InvoiceLinkedNotesItem = {
+  id: string;
+  invoiceNumber: string;
+  invoiceType: string;
+  issueDate: string;
+  totalAmount: string;
+  status: string;
+  /** @nullable */
+  adjustmentReason?: string | null;
+};
 
 export type InvoiceStatus = typeof InvoiceStatus[keyof typeof InvoiceStatus];
 
@@ -1141,6 +1182,8 @@ export type InvoiceStatus = typeof InvoiceStatus[keyof typeof InvoiceStatus];
 export const InvoiceStatus = {
   DRAFT: 'DRAFT',
   ISSUED: 'ISSUED',
+  SUBMITTED: 'SUBMITTED',
+  CLEARED: 'CLEARED',
   PAID: 'PAID',
   PARTIALLY_PAID: 'PARTIALLY_PAID',
   OVERDUE: 'OVERDUE',
@@ -1152,6 +1195,16 @@ export interface Invoice {
   organizationId: string;
   invoiceNumber: string;
   invoiceType: InvoiceInvoiceType;
+  /** @nullable */
+  originalInvoiceId?: string | null;
+  /** @nullable */
+  billingReference?: string | null;
+  /** @nullable */
+  adjustmentReason?: string | null;
+  /** @nullable */
+  originalInvoice?: InvoiceOriginalInvoice;
+  /** @maxItems 100 */
+  linkedNotes?: InvoiceLinkedNotesItem[];
   /** @nullable */
   quotationId?: string | null;
   customerId: string;
@@ -1472,6 +1525,13 @@ export interface AccountListResponse {
 
 export interface JournalEntryLineInput {
   accountId: string;
+  /**
+     * Required for manual AR (10300) and AP (20100) lines.
+     * @nullable
+     */
+  partyId?: string | null;
+  /** @pattern ^[A-Z]{3}$ */
+  statementCurrency?: string;
   /** @nullable */
   description?: string | null;
   debit?: string;
@@ -1486,6 +1546,9 @@ export interface JournalEntryLine {
   accountCode?: string | null;
   /** @nullable */
   accountName?: string | null;
+  /** @nullable */
+  partyId?: string | null;
+  statementCurrency?: string;
   /** @nullable */
   description?: string | null;
   debit: string;
@@ -1508,7 +1571,18 @@ export interface JournalEntryInput {
   lines: JournalEntryLineInput[];
 }
 
+/**
+ * @nullable
+ */
+export type JournalEntryReversal = {
+  id: string;
+  entryNumber: string;
+  status: string;
+} | null;
+
 export interface JournalEntry {
+  /** @nullable */
+  reversal?: JournalEntryReversal;
   id: string;
   organizationId: string;
   entryNumber: string;
@@ -1733,6 +1807,88 @@ export type PartyCityParameter = string;
 
 export type PartyTagParameter = string;
 
+export type GetAdvancedCustomerStatementParams = {
+customerId: string;
+startDate?: string;
+endDate?: string;
+/**
+ * @pattern ^[A-Z]{3}$
+ */
+currency?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: number;
+/**
+ * @minimum 1
+ */
+overduePage?: number;
+/**
+ * @minimum 1
+ */
+unappliedPage?: number;
+branchId?: string;
+format?: GetAdvancedCustomerStatementFormat;
+};
+
+export type GetAdvancedCustomerStatementFormat = typeof GetAdvancedCustomerStatementFormat[keyof typeof GetAdvancedCustomerStatementFormat];
+
+
+export const GetAdvancedCustomerStatementFormat = {
+  json: 'json',
+  csv: 'csv',
+  xlsx: 'xlsx',
+  pdf: 'pdf',
+} as const;
+
+export type GetAdvancedCustomerStatement200One = { [key: string]: unknown };
+
+export type GetAdvancedSupplierStatementParams = {
+supplierId: string;
+startDate?: string;
+endDate?: string;
+/**
+ * @pattern ^[A-Z]{3}$
+ */
+currency?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: number;
+/**
+ * @minimum 1
+ */
+overduePage?: number;
+/**
+ * @minimum 1
+ */
+unappliedPage?: number;
+branchId?: string;
+format?: GetAdvancedSupplierStatementFormat;
+};
+
+export type GetAdvancedSupplierStatementFormat = typeof GetAdvancedSupplierStatementFormat[keyof typeof GetAdvancedSupplierStatementFormat];
+
+
+export const GetAdvancedSupplierStatementFormat = {
+  json: 'json',
+  csv: 'csv',
+  xlsx: 'xlsx',
+  pdf: 'pdf',
+} as const;
+
+export type GetAdvancedSupplierStatement200One = { [key: string]: unknown };
+
 export type GetCustomersParams = {
 search?: PartySearchParameter;
 /**
@@ -1880,6 +2036,34 @@ export const ListInvoicesInvoiceType = {
   SIMPLIFIED: 'SIMPLIFIED',
 } as const;
 
+export type CreateLinkedInvoiceNoteBodyNoteType = typeof CreateLinkedInvoiceNoteBodyNoteType[keyof typeof CreateLinkedInvoiceNoteBodyNoteType];
+
+
+export const CreateLinkedInvoiceNoteBodyNoteType = {
+  CREDIT_NOTE: 'CREDIT_NOTE',
+  DEBIT_NOTE: 'DEBIT_NOTE',
+} as const;
+
+export type CreateLinkedInvoiceNoteBody = {
+  noteType: CreateLinkedInvoiceNoteBodyNoteType;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  reason: string;
+  idempotencyKey: string;
+  /**
+     * @maximum 100
+     * @exclusiveMinimum 0
+     */
+  percentage?: number;
+  /**
+     * @minItems 1
+     * @maxItems 200
+     */
+  items?: InvoiceItemInput[];
+};
+
 export type ListPurchaseBillsParams = {
 search?: string;
 status?: ListPurchaseBillsStatus;
@@ -1953,6 +2137,24 @@ page?: number;
  * @maximum 100
  */
 pageSize?: number;
+};
+
+export type ReverseManualJournalBody = {
+  entryDate: string;
+  /**
+     * @minLength 5
+     * @maxLength 1000
+     */
+  reason: string;
+};
+
+export type CheckJournalPostingPeriodParams = {
+entryDate: string;
+postingDate?: string;
+};
+
+export type CheckJournalPostingPeriod200 = {
+  allowed: boolean;
 };
 
 export type GetProfitAndLossParams = {

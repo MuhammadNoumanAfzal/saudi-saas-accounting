@@ -19,12 +19,13 @@ export function requireFinancePartyPermission(permission: PartyPermission): Requ
         return;
       }
       const membership = await getMembership(user.id, organizationId);
-      if (!membership) {
+      if (!membership || membership.status !== "ACTIVE") {
         res.status(403).json({ error: "Organization access denied" });
         return;
       }
-      if (!(await hasModuleEntitlement(organizationId, "finance" as ModuleKey))) {
-        res.status(403).json({ error: "Module is not enabled" });
+      const moduleKey = permission.startsWith('suppliers.') || String(req.params.role || "").startsWith("supplier") ? "purchases" : "sales";
+      if (!(await hasModuleEntitlement(organizationId, moduleKey as ModuleKey))) {
+        res.status(403).json({ error: "Module is locked", moduleKey, upgradeRequired: true });
         return;
       }
       const requested = (req.params.role === "suppliers" || req.params.role === "supplier")
@@ -58,12 +59,13 @@ export function requireAnyFinancePartyPermission(permissions: PartyPermission[])
         return;
       }
       const membership = await getMembership(user.id, organizationId);
-      if (!membership) {
+      if (!membership || membership.status !== "ACTIVE") {
         res.status(403).json({ error: "Organization access denied" });
         return;
       }
-      if (!(await hasModuleEntitlement(organizationId, "finance" as ModuleKey))) {
-        res.status(403).json({ error: "Module is not enabled" });
+      const moduleKey = String(req.params.role || "").startsWith("supplier") ? "purchases" : "sales";
+      if (!(await hasModuleEntitlement(organizationId, moduleKey as ModuleKey))) {
+        res.status(403).json({ error: "Module is locked", moduleKey, upgradeRequired: true });
         return;
       }
       if (!permissions.some((permission) => hasPartyPermission(membership, permission))) {

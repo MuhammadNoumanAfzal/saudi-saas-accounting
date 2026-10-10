@@ -16,9 +16,10 @@ export const showAlert = {
       },
     });
   },
-  error: (title: string, text?: string) => {
+  error: (title: string, text?: string, target?: HTMLElement) => {
     return Swal.fire({
       icon: 'error',
+      ...(target ? {target} : {}),
       title,
       text,
       confirmButtonColor: '#ef4444',
@@ -40,12 +41,13 @@ export const showAlert = {
       },
     });
   },
-  confirm: async (title: string, text: string, confirmButtonText: string = 'Yes, confirm', cancelButtonText: string = 'Cancel') => {
+  confirm: async (title: string, text: string, confirmButtonText: string = 'Yes, confirm', cancelButtonText: string = 'Cancel', target?: HTMLElement) => {
     const result = await Swal.fire({
       title,
       text,
       icon: 'question',
       showCancelButton: true,
+      ...(target ? {target} : {}),
       confirmButtonColor: '#176752',
       cancelButtonColor: '#6b7280',
       confirmButtonText,
@@ -76,4 +78,3 @@ export const showAlert = {
     return Toast.fire({ icon, title });
   }
 };
-

@@ -10,6 +10,15 @@ import { getAuthenticatedClerkUserId } from "../middlewares/auth";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+// Legacy objects have no trusted tenant/branch ownership record. Never infer it from a caller's path.
+router.use('/storage/objects', (req,res) => {
+  if(!getAuthenticatedClerkUserId(req))return void res.status(401).json({error:'Unauthorized'});
+  res.status(403).json({error:'Legacy private attachments are unavailable until verified ownership is registered.'});
+});
+router.use('/storage/uploads/request-url', (req,res) => {
+  if(!getAuthenticatedClerkUserId(req))return void res.status(401).json({error:'Unauthorized'});
+  res.status(503).json({error:'Unscoped uploads are disabled. Tenant-bound attachment registration is required.'});
+});
 
 function hasAuthenticatedSession(
   req: Request,
@@ -75,6 +84,9 @@ router.get(
     try {
       const raw = req.params.filePath;
       const filePath = Array.isArray(raw) ? raw.join('/') : raw;
+      if(!filePath||filePath.includes('..')||filePath.includes('\\')||filePath.includes('\0')){
+        res.status(400).json({error:'Invalid public asset path'});return;
+      }
       const file = await objectStorageService.searchPublicObject(filePath);
       if (!file) {
         res.status(404).json({ error: 'File not found' });
@@ -85,6 +97,8 @@ router.get(
 
       res.status(response.status);
       response.headers.forEach((value, key) => res.setHeader(key, value));
+      res.setHeader('X-Content-Type-Options','nosniff');
+      res.setHeader('Content-Disposition','attachment');
 
       if (response.body) {
         const nodeStream = Readable.fromWeb(

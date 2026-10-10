@@ -3,12 +3,15 @@ import { ShieldCheck, Zap, QrCode, CheckCircle2, AlertTriangle } from 'lucide-re
 
 interface ZatcaKpiCardsProps {
   csidActive: boolean;
+  productionCsidActive?: boolean;
   envMode: 'sandbox' | 'production';
   testPassed?: boolean;
 }
 
-export function ZatcaKpiCards({ csidActive, envMode, testPassed }: ZatcaKpiCardsProps) {
+export function ZatcaKpiCards({ csidActive, productionCsidActive, envMode, testPassed }: ZatcaKpiCardsProps) {
   const { t } = useTranslation();
+  const csidTitle = productionCsidActive ? t('Production CSID', 'شهادة الإنتاج') : csidActive ? t('Compliance CSID', 'شهادة الامتثال') : t('Onboard Needed', 'مطلوب التوثيق');
+  const csidSubtitle = productionCsidActive ? t('Ready for live signing', 'جاهز للتوقيع الحي') : csidActive ? t('Compliance certificate issued', 'تم إصدار شهادة الامتثال') : t('No certificate issued', 'لم يتم إصدار شهادة');
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print:grid-cols-4">
@@ -26,11 +29,11 @@ export function ZatcaKpiCards({ csidActive, envMode, testPassed }: ZatcaKpiCards
         </div>
         <div className="mt-3 flex items-baseline gap-2">
           <span className={`text-xl font-black tracking-tight ${csidActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600'}`}>
-            {csidActive ? t('Active & Stamp', 'مفعّلة وموثّقة') : t('Onboard Needed', 'مطلوب التوثيق')}
+            {csidTitle}
           </span>
         </div>
         <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground border-t border-border/50 pt-2">
-          <span>{csidActive ? t('ECDSA secp256k1', 'توقيع مشفّر ECDSA') : t('No certificate issued', 'لم يتم إصدار شهادة')}</span>
+          <span>{csidSubtitle}</span>
           <span className={`font-semibold ${csidActive ? 'text-emerald-600' : 'text-amber-600'}`}>
             {csidActive ? '● Valid' : '○ Pending'}
           </span>

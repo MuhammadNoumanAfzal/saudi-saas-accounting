@@ -3,22 +3,28 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { db, auditLogsTable, usersTable } from "@workspace/db";
 import { requireAuthentication } from "../middlewares/auth";
 import { requireModule } from "../middlewares/moduleEntitlement";
+import {redactSecurityFields} from '../lib/securityRedaction';
 
 const router: IRouter = Router();
 router.use(requireAuthentication);
-router.use("/organizations/:organizationId", requireModule("finance"));
+router.use("/organizations/:organizationId", requireModule("reports", ['/audit-logs']));
 
 const getOrgId = (req: any) => String(req.params.organizationId);
 
 router.get("/organizations/:organizationId/audit-logs", async (req, res) => {
   try {
+    const member=res.locals.partyMembership;
+    if(!['owner','admin','accountant','viewer'].includes(member?.role))return void res.status(403).json({error:'Audit access denied'});
+    if(member?.branchId&&!['owner','admin'].includes(member.role))return void res.status(403).json({error:'Organization-wide audit history is not available to branch-assigned users.'});
     const organizationId = getOrgId(req);
     const search = req.query.search ? String(req.query.search).trim() : "";
     const entityType = req.query.entityType ? String(req.query.entityType).trim() : "";
     const action = req.query.action ? String(req.query.action).trim() : "";
 
-    const page = Math.max(1, Number(req.query.page || 1));
-    const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize || 25)));
+    const page = Number(req.query.page || 1);
+    const pageSize = Number(req.query.pageSize || 25);
+    if(!Number.isSafeInteger(page)||page<1||page>100000||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>100)return void res.status(400).json({error:'Invalid audit pagination'});
+    if(search.length>100||entityType.length>100||action.length>100)return void res.status(400).json({error:'Audit filters are too long'});
     const offset = (page - 1) * pageSize;
 
     const conditions = [eq(auditLogsTable.organizationId, organizationId)];
@@ -80,17 +86,18 @@ router.get("/organizations/:organizationId/audit-logs", async (req, res) => {
       entityType: r.entityType,
       entityId: r.entityId,
       actorName: r.actorName || "System / Admin",
-      previousValues: r.previousValues || null,
-      newValues: r.newValues || null,
+      previousValues: redactSecurityFields(r.previousValues || null),
+      newValues: redactSecurityFields(r.newValues || null),
       ipAddress: r.ipAddress,
       userAgent: r.userAgent,
       createdAt: r.createdAt.toISOString(),
     }));
 
+    res.set('Cache-Control','private, no-store');
     return res.json(items);
   } catch (err: any) {
     console.error("[Audit Logs API] Error listing audit logs:", err);
-    return res.status(500).json({ error: "Failed to list audit logs", message: err.message });
+    return res.status(500).json({ error: "Failed to list audit logs" });
   }
 });
 

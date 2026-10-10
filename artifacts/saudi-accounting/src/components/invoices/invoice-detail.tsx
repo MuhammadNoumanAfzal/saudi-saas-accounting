@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useTranslation, Button } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
+import { usePlanAccess } from '@/hooks/use-plan-access';
+import { Lock } from 'lucide-react';
 import { 
   useGetCurrentSession, 
   useGetInvoice, 
@@ -17,7 +19,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { 
   ArrowLeft, 
   ArrowRight, 
-  Printer, 
+  Download,
   CheckCircle2, 
   XCircle, 
   Clock, 
@@ -30,6 +32,16 @@ import {
   MapPin,
   Hash
 } from 'lucide-react';
+type PaymentBankAccount = {
+  id: string;
+  accountCode: string;
+  name: string;
+  accountType?: string | null;
+  balance?: string | number | null;
+};
+
+type LinkedDocument = { id: string; invoiceNumber: string; invoiceType: string; status: string;
+  totalAmount: string; issueDate: string; adjustmentReason?: string | null };
 
 export function InvoiceDetail({ id }: { id: string }) {
   const { t, isRtl } = useTranslation();
@@ -37,14 +49,27 @@ export function InvoiceDetail({ id }: { id: string }) {
   const { data: session } = useGetCurrentSession();
   const rawOrgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
   const orgId = rawOrgId || '';
+  const planAccess = usePlanAccess(orgId);
+  const canPdf = planAccess.data?.features.includes('server_pdfs') ?? false;
+  const canNote = planAccess.data?.features.includes('credit_debit_notes') ?? false;
   const org = session?.organizations?.find(o => o.organization.id === orgId)?.organization || session?.organizations?.[0]?.organization;
   const queryClient = useQueryClient();
 
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [zatcaSubmitting, setZatcaSubmitting] = useState(false);
+  const [pdfDownloading, setPdfDownloading] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
+  const [paymentAttempt, setPaymentAttempt] = useState<{payload:string;key:string}|null>(null);
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [paymentAccountCode, setPaymentAccountCode] = useState('10200');
+  const [paymentAccounts, setPaymentAccounts] = useState<PaymentBankAccount[]>([]);
+  const [noteType, setNoteType] = useState<'CREDIT_NOTE' | 'DEBIT_NOTE' | null>(null);
+  const [noteReason, setNoteReason] = useState('');
+  const [notePercentage, setNotePercentage] = useState('100');
+  const [creatingNote, setCreatingNote] = useState(false);
+  const [noteRequestKey, setNoteRequestKey] = useState(() => crypto.randomUUID());
 
   const { data: fetchedInvoice, isLoading, refetch } = useGetInvoice(orgId, id, {
     query: {
@@ -54,18 +79,58 @@ export function InvoiceDetail({ id }: { id: string }) {
   });
 
   const invoice = (fetchedInvoice && (fetchedInvoice as any).id) ? fetchedInvoice : null;
+  const linkedInvoice = invoice as (NonNullable<typeof invoice> & { originalInvoiceId?: string | null;
+    billingReference?: string | null; adjustmentReason?: string | null; outstandingAmount?: string; remainingCreditAmount?: string;
+    linkedNotes?: LinkedDocument[]; originalInvoice?: Pick<LinkedDocument, 'id' | 'invoiceNumber'> | null }) | null;
+
+  const handleCreateNote = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!noteType || !noteReason.trim() || creatingNote) return;
+    setCreatingNote(true);
+    try {
+      const created = await customFetch<{ id: string }>(`/api/organizations/${orgId}/invoices/${id}/notes`, {
+        method: 'POST', responseType: 'json', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ noteType, reason: noteReason.trim(), percentage: Number(notePercentage), idempotencyKey: noteRequestKey }),
+      });
+      await queryClient.invalidateQueries({ queryKey: getGetInvoiceQueryKey(orgId, id) });
+      await queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
+      setNoteType(null);
+      setNoteReason('');
+      setNotePercentage('100');
+      setNoteRequestKey(crypto.randomUUID());
+      setLocation(`/finance/invoices/${created.id}`);
+    } catch (error) {
+      showAlert.error('Could not create note', getErrorMessage(error, 'Please refresh and try again.'));
+    } finally { setCreatingNote(false); }
+  };
 
   const { mutateAsync: updateStatus } = useUpdateInvoiceStatus();
+  useEffect(() => {
+    const loadPaymentAccounts = async () => {
+      if (!orgId) return;
+      try {
+        const data = await customFetch<{ accounts: PaymentBankAccount[] }>(`/api/organizations/${orgId}/banking/accounts`, { responseType: 'json' });
+        const activeAccounts = (data?.accounts || []).filter((account) => String((account as any).status || 'ACTIVE') === 'ACTIVE');
+        setPaymentAccounts(activeAccounts);
+        if (activeAccounts.length && !activeAccounts.some((account) => account.accountCode === paymentAccountCode)) {
+          setPaymentAccountCode(activeAccounts[0].accountCode);
+        }
+      } catch {
+        setPaymentAccounts([]);
+      }
+    };
+    void loadPaymentAccounts();
+  }, [orgId]);
 
   const handleStatusChange = async (newStatus: string) => {
     const isPaid = newStatus === 'PAID';
     const isCancelled = newStatus === 'CANCELLED';
 
-    const confirmTitle = isPaid 
+    const confirmTitle = newStatus === 'ISSUED' ? 'Issue document?' : isPaid
       ? t('Record Payment?', 'هل تريد تسجيل السداد؟')
       : t('Cancel Invoice?', 'هل تريد إلغاء الفاتورة؟');
 
-    const confirmMessage = isPaid
+    const confirmMessage = newStatus === 'ISSUED' ? 'Issue this document and post its accounting entries?' : isPaid
       ? t('This will mark the invoice as PAID and post journal entries to your General Ledger.', 'سيتم تحديد الفاتورة كمدفوعة وتسجيل قيود السداد في دفتر الاستاد.')
       : t('This will void the tax invoice. Are you sure?', 'سيتم إلغاء هذه الفاتورة الضريبية. هل أنت تأكد؟');
 
@@ -81,6 +146,7 @@ export function InvoiceDetail({ id }: { id: string }) {
       });
       await refetch();
       queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
+      if (linkedInvoice?.originalInvoiceId) queryClient.invalidateQueries({ queryKey: getGetInvoiceQueryKey(orgId, linkedInvoice.originalInvoiceId) });
       
       if (isPaid) {
         showAlert.success(
@@ -112,13 +178,17 @@ export function InvoiceDetail({ id }: { id: string }) {
     }
     try {
       setUpdatingStatus(true);
+      const payload=JSON.stringify({amount:paymentAmount,referenceNumber:paymentReference||undefined,paymentDate:paymentDate?new Date(paymentDate).toISOString():undefined,accountCode:paymentAccountCode});
+      const key=paymentAttempt?.payload===payload?paymentAttempt.key:crypto.randomUUID();
+      setPaymentAttempt({payload,key});
       await customFetch(`/api/organizations/${orgId}/invoices/${id}/payments`, {
         method: 'POST',
         responseType: 'json',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount, referenceNumber: paymentReference || undefined, paymentDate: paymentDate ? new Date(paymentDate).toISOString() : undefined, method: 'BANK_TRANSFER', accountCode: '10200' })
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+        body: payload
       });
       setPaymentOpen(false);
+      setPaymentAttempt(null);
       setPaymentAmount('');
       setPaymentReference('');
       await refetch();
@@ -131,153 +201,81 @@ export function InvoiceDetail({ id }: { id: string }) {
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handleSubmitToZatca = async () => {
+    if (!orgId || !id || !invoice) return;
+    if (String(invoice.invoiceType).includes('NOTE') && !linkedInvoice?.originalInvoiceId) {
+      showAlert.warning('Original invoice required', 'Create a linked note from an issued invoice.');
+      return;
+    }
+    if (invoice.status === 'DRAFT') {
+      showAlert.warning(t('Finalize invoice first', 'أصدر الفاتورة أولاً'), t('Draft invoices must be finalized before ZATCA submission.', 'يجب إصدار الفاتورة قبل إرسالها إلى الزكاة.'));
+      return;
+    }
+    const confirmed = await showAlert.confirm(
+      t('Submit this signed invoice to ZATCA sandbox gateway?', 'هل تريد إرسال هذه الفاتورة الموقعة إلى بوابة الزكاة التجريبية؟'),
+      t('Submit to ZATCA', 'إرسال إلى الزكاة'),
+    );
+    if (!confirmed) return;
+    try {
+      setZatcaSubmitting(true);
+      const data = await customFetch<any>(`/api/organizations/${orgId}/zatca/invoices/${id}/submit`, {
+        method: 'POST',
+        responseType: 'json',
+        body: JSON.stringify({ envMode: 'sandbox' }),
+      });
+      if(!['ACCEPTED','ACCEPTED_WITH_WARNINGS'].includes(data?.status)){
+        showAlert.warning('ZATCA submission queued',`Status: ${data?.status||'QUEUED'}. Check submission history for the gateway outcome.`);
+        await refetch();return;
+      }
+      showAlert.success(
+        t('ZATCA submission accepted', 'تم قبول إرسال الزكاة'),
+        `${data?.submissionType || 'SUBMITTED'} - ${data?.zatcaStatus || data?.status || 'Accepted'}`,
+      );
+      await refetch();
+    } catch (err: any) {
+      showAlert.error(t('ZATCA submission failed', 'فشل إرسال الزكاة'), getErrorMessage(err, t('Could not submit invoice to ZATCA.', 'تعذر إرسال الفاتورة إلى الزكاة.')));
+    } finally {
+      setZatcaSubmitting(false);
+    }
   };
 
-  const handleDownloadXml = () => {
-    const invNum = invoice?.invoiceNumber || 'INV-00001';
-    const issueDt = invoice?.issueDate ? String(invoice.issueDate).split('T')[0] : '2026-09-22';
-    const sub = invoice?.subtotal || '1500.00';
-    const tax = invoice?.taxAmount || '225.00';
-    const tot = invoice?.totalAmount || '1725.00';
-    const sellerVat = org?.vatNumber || '300123456700003';
-    const sellerName = org?.legalNameEnglish || org?.legalNameArabic || 'Al-Riyadh Modern Trading Co.';
-    const buyerVat = invoice?.customerVatNumber || '310123456780003';
-    const buyerName = invoice?.customerName || 'Al-Rajhi Trading Est.';
-
-    const items = invoice?.items && invoice.items.length > 0 ? invoice.items : [
-      { id: '1', itemName: 'Dell Laptop', quantity: 1, unitPrice: sub, taxAmount: tax, lineTotal: tot }
-    ];
-
-    const invoiceLinesXml = items.map((item: any, idx: number) => {
-      const lineSub = item.lineTotal ? (parseFloat(item.lineTotal) - parseFloat(item.taxAmount || '0')).toFixed(2) : sub;
-      const lineTax = item.taxAmount || tax;
-      const lineTot = item.lineTotal || tot;
-      const q = item.quantity || 1;
-      const p = item.unitPrice || sub;
-
-      return `    <cac:InvoiceLine>
-        <cbc:ID>${idx + 1}</cbc:ID>
-        <cbc:InvoicedQuantity unitCode="PCE">${parseFloat(q).toFixed(2)}</cbc:InvoicedQuantity>
-        <cbc:LineExtensionAmount currencyID="SAR">${lineSub}</cbc:LineExtensionAmount>
-        <cac:TaxTotal>
-            <cbc:TaxAmount currencyID="SAR">${lineTax}</cbc:TaxAmount>
-            <cbc:RoundingAmount currencyID="SAR">${lineTot}</cbc:RoundingAmount>
-        </cac:TaxTotal>
-        <cac:Item>
-            <cbc:Name>${item.itemName || 'Item'}</cbc:Name>
-            <cac:ClassifiedTaxCategory>
-                <cbc:ID>S</cbc:ID>
-                <cbc:Percent>15.00</cbc:Percent>
-                <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-            </cac:ClassifiedTaxCategory>
-        </cac:Item>
-        <cac:Price>
-            <cbc:PriceAmount currencyID="SAR">${parseFloat(p).toFixed(2)}</cbc:PriceAmount>
-        </cac:Price>
-    </cac:InvoiceLine>`;
-    }).join('\n');
-
-    const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
-<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
-         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
-         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
-    <cbc:ProfileID>reporting:1.0</cbc:ProfileID>
-    <cbc:ID>${invNum}</cbc:ID>
-    <cbc:UUID>3c10b42f-87d2-4307-8bc1-${(invoice?.id || '123456789012').substring(0, 12)}</cbc:UUID>
-    <cbc:IssueDate>${issueDt}</cbc:IssueDate>
-    <cbc:IssueTime>12:00:00</cbc:IssueTime>
-    <cbc:InvoiceTypeCode name="0100000">388</cbc:InvoiceTypeCode>
-    <cbc:DocumentCurrencyCode>SAR</cbc:DocumentCurrencyCode>
-    <cbc:TaxCurrencyCode>SAR</cbc:TaxCurrencyCode>
-    <cac:AdditionalDocumentReference>
-        <cbc:ID>ICV</cbc:ID>
-        <cbc:UUID>1</cbc:UUID>
-    </cac:AdditionalDocumentReference>
-    <cac:AdditionalDocumentReference>
-        <cbc:ID>PIH</cbc:ID>
-        <cac:Attachment>
-            <cbc:EmbeddedDocumentBinaryObject mimeCode="text/plain">NWZlY2ViNjZmZmM4NmUzOGgxZDYzYTFhZjJlZjcxYzE=</cbc:EmbeddedDocumentBinaryObject>
-        </cac:Attachment>
-    </cac:AdditionalDocumentReference>
-    <cac:AccountingSupplierParty>
-        <cac:Party>
-            <cac:PartyIdentification>
-                <cbc:ID schemeID="CRN">1010123456</cbc:ID>
-            </cac:PartyIdentification>
-            <cac:PostalAddress>
-                <cbc:StreetName>King Fahd Road</cbc:StreetName>
-                <cbc:BuildingNumber>1234</cbc:BuildingNumber>
-                <cbc:CitySubdivisionName>Al Olaya</cbc:CitySubdivisionName>
-                <cbc:CityName>Riyadh</cbc:CityName>
-                <cbc:PostalZone>12345</cbc:PostalZone>
-                <cac:Country><cbc:IdentificationCode>SA</cbc:IdentificationCode></cac:Country>
-            </cac:PostalAddress>
-            <cac:PartyTaxScheme>
-                <cbc:CompanyID>${sellerVat}</cbc:CompanyID>
-                <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-            </cac:PartyTaxScheme>
-            <cac:PartyLegalEntity>
-                <cbc:RegistrationName>${sellerName}</cbc:RegistrationName>
-            </cac:PartyLegalEntity>
-        </cac:Party>
-    </cac:AccountingSupplierParty>
-    <cac:AccountingCustomerParty>
-        <cac:Party>
-            <cac:PostalAddress>
-                <cbc:StreetName>Olaya Street</cbc:StreetName>
-                <cbc:BuildingNumber>4321</cbc:BuildingNumber>
-                <cbc:CitySubdivisionName>Al Malaz</cbc:CitySubdivisionName>
-                <cbc:CityName>Riyadh</cbc:CityName>
-                <cbc:PostalZone>54321</cbc:PostalZone>
-                <cac:Country><cbc:IdentificationCode>SA</cbc:IdentificationCode></cac:Country>
-            </cac:PostalAddress>
-            <cac:PartyTaxScheme>
-                <cbc:CompanyID>${buyerVat}</cbc:CompanyID>
-                <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-            </cac:PartyTaxScheme>
-            <cac:PartyLegalEntity>
-                <cbc:RegistrationName>${buyerName}</cbc:RegistrationName>
-            </cac:PartyLegalEntity>
-        </cac:Party>
-    </cac:AccountingCustomerParty>
-    <cac:Delivery>
-        <cbc:ActualDeliveryDate>${issueDt}</cbc:ActualDeliveryDate>
-    </cac:Delivery>
-    <cac:TaxTotal>
-        <cbc:TaxAmount currencyID="SAR">${tax}</cbc:TaxAmount>
-        <cac:TaxSubtotal>
-            <cbc:TaxableAmount currencyID="SAR">${sub}</cbc:TaxableAmount>
-            <cbc:TaxAmount currencyID="SAR">${tax}</cbc:TaxAmount>
-            <cac:TaxCategory>
-                <cbc:ID>S</cbc:ID>
-                <cbc:Percent>15.00</cbc:Percent>
-                <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-            </cac:TaxCategory>
-        </cac:TaxSubtotal>
-    </cac:TaxTotal>
-    <cac:TaxTotal>
-        <cbc:TaxAmount currencyID="SAR">${tax}</cbc:TaxAmount>
-    </cac:TaxTotal>
-    <cac:LegalMonetaryTotal>
-        <cbc:LineExtensionAmount currencyID="SAR">${sub}</cbc:LineExtensionAmount>
-        <cbc:TaxExclusiveAmount currencyID="SAR">${sub}</cbc:TaxExclusiveAmount>
-        <cbc:TaxInclusiveAmount currencyID="SAR">${tot}</cbc:TaxInclusiveAmount>
-        <cbc:PayableAmount currencyID="SAR">${tot}</cbc:PayableAmount>
-    </cac:LegalMonetaryTotal>
-${invoiceLinesXml}
-</Invoice>`;
-
-    const blob = new Blob([xmlContent], { type: 'application/xml' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${invNum}-ZATCA.xml`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleDownloadPdf = async () => {
+    if (!orgId || !id || pdfDownloading) return;
+    setPdfDownloading(true);
+    try {
+      const blob = await customFetch<Blob>(`/api/organizations/${orgId}/invoices/${id}/pdf`, { responseType: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${(invoice?.invoiceNumber || 'invoice').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      showAlert.error('PDF download failed', getErrorMessage(error, 'Could not generate the PDF. Please retry.'));
+    } finally { setPdfDownloading(false); }
   };
 
+  const handleDownloadXml = async () => {
+    if (!orgId || !id) return;
+    try {
+      const payload = await customFetch<{ signedXml: string }>(`/api/organizations/${orgId}/zatca/invoices/${id}/signed-payload?envMode=sandbox`, {
+        responseType: 'json',
+      });
+      const invNum = invoice?.invoiceNumber || 'invoice';
+      const blob = new Blob([payload.signedXml], { type: 'application/xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${invNum}-ZATCA-signed.xml`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showAlert.toast(t('Signed ZATCA XML generated', 'تم إنشاء XML الموقع للزكاة'), 'success');
+    } catch (err: any) {
+      showAlert.error(t('ZATCA XML failed', 'فشل إنشاء XML الزكاة'), getErrorMessage(err, t('Could not generate signed ZATCA XML.', 'تعذر إنشاء ملف XML الموقع.')));
+    }
+  };
   if (isLoading) {
     return (
       <PlatformLoader
@@ -315,7 +313,27 @@ ${invoiceLinesXml}
             {t('Issued', 'صادرة')}
           </span>
         );
-      case 'PAID':
+      case 'SUBMITTED':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
+            <ShieldCheck size={14} />
+            {t('Submitted', 'مرسلة')}
+          </span>
+        );
+      case 'CLEARED':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            <ShieldCheck size={14} />
+            {t('Cleared', 'تم الفسح')}
+          </span>
+        );
+      case 'PARTIALLY_PAID':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            <CreditCard size={14} />
+            {t('Partially Paid', 'مدفوعة جزئياً')}
+          </span>
+        );      case 'PAID':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
             <CheckCircle2 size={14} />
@@ -371,11 +389,13 @@ ${invoiceLinesXml}
         <div className="flex flex-wrap items-center gap-2">
           <Button 
             variant="secondary" 
-            onClick={handlePrint} 
-            className="gap-2 text-xs py-2 px-4 font-semibold hover:bg-primary/10 hover:text-primary transition-colors"
+            onClick={() => canPdf ? void handleDownloadPdf() : setLocation('/settings/modules#plans')}
+            disabled={pdfDownloading}
+            className="gap-2 text-xs py-2 px-4 font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary/10 hover:text-primary transition-colors"
           >
-            <Printer size={16} />
-            {t('Print / Save PDF', 'طباعة / حفظ PDF')}
+            {pdfDownloading ? <Clock size={16} /> : <Download size={16} />}
+            {!canPdf && <span title="Premium plan"><Lock size={12}/></span>}
+            {pdfDownloading ? t('Generating PDF...', '\u062c\u0627\u0631\u064a \u0625\u0646\u0634\u0627\u0621 PDF...') : t('Download PDF', '\u062a\u062d\u0645\u064a\u0644 PDF')}
           </Button>
 
           <Button 
@@ -387,6 +407,22 @@ ${invoiceLinesXml}
             {t('Download ZATCA XML', 'تحميل XML (زكاة)')}
           </Button>
 
+          <Button
+            variant="primary"
+            disabled={zatcaSubmitting || invoice.status === 'DRAFT' || invoice.status === 'CANCELLED' || (String(invoice.invoiceType).includes('NOTE') && !linkedInvoice?.originalInvoiceId)}
+            onClick={handleSubmitToZatca}
+            className="gap-2 bg-primary text-primary-foreground text-xs py-2 px-4 font-bold shadow-md cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {zatcaSubmitting ? <Clock size={16} /> : <ShieldCheck size={16} />}
+            {t('Submit to ZATCA', 'إرسال إلى الزكاة')}
+          </Button>
+
+          {!String(invoice.invoiceType).includes('NOTE') && !['DRAFT', 'CANCELLED'].includes(invoice.status) && (
+            <>
+              <Button variant="secondary" disabled={creatingNote} onClick={() => canNote ? setNoteType('CREDIT_NOTE') : setLocation('/settings/modules#plans')} className="gap-2 text-xs cursor-pointer"><Receipt size={16} />Credit Note{!canNote && <Lock size={12}/>}</Button>
+              <Button variant="secondary" disabled={creatingNote} onClick={() => canNote ? setNoteType('DEBIT_NOTE') : setLocation('/settings/modules#plans')} className="gap-2 text-xs cursor-pointer"><FileText size={16} />Debit Note{!canNote && <Lock size={12}/>}</Button>
+            </>
+          )}
           {invoice.status === 'DRAFT' && (
             <Button
               variant="primary"
@@ -398,19 +434,19 @@ ${invoiceLinesXml}
               {t('Finalize / Issue', 'إصدار الفاتورة')}
             </Button>
           )}
-          {invoice.status !== 'DRAFT' && invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
+          {invoice.invoiceType !== 'CREDIT_NOTE' && invoice.status !== 'DRAFT' && invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
             <Button
               variant="primary"
               disabled={updatingStatus}
-              onClick={() => handleStatusChange('PAID')}
-              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs py-2 px-4 font-bold shadow-md"
+              onClick={() => { setPaymentAmount(String(linkedInvoice?.outstandingAmount ?? invoice.totalAmount ?? '')); setPaymentOpen(true); }}
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs py-2 px-4 font-bold shadow-md cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
             >
               <CheckCircle2 size={16} />
               {t('Mark as Paid', 'تسديد الفاتورة')}
             </Button>
           )}
 
-          {invoice.status !== 'CANCELLED' && (
+          {invoice.status === 'DRAFT' && (
             <Button
               variant="secondary"
               disabled={updatingStatus}
@@ -425,7 +461,23 @@ ${invoiceLinesXml}
       </div>
 
       {/* Official Printable ZATCA Tax Invoice Document */}
+      {(linkedInvoice?.originalInvoice || Boolean(linkedInvoice?.linkedNotes?.length)) && (
+        <section className="border-y border-border py-4 space-y-3 print:hidden" aria-label="Linked document timeline">
+          <h2 className="text-sm font-semibold">Linked Documents</h2>
+          {linkedInvoice?.originalInvoice && <button type="button" className="text-sm text-primary underline cursor-pointer" onClick={() => setLocation(`/finance/invoices/${linkedInvoice.originalInvoice!.id}`)}>Original invoice: {linkedInvoice.originalInvoice.invoiceNumber}</button>}
+          <ul className="divide-y divide-border">
+            {linkedInvoice?.linkedNotes?.map((note) => <li key={note.id} className="py-3 flex flex-wrap justify-between gap-2 text-sm">
+              <button type="button" className="text-primary font-medium underline cursor-pointer" onClick={() => setLocation(`/finance/invoices/${note.id}`)}>{note.invoiceNumber}</button>
+              <span>{note.invoiceType === 'CREDIT_NOTE' ? 'Credit' : 'Debit'} - {new Date(note.issueDate).toLocaleDateString()}</span>
+              <span className="font-mono">{Number(note.totalAmount).toFixed(2)} {invoice.currency}</span>
+              {getStatusBadge(note.status)}
+              {note.adjustmentReason && <p className="w-full text-muted-foreground break-words">{note.adjustmentReason}</p>}
+            </li>)}
+          </ul>
+        </section>
+      )}
       <div className="print-document soft-card p-6 sm:p-10 bg-card border shadow-lg rounded-2xl space-y-8 print:shadow-none print:border-none print:p-0 print:m-0 print:space-y-6">
+        {linkedInvoice?.billingReference && <div className="border-b border-border pb-3 text-sm break-words"><strong>Original invoice:</strong> {linkedInvoice.billingReference}<br /><strong>Adjustment reason:</strong> {linkedInvoice.adjustmentReason}</div>}
         
         {/* Document Header Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start border-b border-border pb-6 gap-6 print:pb-4">
@@ -440,7 +492,11 @@ ${invoiceLinesXml}
                 <span className="eyebrow block text-[10px] tracking-widest text-primary font-bold">
                   {invoice.invoiceType === 'SIMPLIFIED'
                     ? t('SIMPLIFIED TAX INVOICE / فاتورة ضريبية مبسطة', 'فاتورة ضريبية مبسطة / SIMPLIFIED TAX INVOICE')
-                    : t('STANDARD TAX INVOICE / فاتورة ضريبية', 'فاتورة ضريبية / STANDARD TAX INVOICE')}
+                    : invoice.invoiceType === 'CREDIT_NOTE'
+                      ? t('CREDIT NOTE / إشعار دائن', 'إشعار دائن / CREDIT NOTE')
+                      : invoice.invoiceType === 'DEBIT_NOTE'
+                        ? t('DEBIT NOTE / إشعار مدين', 'إشعار مدين / DEBIT NOTE')
+                        : t('STANDARD TAX INVOICE / فاتورة ضريبية', 'فاتورة ضريبية / STANDARD TAX INVOICE')}
                 </span>
                 <h1 className="text-3xl font-black tracking-tight text-foreground font-mono mt-0.5">
                   {invoice.invoiceNumber}
@@ -679,13 +735,31 @@ ${invoiceLinesXml}
         </div>
 
       </div>
+      {noteType && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 print:hidden">
+          <form role="dialog" aria-modal="true" aria-labelledby="note-title" onSubmit={handleCreateNote} className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg bg-card border border-border shadow-xl p-6 space-y-4">
+            <h2 id="note-title" className="text-lg font-semibold">{noteType === 'CREDIT_NOTE' ? 'Create Credit Note' : 'Create Debit Note'}</h2>
+            <p className="text-sm text-muted-foreground">Original invoice: {invoice.invoiceNumber}</p>
+            {noteType === 'CREDIT_NOTE' && <p className="text-sm font-medium">Remaining credit: {linkedInvoice?.remainingCreditAmount ?? invoice.totalAmount} {invoice.currency}</p>}
+            <label className="block text-sm font-medium">Invoice percentage<input autoFocus required type="number" min="0.01" max="100" step="0.01" value={notePercentage} onChange={(event) => setNotePercentage(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background p-2" /></label>
+            <label className="block text-sm font-medium">Adjustment reason<textarea required maxLength={1000} value={noteReason} onChange={(event) => setNoteReason(event.target.value)} className="mt-1 w-full min-h-24 rounded-lg border border-border bg-background p-2" /></label>
+            <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="secondary" disabled={creatingNote} onClick={() => setNoteType(null)} className="cursor-pointer">Cancel</Button><Button type="submit" disabled={creatingNote || !noteReason.trim()} className="cursor-pointer">{creatingNote ? 'Creating...' : 'Create Draft'}</Button></div>
+          </form>
+        </div>
+      )}
       {paymentOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4 print:hidden">
           <form onSubmit={handleRecordPayment} className="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 space-y-4">
             <div><h3 className="text-lg font-bold">{t('Record Customer Receipt', 'تسجيل قبض من العميل')}</h3><p className="text-sm text-muted-foreground">{invoice.invoiceNumber}</p></div>
             <label className="block text-sm font-semibold">{t('Amount', 'المبلغ')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" type="number" step="0.01" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} /></label>
             <label className="block text-sm font-semibold">{t('Reference', 'المرجع')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} /></label>
-            <label className="block text-sm font-semibold">{t('Payment Date', 'تاريخ السداد')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} /></label>
+            <label className="block text-sm font-semibold">{t('Paid Into / From Account', 'Paid Into / From Account')}
+              <select className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3 cursor-pointer" value={paymentAccountCode} onChange={(e) => setPaymentAccountCode(e.target.value)}>
+                {paymentAccounts.length ? paymentAccounts.map((account) => (
+                  <option key={account.id} value={account.accountCode}>{account.accountCode} - {account.name}</option>
+                )) : <option value="10200">10200 - Bank Accounts</option>}
+              </select>
+            </label>            <label className="block text-sm font-semibold">{t('Payment Date', 'تاريخ السداد')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} /></label>
             <div className="flex justify-end gap-2 pt-2"><Button type="button" variant="secondary" onClick={() => setPaymentOpen(false)}>{t('Cancel', 'إلغاء')}</Button><Button type="submit" disabled={updatingStatus}>{t('Post Payment', 'ترحيل السداد')}</Button></div>
           </form>
         </div>

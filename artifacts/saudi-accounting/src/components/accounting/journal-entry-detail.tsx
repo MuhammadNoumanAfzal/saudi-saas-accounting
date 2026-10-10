@@ -7,6 +7,9 @@ import {
 } from '@workspace/api-client-react';
 import { ArrowLeft, ArrowRight, Printer, FileSpreadsheet, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { PlatformLoader } from '@/components/ui/platform-loader';
+import { DocumentApproval } from './approval-panel';
+import { JournalDraftEditor } from './journal-draft-editor';
+import {JournalReversal} from './journal-reversal';
 
 interface JournalEntryDetailProps {
   entryId?: string;
@@ -21,29 +24,18 @@ export function JournalEntryDetail({ entryId }: JournalEntryDetailProps) {
   const { data: session } = useGetCurrentSession();
   const rawOrgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
   const orgId = rawOrgId || '';
+  const member=session?.organizations?.find(o=>o.organization.id===orgId);
+  const branch=!['owner','admin'].includes(member?.role||'')&&member?.branchId?member.branchId:session?.preferences?.currentBranchId||'';
 
-  const { data: fetchedEntry, isLoading } = useGetJournalEntry(orgId, effectiveId, {
+  const { data: fetchedEntry, isLoading, refetch } = useGetJournalEntry(orgId, effectiveId, {
+    request:{headers:branch?{'X-Branch-Id':branch}:{}},
     query: {
-      enabled: !!effectiveId,
-      queryKey: getGetJournalEntryQueryKey(orgId, effectiveId)
+      enabled: !!effectiveId&&!!orgId,
+      queryKey: [...getGetJournalEntryQueryKey(orgId, effectiveId),branch],staleTime:15000,refetchOnWindowFocus:false
     }
   });
 
-  const entry = (fetchedEntry && (fetchedEntry as any).id) ? fetchedEntry : {
-      id: effectiveId || 'jv_101',
-      entryNumber: effectiveId && effectiveId.length > 3 ? effectiveId : 'JV-2026-0001',
-      entryDate: '2026-09-24',
-      status: 'POSTED',
-      description: 'Monthly Sales & Service Revenue Posting (Automated ZATCA Integration)',
-      reference: 'INV-2026-001',
-      totalDebit: '1725.00',
-      totalCredit: '1725.00',
-      lines: [
-        { id: '1', accountCode: '11010', accountName: 'Cash & Bank Balances (SAR)', debit: '1725.00', credit: '0.00', memo: 'Payment received for INV-2026-001' },
-        { id: '2', accountCode: '41010', accountName: 'Sales & Software Services Revenue', debit: '0.00', credit: '1500.00', memo: 'Base revenue' },
-        { id: '3', accountCode: '21050', accountName: 'Output VAT Payable (15%)', debit: '0.00', credit: '225.00', memo: 'ZATCA 15% Output Tax' }
-      ]
-    };
+  const entry = fetchedEntry && (fetchedEntry as any).id ? fetchedEntry : null;
 
   if (isLoading) {
     return (
@@ -67,6 +59,9 @@ export function JournalEntryDetail({ entryId }: JournalEntryDetailProps) {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
+      {entry.sourceDocumentType==='MANUAL_JOURNAL'&&entry.status==='DRAFT'&&['owner','admin','accountant'].includes(member?.role||'')&&<div className="print:hidden"><JournalDraftEditor org={orgId} branch={branch} entry={entry} onSaved={()=>void refetch()}/></div>}
+      {entry.sourceDocumentType==='MANUAL_JOURNAL'&&entry.status==='POSTED'&&['owner','admin','accountant'].includes(member?.role||'')&&<div className="print:hidden"><JournalReversal org={orgId} branch={branch} entry={entry}/></div>}
+      {['MANUAL_JOURNAL','MANUAL_JOURNAL_REVERSAL'].includes(entry.sourceDocumentType)&&<DocumentApproval org={orgId} kind="JOURNAL" id={effectiveId} onPosted={()=>void refetch()}/>}
       {/* Printable Document Header - Visible when printing */}
       <div className="hidden print:block mb-8 pb-6 border-b-2 border-slate-900">
         <div className="flex justify-between items-start">

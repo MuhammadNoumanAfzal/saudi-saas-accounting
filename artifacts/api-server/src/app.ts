@@ -3,6 +3,7 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { periodFailure } from './lib/accountingPeriods';
 import { validateRuntimeEnv } from "./lib/env";
 import { rateLimit } from "./middlewares/rateLimit";
 import { clerkMiddleware } from "@clerk/express";
@@ -103,6 +104,10 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
     return;
   }
 
+  err = periodFailure(err);
+  if ((err as {code?: string})?.code === 'ACCOUNTING_PERIOD_CLOSED' || (err as {code?: string})?.code === 'ACCOUNTING_RETRY_REQUIRED') {
+    res.status(409).json({error:(err as Error).message,code:(err as {code:string}).code});return;
+  }
   logger.error({ err, path: req.path }, "Unhandled API error");
   if (res.headersSent) {
     next(err);

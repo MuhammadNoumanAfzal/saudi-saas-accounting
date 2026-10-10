@@ -12,4 +12,6 @@ export type InvoiceInvoiceType = typeof InvoiceInvoiceType[keyof typeof InvoiceI
 export const InvoiceInvoiceType = {
   STANDARD: 'STANDARD',
   SIMPLIFIED: 'SIMPLIFIED',
+  CREDIT_NOTE: 'CREDIT_NOTE',
+  DEBIT_NOTE: 'DEBIT_NOTE',
 } as const;

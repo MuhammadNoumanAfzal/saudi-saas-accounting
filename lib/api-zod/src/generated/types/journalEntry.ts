@@ -6,8 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { JournalEntryLine } from './journalEntryLine';
+import type { JournalEntryReversal } from './journalEntryReversal';
 
 export interface JournalEntry {
+  /** @nullable */
+  reversal?: JournalEntryReversal;
   id: string;
   organizationId: string;
   entryNumber: string;

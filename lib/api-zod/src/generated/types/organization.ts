@@ -56,6 +56,10 @@ export interface Organization {
   numberFormat?: OrganizationNumberFormat;
   invoiceLanguage?: OrganizationInvoiceLanguage;
   onboardingCompleted?: boolean;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
   onboardingCurrentStep?: number;
   createdAt?: Date;
 }

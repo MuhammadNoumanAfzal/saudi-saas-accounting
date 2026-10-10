@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, numeric, text, timestamp, integer } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, numeric, text, timestamp, integer, index, uniqueIndex, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { organizationBranchesTable, organizationsTable } from './foundation';
 import { businessPartiesTable } from './parties';
@@ -13,6 +13,11 @@ export const invoicesTable = pgTable('invoices', {
   invoiceNumber: varchar('invoice_number', { length: 50 }).notNull(),
   invoiceType: varchar('invoice_type', { length: 30 }).notNull().default('STANDARD'), // STANDARD (B2B), SIMPLIFIED (B2C)
   quotationId: uuid('quotation_id').references(() => quotationsTable.id, { onDelete: 'set null' }),
+  originalInvoiceId: uuid('original_invoice_id').references((): AnyPgColumn => invoicesTable.id, { onDelete: 'restrict' }),
+  billingReference: varchar('billing_reference', { length: 100 }),
+  adjustmentReason: text('adjustment_reason'),
+  creationKey: uuid('creation_key'),
+  creationHash: varchar('creation_hash', { length: 64 }),
   customerId: uuid('customer_id')
     .notNull()
     .references(() => businessPartiesTable.id, { onDelete: 'restrict' }),
@@ -31,7 +36,10 @@ export const invoicesTable = pgTable('invoices', {
   terms: text('terms'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [index('invoices_org_original_idx').on(table.organizationId, table.originalInvoiceId),
+  index('invoices_statement_party_date_idx').on(table.organizationId, table.customerId, table.branchId, table.issueDate, table.id),
+  index('invoices_statement_party_due_idx').on(table.organizationId, table.customerId, table.branchId, table.status, table.dueDate),
+  uniqueIndex('invoices_org_creation_key_idx').on(table.organizationId, table.creationKey)]);
 
 export const invoiceItemsTable = pgTable('invoice_items', {
   id: uuid('id').defaultRandom().primaryKey(),

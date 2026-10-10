@@ -155,7 +155,7 @@ export function Onboarding() {
     }
 
     if (step === 1 && !existingOrgId) {
-      create.mutate({ data: { legalNameEnglish: form.legalNameEnglish || '', ...form, onboardingCurrentStep: 2, onboardingCompleted: false } as OrganizationInput }, {
+      create.mutate({ data: { legalNameEnglish: form.legalNameEnglish || '', ...form, onboardingCurrentStep: 5, onboardingCompleted: true } as OrganizationInput }, {
         onSuccess: (org) => {
           setCreatedOrganizationId(org.id);
           updatePreferences.mutate(
@@ -163,10 +163,10 @@ export function Onboarding() {
             {
               onSuccess: async () => {
                 queryClient.invalidateQueries({ queryKey: getGetCurrentSessionQueryKey() });
-                setStep(2);
+                setLocation('/settings/organization');
               },
               onError: () => {
-                setStep(2);
+                setLocation('/settings/organization');
               }
             },
           );

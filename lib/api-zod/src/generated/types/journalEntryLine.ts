@@ -15,6 +15,9 @@ export interface JournalEntryLine {
   /** @nullable */
   accountName?: string | null;
   /** @nullable */
+  partyId?: string | null;
+  statementCurrency?: string;
+  /** @nullable */
   description?: string | null;
   debit: string;
   credit: string;

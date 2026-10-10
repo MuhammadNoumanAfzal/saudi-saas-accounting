@@ -1,5 +1,6 @@
 import type { Request } from "express";
 import { auditLogsTable, db } from "@workspace/db";
+import {redactSecurityFields} from './securityRedaction';
 
 const isValidUuid = (id: string | null | undefined): boolean => {
   if (!id) return false;
@@ -24,8 +25,8 @@ export async function writeAuditLog(input: {
     action: input.action,
     entityType: input.entityType,
     entityId: input.entityId ?? null,
-    previousValues: input.previousValues ?? null,
-    newValues: input.newValues ?? null,
+    previousValues: redactSecurityFields(input.previousValues ?? null),
+    newValues: redactSecurityFields(input.newValues ?? null),
     ipAddress: input.req?.ip,
     userAgent: input.req?.get("user-agent") ?? null,
   });

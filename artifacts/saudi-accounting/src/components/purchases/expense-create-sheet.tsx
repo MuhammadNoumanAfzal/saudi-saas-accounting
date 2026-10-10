@@ -31,13 +31,14 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
 
-  const supplierParams = { pageSize: 100 };
-  const { data: suppliersData } = useGetSuppliers(orgId, supplierParams as any, { 
-    query: { enabled: !!orgId && open, queryKey: getGetSuppliersQueryKey(orgId, supplierParams as any) } 
+  const supplierParams = { pageSize: 100, status: 'active' as const };
+  const { data: suppliersData, isFetching: suppliersFetching, isError: suppliersFailed } = useGetSuppliers(orgId, supplierParams as any, { 
+    query: { enabled: !!orgId && open, queryKey: getGetSuppliersQueryKey(orgId, supplierParams as any), staleTime: 0, refetchOnMount: 'always' } 
   });
-  const suppliers = suppliersData?.items || [];
+  const suppliers = !suppliersFetching && !suppliersFailed ? suppliersData?.items.filter(supplier => supplier.status === 'active') || [] : [];
 
   const createMutation = useCreateExpense();
+  const [expenseAttempt,setExpenseAttempt]=useState<{payload:string;key:string}|null>(null);
 
   const [category, setCategory] = useState('OFFICE_SUPPLIES');
   const [description, setDescription] = useState('');
@@ -93,6 +94,9 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
+    if (supplierId && (suppliersFetching || suppliersFailed || !suppliers.some(supplier => supplier.id === supplierId))) {
+      newErrors.supplierId = t('Select an active supplier before saving.', 'اختر مورداً نشطاً قبل الحفظ.');
+    }
 
     if (!category) {
       newErrors.category = isRtl ? 'الرجاء اختيار تصنيف المصروف' : 'Expense category is required';
@@ -144,10 +148,12 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
           'success'
         );
       } else {
-        await createMutation.mutateAsync({
-          organizationId: orgId,
-          data: payload
-        });
+        const fingerprint=JSON.stringify(payload);
+        const key=expenseAttempt?.payload===fingerprint?expenseAttempt.key:crypto.randomUUID();
+        setExpenseAttempt({payload:fingerprint,key});
+        const requestPayload={...payload,idempotencyKey:key};
+        await createMutation.mutateAsync({organizationId:orgId,data:requestPayload});
+        setExpenseAttempt(null);
         showAlert.toast(
           isRtl ? 'تم تسجيل المصروف بنجاح!' : 'Expense Recorded Successfully!',
           'success'
@@ -232,7 +238,8 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
               {isRtl ? 'ربط بالمورد (اختياري)' : 'Link to Supplier (Optional)'}
             </label>
             <select
-              value={supplierId}
+                disabled={suppliersFetching || suppliersFailed}
+                value={supplierId}
               onChange={(e) => setSupplierId(e.target.value)}
               className="field h-10 text-xs font-semibold cursor-pointer"
             >
@@ -244,6 +251,8 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
               ))}
             </select>
           </div>
+
+          {errors.supplierId && <p className="text-xs text-red-500">{errors.supplierId}</p>}
 
           {/* Amounts Grid */}
           <div className="grid grid-cols-2 gap-3">

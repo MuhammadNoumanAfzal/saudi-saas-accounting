@@ -35,6 +35,9 @@ import type {
   CatalogItemUpdate,
   CatalogListResponse,
   CatalogUnit,
+  CheckJournalPostingPeriod200,
+  CheckJournalPostingPeriodParams,
+  CreateLinkedInvoiceNoteBody,
   CurrentSession,
   DashboardSummary,
   DuplicateWarning,
@@ -47,6 +50,10 @@ import type {
   ExportPartiesParams,
   FindPartiesParams,
   GetAccountLedgerParams,
+  GetAdvancedCustomerStatement200One,
+  GetAdvancedCustomerStatementParams,
+  GetAdvancedSupplierStatement200One,
+  GetAdvancedSupplierStatementParams,
   GetBalanceSheetParams,
   GetCustomersParams,
   GetProfitAndLossParams,
@@ -108,6 +115,7 @@ import type {
   QuotationUpdateInput,
   RequestUploadUrlInput,
   RequestUploadUrlResponse,
+  ReverseManualJournalBody,
   TaxDefinition,
   TrialBalanceResponse,
   UserPreferences,
@@ -141,6 +149,184 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAdvancedCustomerStatementUrl = (organizationId: string,
+    params: GetAdvancedCustomerStatementParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/organizations/${organizationId}/reports/customer-statement?${stringifiedParams}` : `/api/organizations/${organizationId}/reports/customer-statement`
+}
+
+/**
+ * @summary Posted customer statement with as-of aging and exports
+ */
+export const getAdvancedCustomerStatement = async (organizationId: string,
+    params: GetAdvancedCustomerStatementParams, options?: Parameters<typeof customFetch>[1]): Promise<GetAdvancedCustomerStatement200One | string | Blob> => {
+
+  return customFetch<GetAdvancedCustomerStatement200One | string | Blob>(getGetAdvancedCustomerStatementUrl(organizationId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdvancedCustomerStatementQueryKey = (organizationId: string,
+    params?: GetAdvancedCustomerStatementParams,) => {
+    return [
+    `/api/organizations/${organizationId}/reports/customer-statement`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdvancedCustomerStatementQueryOptions = <TData = Awaited<ReturnType<typeof getAdvancedCustomerStatement>>, TError = ErrorType<void>>(organizationId: string,
+    params: GetAdvancedCustomerStatementParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdvancedCustomerStatement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdvancedCustomerStatementQueryKey(organizationId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdvancedCustomerStatement>>> = ({ signal }) => getAdvancedCustomerStatement(organizationId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: organizationId !== null && organizationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdvancedCustomerStatement>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdvancedCustomerStatementQueryResult = NonNullable<Awaited<ReturnType<typeof getAdvancedCustomerStatement>>>
+export type GetAdvancedCustomerStatementQueryError = ErrorType<void>
+
+
+/**
+ * @summary Posted customer statement with as-of aging and exports
+ */
+
+export function useGetAdvancedCustomerStatement<TData = Awaited<ReturnType<typeof getAdvancedCustomerStatement>>, TError = ErrorType<void>>(
+ organizationId: string,
+    params: GetAdvancedCustomerStatementParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdvancedCustomerStatement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdvancedCustomerStatementQueryOptions(organizationId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdvancedSupplierStatementUrl = (organizationId: string,
+    params: GetAdvancedSupplierStatementParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/organizations/${organizationId}/reports/supplier-statement?${stringifiedParams}` : `/api/organizations/${organizationId}/reports/supplier-statement`
+}
+
+/**
+ * @summary Posted supplier statement with as-of aging and exports
+ */
+export const getAdvancedSupplierStatement = async (organizationId: string,
+    params: GetAdvancedSupplierStatementParams, options?: Parameters<typeof customFetch>[1]): Promise<GetAdvancedSupplierStatement200One | string | Blob> => {
+
+  return customFetch<GetAdvancedSupplierStatement200One | string | Blob>(getGetAdvancedSupplierStatementUrl(organizationId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdvancedSupplierStatementQueryKey = (organizationId: string,
+    params?: GetAdvancedSupplierStatementParams,) => {
+    return [
+    `/api/organizations/${organizationId}/reports/supplier-statement`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdvancedSupplierStatementQueryOptions = <TData = Awaited<ReturnType<typeof getAdvancedSupplierStatement>>, TError = ErrorType<void>>(organizationId: string,
+    params: GetAdvancedSupplierStatementParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdvancedSupplierStatement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdvancedSupplierStatementQueryKey(organizationId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdvancedSupplierStatement>>> = ({ signal }) => getAdvancedSupplierStatement(organizationId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: organizationId !== null && organizationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdvancedSupplierStatement>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdvancedSupplierStatementQueryResult = NonNullable<Awaited<ReturnType<typeof getAdvancedSupplierStatement>>>
+export type GetAdvancedSupplierStatementQueryError = ErrorType<void>
+
+
+/**
+ * @summary Posted supplier statement with as-of aging and exports
+ */
+
+export function useGetAdvancedSupplierStatement<TData = Awaited<ReturnType<typeof getAdvancedSupplierStatement>>, TError = ErrorType<void>>(
+ organizationId: string,
+    params: GetAdvancedSupplierStatementParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdvancedSupplierStatement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdvancedSupplierStatementQueryOptions(organizationId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 
@@ -5450,6 +5636,240 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getUpdateInvoiceMutationOptions(options));
     }
 
+export const getDeleteInvoiceUrl = (organizationId: string,
+    invoiceId: string,) => {
+
+
+
+
+  return `/api/organizations/${organizationId}/invoices/${invoiceId}`
+}
+
+/**
+ * Deletes an unposted draft with no linked document history and records an audit event.
+ */
+export const deleteInvoice = async (organizationId: string,
+    invoiceId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteInvoiceUrl(organizationId,invoiceId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteInvoiceMutationKey = () => ['deleteInvoice'] as const;
+
+export const getDeleteInvoiceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInvoice>>, TError,DeleteInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteInvoice>>, TError,DeleteInvoiceMutationVariables, TContext> => {
+
+const mutationKey = getDeleteInvoiceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteInvoice>>, DeleteInvoiceMutationVariables> = (props) => {
+          const {organizationId,invoiceId} = props ?? {};
+
+          return  deleteInvoice(organizationId,invoiceId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteInvoiceMutationResult = NonNullable<Awaited<ReturnType<typeof deleteInvoice>>>
+
+    export type DeleteInvoiceMutationError = ErrorType<void>
+    export type DeleteInvoiceMutationVariables = {organizationId: string;invoiceId: string}
+
+    export const useDeleteInvoice = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInvoice>>, TError,DeleteInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteInvoice>>,
+        TError,
+        DeleteInvoiceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteInvoiceMutationOptions(options));
+    }
+
+export const getDownloadInvoicePdfUrl = (organizationId: string,
+    invoiceId: string,) => {
+
+
+
+
+  return `/api/organizations/${organizationId}/invoices/${invoiceId}/pdf`
+}
+
+export const downloadInvoicePdf = async (organizationId: string,
+    invoiceId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadInvoicePdfUrl(organizationId,invoiceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadInvoicePdfQueryKey = (organizationId: string,
+    invoiceId: string,) => {
+    return [
+    `/api/organizations/${organizationId}/invoices/${invoiceId}/pdf`
+    ] as const;
+    }
+
+
+export const getDownloadInvoicePdfQueryOptions = <TData = Awaited<ReturnType<typeof downloadInvoicePdf>>, TError = ErrorType<void>>(organizationId: string,
+    invoiceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadInvoicePdf>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadInvoicePdfQueryKey(organizationId,invoiceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadInvoicePdf>>> = ({ signal }) => downloadInvoicePdf(organizationId,invoiceId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: organizationId !== null && organizationId !== undefined && invoiceId !== null && invoiceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadInvoicePdf>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadInvoicePdfQueryResult = NonNullable<Awaited<ReturnType<typeof downloadInvoicePdf>>>
+export type DownloadInvoicePdfQueryError = ErrorType<void>
+
+
+
+export function useDownloadInvoicePdf<TData = Awaited<ReturnType<typeof downloadInvoicePdf>>, TError = ErrorType<void>>(
+ organizationId: string,
+    invoiceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadInvoicePdf>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadInvoicePdfQueryOptions(organizationId,invoiceId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateLinkedInvoiceNoteUrl = (organizationId: string,
+    invoiceId: string,) => {
+
+
+
+
+  return `/api/organizations/${organizationId}/invoices/${invoiceId}/notes`
+}
+
+export const createLinkedInvoiceNote = async (organizationId: string,
+    invoiceId: string,
+    createLinkedInvoiceNoteBody: CreateLinkedInvoiceNoteBody, options?: Parameters<typeof customFetch>[1]): Promise<Invoice> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Invoice>(getCreateLinkedInvoiceNoteUrl(organizationId,invoiceId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createLinkedInvoiceNoteBody)
+  }
+);}
+
+
+
+
+
+export const getCreateLinkedInvoiceNoteMutationKey = () => ['createLinkedInvoiceNote'] as const;
+
+export const getCreateLinkedInvoiceNoteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLinkedInvoiceNote>>, TError,CreateLinkedInvoiceNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createLinkedInvoiceNote>>, TError,CreateLinkedInvoiceNoteMutationVariables, TContext> => {
+
+const mutationKey = getCreateLinkedInvoiceNoteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createLinkedInvoiceNote>>, CreateLinkedInvoiceNoteMutationVariables> = (props) => {
+          const {organizationId,invoiceId,data} = props ?? {};
+
+          return  createLinkedInvoiceNote(organizationId,invoiceId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateLinkedInvoiceNoteMutationResult = NonNullable<Awaited<ReturnType<typeof createLinkedInvoiceNote>>>
+    export type CreateLinkedInvoiceNoteMutationBody = BodyType<CreateLinkedInvoiceNoteBody>
+    export type CreateLinkedInvoiceNoteMutationError = ErrorType<void>
+    export type CreateLinkedInvoiceNoteMutationVariables = {organizationId: string;invoiceId: string;data: BodyType<CreateLinkedInvoiceNoteBody>}
+
+    export const useCreateLinkedInvoiceNote = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLinkedInvoiceNote>>, TError,CreateLinkedInvoiceNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createLinkedInvoiceNote>>,
+        TError,
+        CreateLinkedInvoiceNoteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateLinkedInvoiceNoteMutationOptions(options));
+    }
+
 export const getUpdateInvoiceStatusUrl = (organizationId: string,
     invoiceId: string,) => {
 
@@ -6893,6 +7313,174 @@ export function useGetJournalEntry<TData = Awaited<ReturnType<typeof getJournalE
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetJournalEntryQueryOptions(organizationId,entryId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReverseManualJournalUrl = (organizationId: string,
+    entryId: string,) => {
+
+
+
+
+  return `/api/organizations/${organizationId}/accounting/journal-entries/${entryId}/reverse`
+}
+
+export const reverseManualJournal = async (organizationId: string,
+    entryId: string,
+    reverseManualJournalBody: ReverseManualJournalBody, options?: Parameters<typeof customFetch>[1]): Promise<JournalEntry> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<JournalEntry>(getReverseManualJournalUrl(organizationId,entryId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reverseManualJournalBody)
+  }
+);}
+
+
+
+
+
+export const getReverseManualJournalMutationKey = () => ['reverseManualJournal'] as const;
+
+export const getReverseManualJournalMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reverseManualJournal>>, TError,ReverseManualJournalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reverseManualJournal>>, TError,ReverseManualJournalMutationVariables, TContext> => {
+
+const mutationKey = getReverseManualJournalMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reverseManualJournal>>, ReverseManualJournalMutationVariables> = (props) => {
+          const {organizationId,entryId,data} = props ?? {};
+
+          return  reverseManualJournal(organizationId,entryId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReverseManualJournalMutationResult = NonNullable<Awaited<ReturnType<typeof reverseManualJournal>>>
+    export type ReverseManualJournalMutationBody = BodyType<ReverseManualJournalBody>
+    export type ReverseManualJournalMutationError = ErrorType<void>
+    export type ReverseManualJournalMutationVariables = {organizationId: string;entryId: string;data: BodyType<ReverseManualJournalBody>}
+
+    export const useReverseManualJournal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reverseManualJournal>>, TError,ReverseManualJournalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reverseManualJournal>>,
+        TError,
+        ReverseManualJournalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReverseManualJournalMutationOptions(options));
+    }
+
+export const getCheckJournalPostingPeriodUrl = (organizationId: string,
+    params: CheckJournalPostingPeriodParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/organizations/${organizationId}/accounting/periods/posting-check?${stringifiedParams}` : `/api/organizations/${organizationId}/accounting/periods/posting-check`
+}
+
+export const checkJournalPostingPeriod = async (organizationId: string,
+    params: CheckJournalPostingPeriodParams, options?: Parameters<typeof customFetch>[1]): Promise<CheckJournalPostingPeriod200> => {
+
+  return customFetch<CheckJournalPostingPeriod200>(getCheckJournalPostingPeriodUrl(organizationId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckJournalPostingPeriodQueryKey = (organizationId: string,
+    params?: CheckJournalPostingPeriodParams,) => {
+    return [
+    `/api/organizations/${organizationId}/accounting/periods/posting-check`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCheckJournalPostingPeriodQueryOptions = <TData = Awaited<ReturnType<typeof checkJournalPostingPeriod>>, TError = ErrorType<void>>(organizationId: string,
+    params: CheckJournalPostingPeriodParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkJournalPostingPeriod>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckJournalPostingPeriodQueryKey(organizationId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkJournalPostingPeriod>>> = ({ signal }) => checkJournalPostingPeriod(organizationId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: organizationId !== null && organizationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkJournalPostingPeriod>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckJournalPostingPeriodQueryResult = NonNullable<Awaited<ReturnType<typeof checkJournalPostingPeriod>>>
+export type CheckJournalPostingPeriodQueryError = ErrorType<void>
+
+
+
+export function useCheckJournalPostingPeriod<TData = Awaited<ReturnType<typeof checkJournalPostingPeriod>>, TError = ErrorType<void>>(
+ organizationId: string,
+    params: CheckJournalPostingPeriodParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkJournalPostingPeriod>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckJournalPostingPeriodQueryOptions(organizationId,params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

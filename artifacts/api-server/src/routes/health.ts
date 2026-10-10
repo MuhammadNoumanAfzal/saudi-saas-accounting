@@ -26,11 +26,11 @@ router.get("/healthz/db", async (_req, res) => {
         ) as has_onboarding_current_step
     `);
 
-    res.json({ status: "ok", database: result.rows[0] });
+    res.json(process.env.NODE_ENV==='production'?{status:'ok'}:{ status: "ok", database: result.rows[0] });
   } catch (error) {
     res.status(500).json({
       status: "error",
-      message: error instanceof Error ? error.message : String(error),
+      message: 'Database health check failed',
     });
   }
 });

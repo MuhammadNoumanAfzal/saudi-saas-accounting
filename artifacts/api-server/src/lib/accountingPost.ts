@@ -1,6 +1,7 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, sql, inArray } from "drizzle-orm";
+import {accountingError} from "./accountingMoney";
 import {
-  db,
+  db as rootDb,
   accountsTable,
   accountingSequenceCountersTable,
   journalEntriesTable,
@@ -25,7 +26,16 @@ const DEFAULT_ACCOUNTS: Record<string, { nameEnglish: string; nameArabic: string
   "50500": { nameEnglish: "General & Admin Expenses", nameArabic: "General & Admin Expenses", type: "EXPENSE", subtype: "OTHER_EXPENSE" },
 };
 
-async function nextJournalNumber(organizationId: string) {
+type AccountingExecutor = Pick<typeof rootDb, 'select' | 'insert' | 'update' | 'delete' | 'execute'>;
+
+function exactCents(value:number|string|undefined){
+  const text=String(value??0);
+  if(!/^\d{1,16}(\.\d{1,2})?$/.test(text))throw new Error('Posting amounts must be non-negative exact decimals with at most two places.');
+  const [whole,fraction='']=text.split('.');return BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));
+}
+function centsText(value:bigint){return `${value/100n}.${String(value%100n).padStart(2,'0')}`;}
+
+async function nextJournalNumber(organizationId: string, db: AccountingExecutor) {
   const existing = await db.select().from(accountingSequenceCountersTable).where(eq(accountingSequenceCountersTable.organizationId, organizationId)).limit(1);
   const nextSeq = existing.length ? existing[0].lastSequence + 1 : 1;
   if (existing.length) {
@@ -36,10 +46,11 @@ async function nextJournalNumber(organizationId: string) {
   return `JV-${String(nextSeq).padStart(5, "0")}`;
 }
 
-async function getAccountId(organizationId: string, code: string) {
+async function getAccountId(organizationId: string, code: string, db: AccountingExecutor) {
   const found = await db.select().from(accountsTable).where(and(eq(accountsTable.organizationId, organizationId), eq(accountsTable.code, code))).limit(1);
   if (found[0]) return found[0].id;
-  const fallback = DEFAULT_ACCOUNTS[code] || { nameEnglish: `Account ${code}`, nameArabic: `Account ${code}`, type: "EXPENSE", subtype: "OTHER" };
+  const fallback = DEFAULT_ACCOUNTS[code];
+  if (!fallback) throw accountingError("Account does not exist. Create and review the account before posting.");
   const [created] = await db.insert(accountsTable).values({
     organizationId,
     code,
@@ -56,6 +67,7 @@ async function getAccountId(organizationId: string, code: string) {
 
 export async function postJournalEntry(input: {
   organizationId: string;
+  branchId?: string | null;
   sourceDocumentType: string;
   sourceDocumentId: string;
   referenceNumber?: string | null;
@@ -63,28 +75,51 @@ export async function postJournalEntry(input: {
   entryDate?: Date;
   lines: JournalLineInput[];
   replaceExisting?: boolean;
-}) {
-  const lines = input.lines
-    .map((line) => ({ ...line, debit: Number(line.debit || 0), credit: Number(line.credit || 0) }))
-    .filter((line) => line.debit > 0 || line.credit > 0);
-  const totalDebit = lines.reduce((sum, line) => sum + line.debit, 0);
-  const totalCredit = lines.reduce((sum, line) => sum + line.credit, 0);
-  if (lines.length < 2 || Math.abs(totalDebit - totalCredit) > 0.005) {
-    throw new Error("Journal entry must be balanced");
-  }
-
-  if (input.replaceExisting) {
-    await db.delete(journalEntriesTable).where(and(
+  idempotent?: boolean;
+  statementCurrency?: string;
+  partyId?: string | null;
+  actorId?: string;
+}, db: AccountingExecutor = rootDb): Promise<typeof journalEntriesTable.$inferSelect> {
+  if (db === rootDb) return rootDb.transaction((tx) => postJournalEntry(input, tx));
+  await db.execute(sql`select pg_advisory_xact_lock(hashtext(${input.organizationId}), 1)`);
+  if (input.idempotent) {
+    const [existing] = await db.select().from(journalEntriesTable).where(and(
       eq(journalEntriesTable.organizationId, input.organizationId),
       eq(journalEntriesTable.sourceDocumentType, input.sourceDocumentType),
       eq(journalEntriesTable.sourceDocumentId, input.sourceDocumentId),
-    ));
+    )).limit(1);
+    if (existing) {
+      if(existing.status!=='POSTED')throw accountingError('An existing source journal is not posted. An accountant must investigate.',409);
+      return existing;
+    }
+  }
+  const lines = input.lines
+    .map((line) => ({ ...line, debit: exactCents(line.debit), credit: exactCents(line.credit) }))
+    .filter((line) => line.debit > 0n || line.credit > 0n);
+  const totalDebit = lines.reduce((sum, line) => sum + line.debit, 0n);
+  const totalCredit = lines.reduce((sum, line) => sum + line.credit, 0n);
+  if (lines.length < 2 || totalDebit !== totalCredit || lines.some(line=>line.debit>0n&&line.credit>0n)) {
+    throw new Error("Journal entry must be balanced");
   }
 
-  const entryNumber = await nextJournalNumber(input.organizationId);
+  if (input.replaceExisting) throw accountingError('Posted journals cannot be replaced. Use an immutable opposite journal.',409);
+  if(input.statementCurrency && input.statementCurrency!=='SAR') throw accountingError('Foreign-currency postings require exchange-rate accounting and are not enabled.',409);
+  if(!Number.isFinite((input.entryDate||new Date()).getTime())) throw accountingError('Posting date is invalid.');
+  if(input.lines.length>200) throw accountingError('A journal supports at most 200 lines.');
+  if(input.partyId) {
+    const role=['PURCHASE_BILL','SUPPLIER_PAYMENT'].includes(input.sourceDocumentType)?'supplier':'customer';
+    const party=await db.execute(sql`select p.id from business_parties p join party_roles r on r.party_id=p.id and r.organization_id=p.organization_id
+      where p.organization_id=${input.organizationId}::uuid and p.id=${input.partyId}::uuid and lower(p.status)='active' and lower(r.role)=${role}
+      and (p.branch_id is null or p.branch_id=${input.branchId||null}::uuid)`);
+    if(!party.rows.length) throw accountingError('Posting requires an active party with the correct role in this organization/branch.');
+  }
+
+  const entryNumber = await nextJournalNumber(input.organizationId, db);
   const entryDate = input.entryDate || new Date();
   const [entry] = await db.insert(journalEntriesTable).values({
     organizationId: input.organizationId,
+    branchId: input.branchId || null,
+    createdByUserId: input.actorId || null,
     entryNumber,
     entryDate,
     postingDate: entryDate,
@@ -93,33 +128,50 @@ export async function postJournalEntry(input: {
     sourceDocumentId: input.sourceDocumentId,
     description: input.description,
     status: "POSTED",
-    totalDebit: totalDebit.toFixed(2),
-    totalCredit: totalCredit.toFixed(2),
+    totalDebit: centsText(totalDebit),
+    totalCredit: centsText(totalCredit),
   }).returning();
 
-  await db.insert(journalEntryLinesTable).values(await Promise.all(lines.map(async (line, index) => ({
-    journalEntryId: entry.id,
-    accountId: await getAccountId(input.organizationId, line.accountCode),
-    description: line.description || input.description,
-    debit: line.debit.toFixed(2),
-    credit: line.credit.toFixed(2),
-    sortOrder: index,
-  }))));
+  const codes=[...new Set(lines.map(line=>line.accountCode))];
+  const accounts=await db.select().from(accountsTable).where(and(eq(accountsTable.organizationId,input.organizationId),inArray(accountsTable.code,codes)));
+  const accountIds=new Map(accounts.map(account=>[account.code,account.id]));
+  for(const code of codes.filter(code=>!accountIds.has(code)))accountIds.set(code,await getAccountId(input.organizationId,code,db));
+  for(const account of accounts) {
+    if(account.status!=='ACTIVE') throw accountingError('An account used for posting is inactive.');
+    const expected=DEFAULT_ACCOUNTS[account.code]?.type;
+    if(expected && account.type!==expected) throw accountingError('A control account has an incorrect account type.');
+  }
+  const entryLines = [];
+  for (const [index, line] of lines.entries()) {
+    entryLines.push({ journalEntryId: entry.id,
+      statementCurrency: input.statementCurrency || 'SAR',
+      partyId: ['10300','20100'].includes(line.accountCode) ? input.partyId || null : null,
+      accountId: accountIds.get(line.accountCode)!,
+      description: line.description || input.description, debit: centsText(line.debit),
+      credit: centsText(line.credit), sortOrder: index });
+  }
+  await db.insert(journalEntryLinesTable).values(entryLines);
 
   return entry;
 }
 
-export async function getPostedAmount(organizationId: string, sourceDocumentType: string, sourceDocumentId: string, accountCode: string, side: "debit" | "credit") {
-  const account = await db.select().from(accountsTable).where(and(eq(accountsTable.organizationId, organizationId), eq(accountsTable.code, accountCode))).limit(1);
-  if (!account[0]) return 0;
+export async function getPostedAmountText(organizationId: string, sourceDocumentType: string, sourceDocumentId: string, accountCode: string, side: "debit" | "credit") {
+  const db = rootDb;
   const [row] = await db.select({ total: sql<string>`coalesce(sum(${side === "debit" ? journalEntryLinesTable.debit : journalEntryLinesTable.credit}), '0.00')` })
     .from(journalEntryLinesTable)
     .innerJoin(journalEntriesTable, eq(journalEntryLinesTable.journalEntryId, journalEntriesTable.id))
+    .innerJoin(accountsTable, eq(journalEntryLinesTable.accountId, accountsTable.id))
     .where(and(
       eq(journalEntriesTable.organizationId, organizationId),
       eq(journalEntriesTable.sourceDocumentType, sourceDocumentType),
       eq(journalEntriesTable.sourceDocumentId, sourceDocumentId),
-      eq(journalEntryLinesTable.accountId, account[0].id),
+      eq(accountsTable.organizationId, organizationId),
+      eq(accountsTable.code, accountCode),
+      eq(journalEntriesTable.status, 'POSTED'),
     ));
-  return Number(row?.total || 0);
+  return String(row?.total || '0.00');
+}
+
+export async function getPostedAmount(...args: Parameters<typeof getPostedAmountText>) {
+  return Number(await getPostedAmountText(...args));
 }

@@ -1,423 +1,135 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useTranslation, formatCurrency, Button } from '@/lib/utils';
-import { customFetch, useGetCurrentSession, useGetCustomers, useGetSuppliers, getGetCustomersQueryKey, getGetSuppliersQueryKey } from '@workspace/api-client-react';
-import { Download, FileSpreadsheet, Printer, RefreshCw, Sparkles, ShieldCheck, UserCheck, FileText } from 'lucide-react';
+import { useTranslation, Button } from '@/lib/utils';
+import { exactReportAmount } from '@/lib/report-money';
+import { customFetch, useGetCurrentSession, useGetCustomers, useGetSuppliers } from '@workspace/api-client-react';
+import { Download, FileSpreadsheet, FileText, RefreshCw, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { SkeletonTable } from '@/components/ui/platform-loader';
 import { showAlert } from '@/lib/alerts';
-import { PartyStatementKpiCards } from './party-statement-kpi-cards';
+import { getErrorMessage } from '@/lib/form-errors';
+import { usePlanAccess } from '@/hooks/use-plan-access';
+import { PlanLocked } from '@/components/plan-gate';
 
 type StatementType = 'customer' | 'supplier';
-
-type StatementEntry = {
-  date: string;
-  type: string;
-  reference: string;
-  debit: string | number;
-  credit: string | number;
-  balance: string | number;
-};
-
+type Entry = { id: string; date: string; type: string; reference: string; description: string; debit: string; credit: string; balance: string };
 type Statement = {
-  partyType: string;
-  partyId: string;
-  partyName: string;
-  currency: string;
-  openingBalance: string | number;
-  closingBalance: string | number;
-  entries: StatementEntry[];
+  partyName: string; currency: string; openingBalance: string; closingBalance: string; totalDebit: string; totalCredit: string;
+  aging: { current: string; days1to30: string; days31to60: string; days61to90: string; days90plus: string };
+  overdueAmount: string; unappliedAmount: string; total: number; overdueCount: number; unappliedCount: number;
+  unpostedDocumentCount: number; entries: Entry[]; warnings?: string[];
+  overdue: { id: string; reference: string; dueDate: string | null; outstanding: string; daysOverdue: number }[];
+  unapplied: { id: string; reference: string; amount: string; type: string }[];
 };
-
-function downloadText(filename: string, mime: string, content: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const field = 'h-9 rounded-md border border-border bg-background px-3 text-xs min-w-0';
+const action = 'h-9 gap-2 rounded-md px-3 text-xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 export function PartyStatementReport({ type }: { type: StatementType }) {
   const { t, isRtl } = useTranslation();
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
-  const currentOrg = session?.organizations?.find(o => o.organization.id === orgId)?.organization;
-
+  const branchId = session?.preferences?.currentBranchId || '';
+  const access = usePlanAccess(orgId);
+  const canAge = access.data?.features.includes('advanced_aging') ?? false;
   const [partyId, setPartyId] = useState('');
+  const [search, setSearch] = useState('');
+  const [partySearch, setPartySearch] = useState('');
+  const [partyPage, setPartyPage] = useState(1);
+  const [draft, setDraft] = useState({ startDate: today().slice(0,4) + '-01-01', endDate: today(), currency: 'SAR' });
+  const [filters, setFilters] = useState(draft);
+  const [pages, setPages] = useState({ page: 1, overduePage: 1, unappliedPage: 1 });
+  const [tab, setTab] = useState<'transactions'|'overdue'|'unapplied'>('transactions');
+  const [exporting, setExporting] = useState('');
+  useEffect(() => { const timeout = setTimeout(() => { setPartySearch(search); setPartyPage(1); }, 300); return () => clearTimeout(timeout); }, [search]);
+  useEffect(() => { setPartyId(''); setPartyPage(1); setPages({page:1,overduePage:1,unappliedPage:1}); }, [orgId, branchId, type]);
 
-  const params = { pageSize: 100 } as any;
-  const { data: customers } = useGetCustomers(orgId, params, { 
-    query: { 
-      queryKey: getGetCustomersQueryKey(orgId, params),
-      enabled: !!orgId && type === 'customer',
-      staleTime: 10 * 60 * 1000 
-    } 
+  const partyParams = { page: partyPage, pageSize: 25, search: partySearch };
+  const customers = useGetCustomers(orgId, partyParams, { query: { queryKey: ['statement-parties',orgId,branchId,type,partyParams], enabled: !!orgId && type==='customer', staleTime: 60000 } });
+  const suppliers = useGetSuppliers(orgId, partyParams, { query: { queryKey: ['statement-parties',orgId,branchId,type,partyParams], enabled: !!orgId && type==='supplier', staleTime: 60000 } });
+  const partyQuery = type==='customer' ? customers : suppliers;
+  const parties = partyQuery.data?.items || [];
+  const partyCount = Number(partyQuery.data?.total || 0);
+  const endpoint = type + '-statement', idKey = type + 'Id';
+  const params = new URLSearchParams({ [idKey]: partyId, ...filters, pageSize:'25', page:String(pages.page), overduePage:String(pages.overduePage), unappliedPage:String(pages.unappliedPage) });
+  const url = '/api/organizations/' + orgId + '/reports/' + endpoint + '?' + params.toString();
+  const query = useQuery<Statement>({
+    queryKey: ['party-statement',orgId,branchId,type,partyId,filters,pages,canAge],
+    queryFn: ({signal}) => customFetch<Statement>(url+(canAge?'&includeAging=true':''),{ responseType:'json', signal }),
+    enabled: !!orgId && !!partyId, staleTime:30000, gcTime:300000, refetchOnWindowFocus:true, retry:1,
   });
-  const { data: suppliers } = useGetSuppliers(orgId, params, { 
-    query: { 
-      queryKey: getGetSuppliersQueryKey(orgId, params),
-      enabled: !!orgId && type === 'supplier',
-      staleTime: 10 * 60 * 1000 
-    } 
-  });
-
-  const parties = type === 'customer' ? customers?.items || [] : suppliers?.items || [];
-
-  useEffect(() => {
-    if (!partyId && parties.length > 0) {
-      setPartyId(parties[0].id);
-    }
-  }, [parties, partyId]);
-
-  const title = type === 'customer' ? t('Customer Statement', 'كشف حساب العميل') : t('Supplier Statement', 'كشف حساب المورد');
-  const endpoint = type === 'customer' ? 'customer-statement' : 'supplier-statement';
-  const idKey = type === 'customer' ? 'customerId' : 'supplierId';
-
-  // Fast React Query caching for statement data (10 mins staleTime)
-  const { data: statement, isLoading, refetch } = useQuery<Statement>({
-    queryKey: ['party-statement', orgId, endpoint, partyId],
-    queryFn: async () => {
-      if (!orgId || !partyId) return null as any;
-      return customFetch<Statement>(`/api/organizations/${orgId}/reports/${endpoint}?${idKey}=${partyId}`, { responseType: 'json' });
-    },
-    enabled: Boolean(orgId) && Boolean(partyId),
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false,
-  });
-
-  const rows = statement?.entries || [];
-
-  // Metrics for KPI Cards
-  const kpiData = useMemo(() => {
-    let debitSum = 0;
-    let creditSum = 0;
-    rows.forEach(r => {
-      debitSum += Number(r.debit || 0);
-      creditSum += Number(r.credit || 0);
-    });
-
-    return {
-      openingBalance: Number(statement?.openingBalance || 0),
-      totalDebit: debitSum,
-      totalCredit: creditSum,
-      closingBalance: Number(statement?.closingBalance || 0),
-      currency: statement?.currency || 'SAR',
-      partyName: statement?.partyName || parties.find((p: any) => p.id === partyId)?.displayName || '-'
-    };
-  }, [rows, statement, parties, partyId]);
-
-  const handlePrint = () => {
-    window.print();
+  const statement = query.data;
+  const amount = (value: string | undefined) => (statement?.currency || filters.currency) + ' ' + exactReportAmount(value || '0.00');
+  const changeParty = (id: string) => { setPartyId(id); setPages({page:1,overduePage:1,unappliedPage:1}); };
+  const exportFile = async (format:'csv'|'xlsx'|'pdf') => {
+    if (!partyId || exporting) return;
+    setExporting(format);
+    try {
+      const blob=await customFetch<Blob>(url+'&format='+format,{responseType:'blob'});
+      const objectUrl=URL.createObjectURL(blob), link=document.createElement('a');
+      link.href=objectUrl; link.download=endpoint+'-'+filters.endDate+'.'+format;
+      document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+    } catch(error) { showAlert.error('Statement export failed',getErrorMessage(error,'Please retry the export.')); }
+    finally { setExporting(''); }
   };
-
-  const handleExportCSV = () => {
-    if (!rows.length) return;
-    window.open(`/api/organizations/${orgId}/reports/${endpoint}?${idKey}=${partyId}&format=csv`, '_blank');
-    showAlert.toast(t('CSV Export standard started.', 'جاري بدء تصدير كشف الحساب بصيغة CSV...'), 'success');
-  };
-
-  const handleExportExcel = () => {
-    if (!rows.length) return;
-    const tableRows = rows.map((r) => 
-      `<tr><td>${r.date ? new Date(r.date).toLocaleDateString() : ''}</td><td>${r.type}</td><td>${r.reference}</td><td>${r.debit}</td><td>${r.credit}</td><td>${r.balance}</td></tr>`
-    ).join('');
-    const xlsContent = `<html><head><meta charset="utf-8"/></head><body><table><thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Debit (SAR)</th><th>Credit (SAR)</th><th>Running Balance (SAR)</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
-    downloadText(`${endpoint}_${partyId}_${new Date().toISOString().split('T')[0]}.xls`, 'application/vnd.ms-excel', xlsContent);
-    showAlert.toast(t('Excel File Exported Successfully!', 'تم تصدير ملف الإكسل بنجاح!'), 'success');
-  };
-
-  const getTypeBadge = (entryType: string) => {
-    const formatted = entryType.toUpperCase();
-    switch (formatted) {
-      case 'INVOICE':
-        return <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">{isRtl ? 'فاتورة' : 'Invoice'}</span>;
-      case 'PAYMENT':
-        return <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 whitespace-nowrap">{isRtl ? 'سداد / تحصيل' : 'Payment'}</span>;
-      case 'BILL':
-        return <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 whitespace-nowrap">{isRtl ? 'فاتورة شراء' : 'Bill'}</span>;
-      case 'CREDIT_NOTE':
-        return <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap">{isRtl ? 'إشعار مدين/دائن' : 'Credit Note'}</span>;
-      default:
-        return <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-muted text-muted-foreground border border-border whitespace-nowrap">{entryType}</span>;
-    }
-  };
-
-  const companyNameEn = currentOrg?.legalNameEnglish || currentOrg?.tradingNameEnglish || 'Nouman Trading & Technology Co.';
-  const companyNameAr = currentOrg?.legalNameArabic || currentOrg?.tradingNameArabic || 'شركة نعمان للتجارة والتقنية';
-  const vatNumber = currentOrg?.vatNumber || '310998877600003';
-  const crNumber = currentOrg?.commercialRegistrationNumber || '1010889922';
-
-  return (
-    <div className="space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
-      {/* Official Print Header - Visible when printing */}
-      <div className="hidden print:block mb-8 pb-6 border-b-2 border-slate-900">
-        <div className="flex justify-between items-start">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">{companyNameAr}</h1>
-            <p className="text-sm font-semibold text-slate-700">{companyNameEn}</p>
-            <p className="text-xs text-slate-600 mt-1">الرياض، المملكة العربية السعودية</p>
-            <div className="text-xs text-slate-600 mt-0.5 flex gap-4">
-              <span><strong>سجل تجاري:</strong> {crNumber}</span>
-              <span><strong>الرقم الضريبي:</strong> {vatNumber}</span>
-            </div>
-          </div>
-          <div className="text-right rtl:text-left">
-            <div className="inline-block px-3 py-1 bg-emerald-100 text-emerald-900 font-bold rounded text-xs mb-1">
-              {type === 'customer' ? 'كشف حساب عميل معتمد SOCPA' : 'كشف حساب مورد معتمد SOCPA'}
-            </div>
-            <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-            <p className="text-sm font-black text-slate-800 mt-1">{kpiData.partyName}</p>
-            <p className="text-xs text-slate-600 mt-0.5">
-              تاريخ الاستخراج: {new Date().toLocaleDateString()}
-            </p>
-          </div>
-        </div>
+  const pageKey=tab==='transactions'?'page':tab==='overdue'?'overduePage':'unappliedPage';
+  const count=tab==='transactions'?statement?.total || 0:tab==='overdue'?statement?.overdueCount || 0:statement?.unappliedCount || 0;
+  const selectedInList=parties.some(p=>p.id===partyId);
+  return <div className="space-y-5 pb-12">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <h1 className="text-xl font-semibold">{type==='customer' ? t('Customer Statement','\u0643\u0634\u0641 \u062d\u0633\u0627\u0628 \u0627\u0644\u0639\u0645\u064a\u0644') : t('Supplier Statement','\u0643\u0634\u0641 \u062d\u0633\u0627\u0628 \u0627\u0644\u0645\u0648\u0631\u062f')}</h1>
+      <div className="flex flex-wrap gap-2">
+        <Button className={action} variant="secondary" title="Refresh statement" disabled={!partyId || query.isFetching} onClick={()=>void query.refetch()}><RefreshCw size={15}/></Button>
+        {(['csv','xlsx','pdf'] as const).filter(format=>format!=='pdf'||access.data?.features.includes('server_pdfs')).map(format=><Button key={format} className={action} variant="secondary" disabled={!statement || query.isFetching || !!exporting} onClick={()=>void exportFile(format)}>
+          {format==='xlsx'?<FileSpreadsheet size={15}/>:format==='pdf'?<FileText size={15}/>:<Download size={15}/>}
+          {exporting===format?'Exporting...':format.toUpperCase()}
+        </Button>)}
       </div>
-
-      {/* Luxury Screen Header & Action Toolbar Bar (Hidden on Print) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 print:hidden p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3 h-3 text-amber-500" />
-              <span>{type === 'customer' ? t('Receivables Statement', 'كشف حساب العملاء والذمم') : t('Payables Statement', 'كشف حساب الموردين والالتزامات')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">
-              <ShieldCheck size={13} /> ZATCA & SOCPA Compliant
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">
-            {title}
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Real DB-backed transaction statement with running balance and official audit summary.', 'كشف حركات تفصيلي موثق من قاعدة البيانات مع حساب الرصيد التراكمي المستمر.')}
-          </p>
-        </div>
-
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
-          <Button
-            type="button"
-            onClick={() => refetch()}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-            title={t('Refresh Data', 'تحديث')}
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={handleExportCSV}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">CSV</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={handleExportExcel}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-xs">Excel</span>
-          </Button>
-
-          <Button 
-            type="button"
-            onClick={handlePrint} 
-            className="h-9 px-3.5 rounded-xl btn-primary shadow-xs hover:shadow-md hover:scale-[1.02] transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            <Printer className="w-4 h-4" />
-            <span>{t('Print Statement', 'طباعة كشف الحساب')}</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Party Selector Filter Bar (Screen only) */}
-      <div className="p-4 bg-card border border-border rounded-2xl shadow-xs print:hidden">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-foreground shrink-0">
-            <UserCheck className="w-4 h-4 text-primary" />
-            <span>{type === 'customer' ? t('Select Customer:', 'اختر العميل:') : t('Select Supplier:', 'اختر المورد:')}</span>
-          </div>
-          <select
-            value={partyId}
-            onChange={(e) => setPartyId(e.target.value)}
-            className="field bg-background h-10 w-full rounded-xl text-xs font-extrabold cursor-pointer"
-          >
-            {parties.map((p: any) => (
-              <option key={p.id} value={p.id}>
-                {p.displayName || p.businessNameEnglish || p.businessNameArabic || p.email}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* KPI Cards Component */}
-      <PartyStatementKpiCards
-        partyName={kpiData.partyName}
-        openingBalance={kpiData.openingBalance}
-        totalDebit={kpiData.totalDebit}
-        totalCredit={kpiData.totalCredit}
-        closingBalance={kpiData.closingBalance}
-        currency={kpiData.currency}
-        isLoading={isLoading}
-      />
-
-      {/* Statement Table Section */}
-      {isLoading ? (
-        <div className="p-4 space-y-4 bg-card border border-border rounded-2xl">
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 px-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-            <span>{t('Loading transaction statement & running balances...', 'جاري تحميل حركات كشف الحساب والأرصدة التراكمية...')}</span>
-          </div>
-          <SkeletonTable rows={6} />
-        </div>
-      ) : (
-        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs print:border-none print:shadow-none">
-          <div className="p-4 bg-muted/40 border-b border-border font-extrabold text-sm flex items-center justify-between gap-2 text-foreground print:bg-slate-100">
-            <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-primary" />
-              <span>{kpiData.partyName}</span>
-            </div>
-            <div className="text-xs text-muted-foreground font-mono font-bold">
-              {t('Closing Balance:', 'الرصيد الختامي:')} <span className="text-primary font-black">{formatCurrency(kpiData.closingBalance, kpiData.currency, isRtl ? 'ar-SA' : 'en-US')}</span>
-            </div>
-          </div>
-
-          {/* Desktop Table View */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-xs text-left rtl:text-right border-collapse">
-              <thead className="bg-muted/40 text-[11px] uppercase text-muted-foreground border-b border-border font-bold tracking-wider">
-                <tr>
-                  <th className="px-5 py-3.5 whitespace-nowrap">{t('Date', 'التاريخ')}</th>
-                  <th className="px-5 py-3.5 whitespace-nowrap">{t('Transaction Type', 'نوع الحركة')}</th>
-                  <th className="px-5 py-3.5 whitespace-nowrap">{t('Reference #', 'رقم المرجع')}</th>
-                  <th className="px-5 py-3.5 text-right rtl:text-left whitespace-nowrap">{t('Debit (+)', 'مدين (+)')}</th>
-                  <th className="px-5 py-3.5 text-right rtl:text-left whitespace-nowrap">{t('Credit (-)', 'دائن (-)')}</th>
-                  <th className="px-5 py-3.5 text-right rtl:text-left whitespace-nowrap">{t('Running Balance', 'الرصيد التراكمي')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border font-medium">
-                {rows.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="p-12 text-center text-muted-foreground">
-                      {t('No statement transactions found for this account.', 'لا توجد حركات مسجلة لهذا الحساب.')}
-                    </td>
-                  </tr>
-                ) : (
-                  rows.map((row, idx) => (
-                    <tr key={`${row.type}-${row.reference}-${idx}`} className="hover:bg-primary/5 transition-colors group">
-                      <td className="px-5 py-4 whitespace-nowrap font-mono text-muted-foreground text-xs">
-                        {row.date ? new Date(row.date).toLocaleDateString() : '—'}
-                      </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        {getTypeBadge(row.type)}
-                      </td>
-                      <td className="px-5 py-4 whitespace-nowrap font-mono font-extrabold text-primary text-xs">
-                        {row.reference || '—'}
-                      </td>
-                      <td className="px-5 py-4 text-right rtl:text-left font-mono font-extrabold text-emerald-600 dark:text-emerald-400 text-xs whitespace-nowrap">
-                        {Number(row.debit) > 0 ? formatCurrency(Number(row.debit), kpiData.currency, isRtl ? 'ar-SA' : 'en-US') : '—'}
-                      </td>
-                      <td className="px-5 py-4 text-right rtl:text-left font-mono font-extrabold text-blue-600 dark:text-blue-400 text-xs whitespace-nowrap">
-                        {Number(row.credit) > 0 ? formatCurrency(Number(row.credit), kpiData.currency, isRtl ? 'ar-SA' : 'en-US') : '—'}
-                      </td>
-                      <td className="px-5 py-4 text-right rtl:text-left font-mono font-black text-foreground text-xs whitespace-nowrap">
-                        {formatCurrency(Number(row.balance), kpiData.currency, isRtl ? 'ar-SA' : 'en-US')}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile Responsive Cards View */}
-          <div className="md:hidden divide-y divide-border">
-            {rows.length === 0 ? (
-              <div className="p-12 text-center text-muted-foreground text-xs">
-                {t('No statement transactions found for this account.', 'لا توجد حركات مسجلة لهذا الحساب.')}
-              </div>
-            ) : (
-              rows.map((row, idx) => (
-                <div key={`${row.type}-${row.reference}-${idx}`} className="p-4 active:bg-primary/5 transition-colors space-y-3 hover:bg-muted/20">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {getTypeBadge(row.type)}
-                        <span className="font-mono bg-muted px-2 py-0.5 rounded-md font-bold text-[11px] border border-border text-primary whitespace-nowrap">
-                          {row.reference}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono text-muted-foreground mt-1">
-                        {row.date ? new Date(row.date).toLocaleDateString() : ''}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/60 text-xs">
-                    <div>
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase">{t('Debit (+)', 'مدين (+)')}</div>
-                      <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-[11px] mt-0.5">
-                        {Number(row.debit) > 0 ? `${kpiData.currency} ${Number(row.debit).toFixed(2)}` : '—'}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase">{t('Credit (-)', 'دائن (-)')}</div>
-                      <div className="font-mono font-bold text-blue-600 dark:text-blue-400 text-[11px] mt-0.5">
-                        {Number(row.credit) > 0 ? `${kpiData.currency} ${Number(row.credit).toFixed(2)}` : '—'}
-                      </div>
-                    </div>
-                    <div className="text-right rtl:text-left">
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase">{t('Balance', 'الرصيد')}</div>
-                      <div className="font-mono font-black text-foreground text-xs mt-0.5">
-                        {kpiData.currency} {Number(row.balance).toFixed(2)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Printable Official Certification & Signature Block */}
-      <div className="hidden print:block mt-12 pt-6 border-t-2 border-slate-300">
-        <div className="grid grid-cols-2 gap-8 text-center text-xs text-slate-800">
-          <div>
-            <p className="font-bold text-slate-900">إعداد / المحاسب المسؤول (Accountant)</p>
-            <p className="text-slate-500 mt-1">{companyNameEn}</p>
-            <div className="mt-12 pt-2 border-t border-slate-400 w-48 mx-auto">
-              <span>التوقيع والختم / Signature</span>
-            </div>
-          </div>
-          <div>
-            <p className="font-bold text-slate-900">مصادقة الحساب / (Account Approval)</p>
-            <p className="text-slate-500 mt-1">المحاسبة والمالية - SOCPA</p>
-            <div className="mt-12 pt-2 border-t border-slate-400 w-48 mx-auto">
-              <span>التوقيع والختم / Signature</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-8 text-center text-[10px] text-slate-500 border-t border-slate-200 pt-3">
-          تم استخراج كشف الحساب آلياً عبر نظام NEXUS SaaS المحاسبي المتوافق مع الهيئة العامة للزكاة والدخل (ZATCA) والمعايير السعودية (SOCPA).
-        </div>
-      </div>
+    </header>
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="space-y-1"><span className="text-xs text-muted-foreground">Search {type}</span><div className="relative"><Search size={14} className="absolute left-3 top-3 text-muted-foreground"/><input className={field+' w-full pl-9'} value={search} onChange={e=>setSearch(e.target.value)} /></div></label>
+      <label className="space-y-1 sm:col-span-1 lg:col-span-3"><span className="text-xs text-muted-foreground">{type==='customer'?'Customer':'Supplier'}</span>
+        <div className="flex gap-2"><select className={field+' flex-1 cursor-pointer'} value={partyId} onChange={e=>changeParty(e.target.value)}>
+          <option value="">Select {type}</option>{partyId && !selectedInList && <option value={partyId}>{statement?.partyName || 'Selected '+type}</option>}
+          {parties.map(p=><option key={p.id} value={p.id}>{p.displayName}</option>)}
+        </select><button className={field+' cursor-pointer disabled:opacity-40'} title="Previous party page" disabled={partyPage===1 || partyQuery.isFetching} onClick={()=>setPartyPage(p=>p-1)}><ChevronLeft size={16}/></button>
+        <button className={field+' cursor-pointer disabled:opacity-40'} title="Next party page" disabled={partyPage*25>=partyCount || partyQuery.isFetching} onClick={()=>setPartyPage(p=>p+1)}><ChevronRight size={16}/></button></div>
+      </label>
     </div>
-  );
+    {partyQuery.isError && <p className="text-sm text-destructive">Could not load {type}s. <button className="underline cursor-pointer" onClick={()=>void partyQuery.refetch()}>Retry</button></p>}
+    <form className="flex flex-wrap items-end gap-3 border-b border-border pb-4" onSubmit={e=>{e.preventDefault();setFilters(draft);setPages({page:1,overduePage:1,unappliedPage:1});}}>
+      <label className="space-y-1"><span className="block text-xs text-muted-foreground">From</span><input type="date" required max={draft.endDate} className={field} value={draft.startDate} onChange={e=>setDraft({...draft,startDate:e.target.value})}/></label>
+      <label className="space-y-1"><span className="block text-xs text-muted-foreground">As of / To</span><input type="date" required min={draft.startDate} className={field} value={draft.endDate} onChange={e=>setDraft({...draft,endDate:e.target.value})}/></label>
+      <label className="space-y-1"><span className="block text-xs text-muted-foreground">Currency</span><input required pattern="[A-Z]{3}" maxLength={3} className={field+' w-24 uppercase'} value={draft.currency} onChange={e=>setDraft({...draft,currency:e.target.value.toUpperCase()})}/></label>
+      <Button type="submit" className={action}>Apply</Button>
+    </form>
+    {!partyId ? <div className="py-12 text-center text-sm text-muted-foreground">Select a {type} to view the statement.</div> : query.isLoading ? <SkeletonTable rows={6}/> : query.isError ? <div role="alert" className="py-8 text-sm text-destructive">{getErrorMessage(query.error,'Statement could not be loaded.')} <button className="underline cursor-pointer" onClick={()=>void query.refetch()}>Retry</button></div> : statement && <>
+      <div className="flex flex-wrap justify-between gap-2"><h2 className="text-base font-semibold">{statement.partyName}</h2><span className="text-xs text-muted-foreground">{filters.startDate} - {filters.endDate} / {statement.currency}</span></div>
+      {statement.warnings?.map(warning=><p key={warning} role="status" className="text-xs text-amber-700 dark:text-amber-400">{warning}</p>)}
+      {statement.unpostedDocumentCount>0 && <div role="alert" className="border-l-2 border-amber-500 pl-3 text-sm">{statement.unpostedDocumentCount} issued documents have no posted control-account movements. Review their journal posting.</div>}
+      <section className="grid grid-cols-2 gap-x-5 gap-y-4 border-b border-border pb-4 lg:grid-cols-4">
+        {[['Opening balance',statement.openingBalance],['Period debit',statement.totalDebit],['Period credit',statement.totalCredit],['Closing balance',statement.closingBalance]].map(([label,value])=><div key={label}><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 text-lg font-semibold tabular-nums break-words">{amount(value)}</div></div>)}
+      </section>
+      {statement.aging ? <section className="border-b border-border pb-4">
+        <h3 className="mb-3 text-sm font-semibold">Aging as of {filters.endDate}</h3>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">{[['Current',statement.aging.current],['1-30 days',statement.aging.days1to30],['31-60 days',statement.aging.days31to60],['61-90 days',statement.aging.days61to90],['90+ days',statement.aging.days90plus]].map(([label,value])=><div key={label}><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 text-sm font-semibold tabular-nums break-words">{amount(value)}</div></div>)}</div>
+      </section> : <PlanLocked feature="advanced_aging"/>}
+      <div className="flex flex-wrap gap-4 text-sm"><span>Overdue: <strong>{amount(statement.overdueAmount)}</strong></span><span>Unallocated payments / credits: <strong>{amount(statement.unappliedAmount)}</strong></span></div>
+      <nav className="flex flex-wrap gap-1 border-b border-border" aria-label="Statement sections">{(['transactions','overdue','unapplied'] as const).map(item=><button key={item} className={'px-3 py-2 text-xs cursor-pointer border-b-2 '+(tab===item?'border-primary font-semibold text-primary':'border-transparent text-muted-foreground')} onClick={()=>setTab(item)}>{item==='transactions'?'Transactions ('+statement.total+')':item==='overdue'?'Overdue ('+statement.overdueCount+')':'Unallocated credits ('+statement.unappliedCount+')'}</button>)}</nav>
+      <div className={'overflow-x-auto '+(query.isFetching?'opacity-60':'')} aria-busy={query.isFetching}>
+        <table className="w-full min-w-[700px] text-xs border-collapse">
+          <thead className="bg-muted/40 text-left rtl:text-right"><tr>{(tab==='transactions'?['Date','Type / Reference','Description','Debit','Credit','Running balance']:tab==='overdue'?['Reference','Due date','Days overdue','Outstanding']:['Reference','Type','Amount']).map(label=><th key={label} className="px-3 py-3 font-medium whitespace-nowrap">{label}</th>)}</tr></thead>
+          <tbody className="divide-y divide-border">
+            {tab==='transactions' && statement.entries.map(r=><tr key={r.id} className="hover:bg-muted/30"><td className="px-3 py-3 whitespace-nowrap">{r.date.slice(0,10)}</td><td className="px-3 py-3"><div className="text-muted-foreground">{r.type.replaceAll('_',' ')}</div><span className="font-medium">{r.reference}</span></td><td className="px-3 py-3 max-w-xs break-words">{r.description}</td>{[r.debit,r.credit,r.balance].map((v,i)=><td key={i} className="px-3 py-3 tabular-nums whitespace-nowrap text-right">{amount(v)}</td>)}</tr>)}
+            {tab==='overdue' && statement.overdue.map(r=><tr key={r.id}><td className="px-3 py-3 font-medium">{r.reference}</td><td className="px-3 py-3">{r.dueDate?.slice(0,10) || '-'}</td><td className="px-3 py-3">{r.daysOverdue}</td><td className="px-3 py-3 tabular-nums">{amount(r.outstanding)}</td></tr>)}
+            {tab==='unapplied' && statement.unapplied.map(r=><tr key={r.id}><td className="px-3 py-3">{r.reference}</td><td className="px-3 py-3">{r.type.replaceAll('_',' ')}</td><td className="px-3 py-3 tabular-nums">{amount(r.amount)}</td></tr>)}
+            {(tab==='transactions'?statement.entries.length:tab==='overdue'?statement.overdue.length:statement.unapplied.length)===0 && <tr><td colSpan={6} className="py-12 text-center text-muted-foreground">No entries in this section.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-3 text-xs"><span>{count} records / Page {pages[pageKey]} of {Math.max(1,Math.ceil(count/25))}</span><div className="flex gap-2">
+        <Button className={action} variant="secondary" title="Previous page" disabled={pages[pageKey]===1 || query.isFetching} onClick={()=>setPages({...pages,[pageKey]:pages[pageKey]-1})}><ChevronLeft size={16}/></Button>
+        <Button className={action} variant="secondary" title="Next page" disabled={pages[pageKey]*25>=count || query.isFetching} onClick={()=>setPages({...pages,[pageKey]:pages[pageKey]+1})}><ChevronRight size={16}/></Button>
+      </div></div>
+    </>}
+  </div>;
 }
-

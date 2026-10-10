@@ -56,7 +56,27 @@ export function InvoiceTable({
             {t('Issued', 'صادرة')}
           </span>
         );
-      case 'PAID':
+      case 'SUBMITTED':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+            <Send size={12} />
+            {t('Submitted', 'مرسلة')}
+          </span>
+        );
+      case 'CLEARED':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            <CheckCircle2 size={12} />
+            {t('Cleared', 'تم الفسح')}
+          </span>
+        );
+      case 'PARTIALLY_PAID':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+            <Clock size={12} />
+            {t('Partial', 'جزئي')}
+          </span>
+        );      case 'PAID':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
             <CheckCircle2 size={12} />
@@ -167,7 +187,7 @@ export function InvoiceTable({
                 <td className="px-5 py-4 text-center" onClick={e => e.stopPropagation()}>
                   <RowActions
                     onView={() => onSelectInvoice(inv.id)}
-                    onDelete={onDeleteInvoice ? () => onDeleteInvoice(inv.id, inv.invoiceNumber) : undefined}
+                    onDelete={onDeleteInvoice && inv.status === 'DRAFT' && !inv.originalInvoiceId && !inv.quotationId ? () => onDeleteInvoice(inv.id, inv.invoiceNumber) : undefined}
                     viewLabel={t('View Invoice', 'عرض الفاتورة')}
                     deleteLabel={t('Delete Invoice', 'حذف الفاتورة')}
                   />
@@ -200,7 +220,7 @@ export function InvoiceTable({
               <div onClick={e => e.stopPropagation()} className="shrink-0">
                 <RowActions
                   onView={() => onSelectInvoice(inv.id)}
-                  onDelete={onDeleteInvoice ? () => onDeleteInvoice(inv.id, inv.invoiceNumber) : undefined}
+                  onDelete={onDeleteInvoice && inv.status === 'DRAFT' && !inv.originalInvoiceId && !inv.quotationId ? () => onDeleteInvoice(inv.id, inv.invoiceNumber) : undefined}
                   viewLabel={t('View', 'عرض')}
                   deleteLabel={t('Delete', 'حذف')}
                 />

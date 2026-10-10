@@ -8,6 +8,13 @@
 
 export interface JournalEntryLineInput {
   accountId: string;
+  /**
+     * Required for manual AR (10300) and AP (20100) lines.
+     * @nullable
+     */
+  partyId?: string | null;
+  /** @pattern ^[A-Z]{3}$ */
+  statementCurrency?: string;
   /** @nullable */
   description?: string | null;
   debit?: string;

@@ -1,4 +1,3 @@
-import { and, eq } from "drizzle-orm";
 import {
   db,
   modulesTable,
@@ -8,7 +7,18 @@ import {
 import {
   MODULE_REGISTRY,
   type ModuleKey,
+  PLAN_MODULES, normalizePlan,
 } from "@workspace/platform-core";
+import { loadPlanAccess } from './planAccess';
+
+export const STARTER_MODULES: ModuleKey[] = [...PLAN_MODULES.starter];
+export const PROFESSIONAL_MODULES: ModuleKey[] = [...PLAN_MODULES.plus];
+export const ENTERPRISE_MODULES: ModuleKey[] = [...PLAN_MODULES.enterprise];
+
+export function modulesForPlan(planKey = "starter"): ModuleKey[] {
+  const plan = normalizePlan(planKey);
+  return plan ? [...PLAN_MODULES[plan]] : [];
+}
 
 export async function synchronizeModuleRegistry() {
   for (const module of MODULE_REGISTRY) {
@@ -51,29 +61,33 @@ export async function synchronizeModuleRegistry() {
     .select({ id: organizationsTable.id })
     .from(organizationsTable);
   if (organizations.length) {
-    await db
-      .insert(organizationModulesTable)
-      .values(
-        organizations.map((organization) => ({
-          organizationId: organization.id,
-          moduleKey: "finance",
-          enabled: true,
-          activatedAt: new Date(),
-        })),
-      )
-      .onConflictDoNothing();
+    const values = organizations.flatMap((organization) =>
+      modulesForPlan("starter").map((moduleKey) => ({
+        organizationId: organization.id,
+        moduleKey,
+        enabled: true,
+        planKey: "starter",
+        activatedAt: new Date(),
+      })),
+    );
+    if (values.length) {
+      await db.insert(organizationModulesTable).values(values).onConflictDoNothing();
+    }
   }
 }
 
-export async function enableFinanceForOrganization(organizationId: string) {
+export async function enableFinanceForOrganization(organizationId: string, planKey = "starter") {
   await db
     .insert(organizationModulesTable)
-    .values({
-      organizationId,
-      moduleKey: "finance",
-      enabled: true,
-      activatedAt: new Date(),
-    })
+    .values(
+      modulesForPlan(planKey).map((moduleKey) => ({
+        organizationId,
+        moduleKey,
+        enabled: true,
+        planKey,
+        activatedAt: new Date(),
+      })),
+    )
     .onConflictDoNothing();
 }
 
@@ -81,15 +95,5 @@ export async function hasModuleEntitlement(
   organizationId: string,
   moduleKey: ModuleKey,
 ) {
-  const [entitlement] = await db
-    .select({ enabled: organizationModulesTable.enabled })
-    .from(organizationModulesTable)
-    .where(
-      and(
-        eq(organizationModulesTable.organizationId, organizationId),
-        eq(organizationModulesTable.moduleKey, moduleKey),
-        eq(organizationModulesTable.enabled, true),
-      ),
-    );
-  return entitlement?.enabled ?? false;
+  return (await loadPlanAccess(organizationId)).modules.includes(moduleKey);
 }

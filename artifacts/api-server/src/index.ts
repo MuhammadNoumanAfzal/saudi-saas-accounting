@@ -8,6 +8,8 @@ import path from "path";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { synchronizeModuleRegistry } from "./lib/moduleEntitlements";
+import {startRecurringWorker} from './lib/recurringWorker';
+import {startZatcaSubmissionWorker} from './lib/zatcaSubmissionWorker';
 
 const envPaths = [
   path.resolve(process.cwd(), ".env"),
@@ -46,6 +48,8 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, `Server listening on port ${port}`);
+  startRecurringWorker();
+  startZatcaSubmissionWorker();
 
   synchronizeModuleRegistry().catch((err) => {
     logger.warn({ err }, "Failed to synchronize module registry on startup");

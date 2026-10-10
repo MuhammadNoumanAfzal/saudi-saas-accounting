@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, numeric, text, timestamp, integer } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, numeric, text, timestamp, integer, index } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { organizationBranchesTable, organizationsTable } from './foundation';
 import { businessPartiesTable } from './parties';
@@ -25,10 +25,14 @@ export const purchaseBillsTable = pgTable('purchase_bills', {
   totalAmount: numeric('total_amount', { precision: 18, scale: 2 }).notNull().default('0.00'),
   status: varchar('status', { length: 30 }).notNull().default('RECEIVED'), // DRAFT, RECEIVED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED
   notes: text('notes'),
+  createdByUserId: uuid('created_by_user_id'),
   terms: text('terms'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [
+  index('bills_statement_party_date_idx').on(table.organizationId, table.supplierId, table.branchId, table.billDate, table.id),
+  index('bills_statement_party_due_idx').on(table.organizationId, table.supplierId, table.branchId, table.status, table.dueDate),
+]);
 
 export const purchaseBillItemsTable = pgTable('purchase_bill_items', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -51,6 +55,8 @@ export const purchaseBillItemsTable = pgTable('purchase_bill_items', {
 });
 
 export const expensesTable = pgTable('expenses', {
+  creationKey: uuid('creation_key'),
+  creationHash: varchar('creation_hash', {length:64}),
   id: uuid('id').defaultRandom().primaryKey(),
   organizationId: uuid('organization_id')
     .notNull()

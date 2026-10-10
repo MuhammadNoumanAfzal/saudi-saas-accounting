@@ -4,12 +4,16 @@ import { useClerk, useUser } from '@clerk/react';
 import { customFetch, getGetCurrentSessionQueryKey, getListOrganizationModulesQueryKey, getFindPartiesQueryKey, useGetCurrentSession, useUpdateUserPreferences, useListOrganizationModules, useFindParties, useListCatalogItems, getListCatalogItemsQueryKey } from '@workspace/api-client-react';
 import { useQuery } from '@tanstack/react-query';
 import { MODULE_REGISTRY } from '@workspace/platform-core';
+import { featureForPath } from '@workspace/platform-core';
+import { PlanGate } from '@/components/plan-gate';
+import { usePlanAccess } from '@/hooks/use-plan-access';
+import { Lock } from 'lucide-react';
 import { useDebounce } from '@/hooks/use-debounce';
 import {
   Menu, X, Home, Receipt, ShoppingBag, Package, Landmark, BarChart3,
   Building2, Users, Store, Languages, ShieldCheck, SlidersHorizontal, FileClock, Zap,
   Search, Plus, Bell, HelpCircle, ChevronRight, ChevronDown, Check, Grid, ArrowLeft,
-  ArrowRight, FileText
+  ArrowRight, FileText, WalletCards
 } from 'lucide-react';
 import { useTranslation, setGlobalLanguage } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
@@ -20,7 +24,22 @@ import { prefetchCatalogModule } from '@/lib/catalog-prefetch';
 import { prefetchAccountingModule } from '@/lib/accounting-prefetch';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const SHOW_TEAM_BRANCH_MODULES = false;
 
+function moduleForPath(href: string): string | null {
+  if(href.startsWith('/finance/recurring-invoices'))return 'sales';
+  if (href.startsWith('/accounting/banking')) return 'banking';
+  if (href.startsWith('/finance/customers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices')) return 'sales';
+  if (href.startsWith('/finance/suppliers') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses')) return 'purchases';
+  if (href.startsWith('/finance/items')) return 'catalog';
+  if (href.startsWith('/accounting')) return 'accounting';
+  if (href.startsWith('/reports')) return 'reports';
+  if (href.startsWith('/settings/zatca')) return 'zatca';
+  if (href.startsWith('/settings/users')) return 'users';
+  if (href.startsWith('/settings/branches')) return 'branches';
+  if (href === '/finance' || href.startsWith('/finance')) return 'finance';
+  return null;
+}
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: session } = useGetCurrentSession();
   const { t, isRtl } = useTranslation();
@@ -38,13 +57,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const assignedBranchId = activeMembership?.branchId || '';
   const canSwitchBranches = !assignedBranchId || ['owner', 'admin'].includes(role);
   const canWriteFinance = role !== 'viewer';
-  const canAccessPath = (href?: string) => {
-    if (!href) return false;
+  const planAccess = usePlanAccess(orgId);
+  const canAccessPath = (href?: unknown, ignorePlan = false) => {
+    if (typeof href !== 'string' || !href) return false;
+    const moduleKey = moduleForPath(href);
+    if (!ignorePlan && moduleKey && !activeModuleKeys.has(moduleKey)) return false;
+    const feature = featureForPath(href);
+    if (!ignorePlan && feature && !planAccess.data?.features.includes(feature)) return false;
     if (['owner', 'admin'].includes(role)) return true;
+    if(href.startsWith('/finance/recurring-invoices'))return ['sales','accountant','viewer'].includes(role);
     if (['/home', '/finance'].includes(href)) return true;
     if (href.startsWith('/settings/security') || href.startsWith('/settings/appearance') || href.startsWith('/settings/language')) return true;
     if (role === 'sales') return href.startsWith('/finance/customers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices') || href.startsWith('/finance/items');
-    if (role === 'purchasing') return href.startsWith('/finance/suppliers') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses') || href.startsWith('/finance/items');
+    if (role === 'purchasing') return href.startsWith('/accounting/approvals') || href.startsWith('/finance/suppliers') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses') || href.startsWith('/finance/items');
     if (role === 'accountant') return href.startsWith('/accounting') || href.startsWith('/reports/profit-and-loss') || href.startsWith('/reports/balance-sheet') || href.startsWith('/reports/zatca-vat-return') || href.startsWith('/reports/account-ledger');
     if (role === 'viewer') return href.startsWith('/finance/customers') || href.startsWith('/finance/suppliers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices') || href.startsWith('/finance/items') || href.startsWith('/reports/customer-statement') || href.startsWith('/reports/supplier-statement');
     return false;
@@ -93,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: orgModules } = useListOrganizationModules(orgId, {
     query: { enabled: !!orgId, queryKey: getListOrganizationModulesQueryKey(orgId) }
   });
-  const activeModuleKeys = new Set(orgModules?.filter(m => m.enabled).map(m => m.module.key) || []);
+  const activeModuleKeys = new Set<string>(orgModules?.filter(m => m.enabled).map(m => m.module.key) || []);
 
   useEffect(() => {
     setCollapsed(session?.preferences?.sidebarCollapsed ?? false);
@@ -159,6 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { href: '/finance/customers', label: t('Customers', 'العملاء') },
         { href: '/finance/quotations', label: t('Quotations', 'عروض الأسعار') },
         { href: '/finance/invoices', label: t('Invoices', 'الفواتير') },
+        { href: '/finance/recurring-invoices', label: t('Recurring Invoices', 'Recurring Invoices') },
       ]
     },
     {
@@ -177,6 +203,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       icon: Landmark,
       children: [
         { href: '/accounting/accounts', label: t('Chart of Accounts', 'شجرة الحسابات') },
+        { href: '/accounting/banking', label: t('Banking', 'Banking') },
+        { href: '/accounting/approvals', label: t('Approvals', 'Approvals') },
+        { href: '/accounting/periods', label: t('Accounting Periods', 'Accounting Periods') },
         { href: '/accounting/journal-entries', label: t('Journal Entries', 'القيود اليومية') },
         { href: '/accounting/trial-balance', label: t('Trial Balance', 'ميزان المراجعة') },
       ]
@@ -206,8 +235,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   const visibleNavPrimary = navPrimary
-    .map((item: any) => item.children ? { ...item, children: item.children.filter((child: any) => canAccessPath(child.href)) } : item)
-    .filter((item: any) => item.children ? item.children.length > 0 : canAccessPath(item.href));
+    .map((item: any) => item.children ? { ...item, children: item.children.filter((child: any) => canAccessPath(child.href,true)) } : item)
+    .filter((item: any) => item.children ? item.children.length > 0 : canAccessPath(item.href,true));
 
   const visibleNavSettings = navSettings.filter((item: any) => canAccessPath(item.href));
   const { signOut } = useClerk();
@@ -322,13 +351,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </div>
                       {!collapsed && (
                         <div className="mt-1 space-y-1 border-l-2 ml-4 pl-2.5 rtl:border-l-0 rtl:border-r-2 rtl:ml-0 rtl:mr-4 rtl:pr-2.5" style={{ borderColor: 'rgba(255, 255, 255, 0.3)' }}>
-                          {item.children.map(child => {
+                          {item.children.map((child: {href:string;label:string}) => {
                             const active = location.startsWith(child.href);
                             return (
                               <Link
                                 key={child.href}
                                 href={child.href}
                                 onMouseEnter={() => {
+                                  if (!canAccessPath(child.href)) return;
                                   prefetchSalesModule(orgId, child.href);
                                   prefetchPurchasesModule(orgId, child.href);
                                   prefetchCatalogModule(orgId, child.href);
@@ -343,6 +373,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 style={{ color: '#ffffff' }}
                               >
                                 <span className="flex-1 truncate" style={{ color: '#ffffff', fontWeight: active ? 700 : 500 }}>{child.label}</span>
+                                {!canAccessPath(child.href) && <Lock size={12} aria-label="Locked by plan"/>}
                                 {(child as any).soon && <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px] uppercase tracking-wide" style={{ color: '#ffffff' }}>{t('Soon', 'قريباً')}</span>}
                               </Link>
                             );
@@ -527,7 +558,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8 w-full print:p-0 print:overflow-visible print:block">
-          {children}
+          <PlanGate organizationId={orgId} feature={featureForPath(location)} moduleKey={moduleForPath(location)}>{children}</PlanGate>
         </main>
       </div>
       {overlay && (

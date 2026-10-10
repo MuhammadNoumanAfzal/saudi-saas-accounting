@@ -73,12 +73,15 @@ import { Onboarding } from './pages/onboarding';
 import { FinanceOverview } from './pages/finance';
 import { NexusHome } from './pages/nexus-home';
 import { ModulesSettings } from './pages/settings/modules';
+import { PlatformAdminPage } from './pages/platform-admin';
+import { WorkspaceEntry } from './components/workspace-entry';
 import { OrganizationProfile } from './pages/settings/organization-profile';
 import { UsersSettings } from './pages/settings/users';
 import { AppearanceSettings } from './pages/settings/appearance';
 import { SecuritySettings } from './pages/settings/security';
 import { BranchesSettings } from './pages/settings/branches';
 import { ZatcaSettings } from './pages/settings/zatca';
+import {ZatcaBulkPage} from './pages/settings/zatca-bulk';
 import { LanguageSettings } from './pages/settings/language';
 import { PublicHome } from './pages/public-home';
 import { AboutPage } from './pages/about';
@@ -107,6 +110,8 @@ import { ExpensesPage } from './pages/expenses';
 import { ChartOfAccountsPage } from './pages/chart-of-accounts';
 import { JournalEntriesPage } from './pages/journal-entries';
 import { JournalEntryDetailPage } from './pages/journal-entry-detail';
+import { ApprovalsPage } from './pages/approvals';
+import { AccountingPeriodsPage } from './pages/accounting-periods';
 import { TrialBalancePage } from './pages/trial-balance-page';
 import { ReportsPage } from './pages/reports-page';
 import { ProfitLossPage } from './pages/profit-loss-page';
@@ -115,6 +120,8 @@ import { VatReturnPage } from './pages/vat-return-page';
 import { AccountLedgerPage } from './pages/account-ledger-page';
 import { CustomerStatementPage } from './pages/customer-statement-page';
 import { SupplierStatementPage } from './pages/supplier-statement-page';
+import { BankingPage } from './pages/banking';
+import {RecurringInvoicesPage} from './pages/recurring-invoices';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
@@ -181,13 +188,25 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
       <PlatformLoader fullScreen message="Authenticating User Session..." messageAr="جاري التحقق من الهوية والصلوحية..." />
     );
   }
-  if (!isSignedIn) return <Redirect to="/" />;
+  if (!isSignedIn) return <Redirect to="/sign-in" />;
   
   return <SessionGuard>{children}</SessionGuard>;
 }
 
+function SimpleAuthGuard({ children }: { children: React.ReactNode }) {
+  const { isSignedIn, isLoaded } = useAuth();
+
+  if (!isLoaded) {
+    return <PlatformLoader fullScreen message="Authenticating User Session..." messageAr="Authenticating User Session..." />;
+  }
+
+  if (!isSignedIn) return <Redirect to="/sign-in" />;
+
+  return <>{children}</>;
+}
 function SessionGuard({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { userId } = useAuth();
   const { data: session, isLoading, isError, error, refetch } = useGetCurrentSession({
     query: { queryKey: getGetCurrentSessionQueryKey(), staleTime: 10 * 60 * 1000, retry: false }
   });
@@ -237,20 +256,16 @@ function SessionGuard({ children }: { children: React.ReactNode }) {
   const hasOrganizations = Boolean(session?.organizations && session.organizations.length > 0);
   const activeOrg = session?.organizations?.find(
     item => item.organization.id === session?.preferences?.currentOrganizationId,
-  )?.organization ?? session?.organizations?.[0]?.organization;  // Onboarding is complete only after the owner finishes all setup steps.
-  const isOnboarded = hasOrganizations && Boolean(activeOrg?.onboardingCompleted);
-  const creatingNewOrganization = window.location.search.includes('new=1');
+  )?.organization ?? session?.organizations?.[0]?.organization;    // Easier SaaS flow: an existing organization is enough to enter the workspace.
+  const isOnboarded = hasOrganizations && Boolean(activeOrg);
 
-  // Block workspace access until all onboarding steps are completed.
-  if (!isOnboarded && location !== '/onboarding') {
-    return <Redirect to="/onboarding" />;
+  // Platform administrators intentionally have no automatically created tenant.
+  if (!isOnboarded) {
+    return <WorkspaceEntry userId={userId} retryWorkspace={refetch} />;
   }
 
-  // Completed organizations should not reopen onboarding unless explicitly creating another org.
-  if (isOnboarded && location === '/onboarding' && !creatingNewOrganization) {
-    return <Redirect to="/finance" />;
-  }if (location === '/onboarding') {
-    return <>{children}</>;
+  if (location === '/onboarding') {
+    return <Redirect to="/settings/organization" />;
   }
 
   return <AppShell>{children}</AppShell>;
@@ -264,6 +279,7 @@ function canAccessAppRoute(role: string | undefined, path: string) {
   if (normalized.startsWith('/settings/security') || normalized.startsWith('/settings/appearance') || normalized.startsWith('/settings/language')) return true;
 
   if (role === 'sales') {
+    if(normalized.startsWith('/finance/recurring-invoices'))return true;
     return normalized.startsWith('/finance/customers') ||
       normalized.startsWith('/finance/quotations') ||
       normalized.startsWith('/finance/invoices') ||
@@ -271,6 +287,7 @@ function canAccessAppRoute(role: string | undefined, path: string) {
   }
 
   if (role === 'purchasing') {
+    if(normalized.startsWith('/accounting/approvals'))return true;
     return normalized.startsWith('/finance/suppliers') ||
       normalized.startsWith('/finance/bills') ||
       normalized.startsWith('/finance/expenses') ||
@@ -282,6 +299,7 @@ function canAccessAppRoute(role: string | undefined, path: string) {
   }
 
   if (role === 'viewer') {
+    if(normalized.startsWith('/finance/recurring-invoices'))return true;
     return normalized.startsWith('/finance/customers') ||
       normalized.startsWith('/finance/suppliers') ||
       normalized.startsWith('/finance/quotations') ||
@@ -480,8 +498,8 @@ function SignInPage() {
           routing="path"
           path={`${basePath}/sign-in`}
           signUpUrl={`${basePath}/sign-up`}
-          fallbackRedirectUrl={`${basePath}/home`}
-          forceRedirectUrl={`${basePath}/home`}
+          fallbackRedirectUrl={`${basePath}/finance`}
+          forceRedirectUrl={`${basePath}/finance`}
         />
         <div className="rounded-2xl border border-border bg-card/95 p-4 text-center shadow-sm">
           <p className="text-sm font-bold text-foreground">
@@ -561,8 +579,8 @@ function SignUpPage() {
         routing="path"
         path={`${basePath}/sign-up`}
         signInUrl={`${basePath}/sign-in`}
-        fallbackRedirectUrl={`${basePath}/home`}
-        forceRedirectUrl={`${basePath}/home`}
+        fallbackRedirectUrl={`${basePath}/finance`}
+        forceRedirectUrl={`${basePath}/finance`}
       />
     </AuthLayout>
   );
@@ -635,7 +653,9 @@ export default function App() {
         <ClerkTokenInitializer>
           <QueryClientProvider client={queryClient}>
           <Switch>
-            <Route path="/" component={PublicHomeRoute} />
+            <Route path="/admin">
+              <SimpleAuthGuard><PlatformAdminPage /></SimpleAuthGuard>
+            </Route>
             <Route path="/about" component={AboutPage} />
             <Route path="/contact" component={ContactPage} />
             <Route path="/pricing" component={PricingPage} />
@@ -643,7 +663,6 @@ export default function App() {
             <Route path="/zatca-guide" component={ZatcaGuidePage} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
-            
             <Route path="/onboarding">
               <AuthGuard><Onboarding /></AuthGuard>
             </Route>
@@ -686,6 +705,9 @@ export default function App() {
             </Route>
             <Route path="/settings/branches">
               <AuthGuard><BranchesSettings /></AuthGuard>
+            </Route>
+            <Route path="/settings/zatca/bulk">
+              <AuthGuard><ZatcaBulkPage /></AuthGuard>
             </Route>
             <Route path="/settings/zatca">
               <AuthGuard><ZatcaSettings /></AuthGuard>
@@ -758,6 +780,9 @@ export default function App() {
               </AuthGuard>
             </Route>
 
+            <Route path="/finance/recurring-invoices">
+              <AuthGuard><ModuleGuard moduleKey="finance"><RecurringInvoicesPage /></ModuleGuard></AuthGuard>
+            </Route>
             <Route path="/finance/invoices">
               <AuthGuard>
                 <ModuleGuard moduleKey="finance">
@@ -822,6 +847,13 @@ export default function App() {
               </AuthGuard>
             </Route>
 
+            <Route path="/accounting/periods">
+              <AuthGuard><ModuleGuard moduleKey="accounting"><AccountingPeriodsPage /></ModuleGuard></AuthGuard>
+            </Route>
+            <Route path="/accounting/approvals">
+              <AuthGuard><ModuleGuard moduleKey="accounting"><ApprovalsPage /></ModuleGuard></AuthGuard>
+            </Route>
+
             <Route path="/accounting/journal-entries/:entryId">
               <AuthGuard>
                 <ModuleGuard moduleKey="finance">
@@ -830,6 +862,14 @@ export default function App() {
               </AuthGuard>
             </Route>
 
+
+            <Route path="/accounting/banking">
+              <AuthGuard>
+                <ModuleGuard moduleKey="accounting">
+                  <BankingPage />
+                </ModuleGuard>
+              </AuthGuard>
+            </Route>
             <Route path="/accounting/trial-balance">
               <AuthGuard>
                 <ModuleGuard moduleKey="finance">
@@ -893,6 +933,8 @@ export default function App() {
                 </ModuleGuard>
               </AuthGuard>
             </Route>
+
+            <Route path="/" component={PublicHomeRoute} />
 
             {/* Placeholders for coming soon routes */}
             <Route path="/:rest*">

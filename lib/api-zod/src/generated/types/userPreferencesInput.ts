@@ -10,12 +10,12 @@ import type { UserPreferencesInputDensity } from './userPreferencesInputDensity'
 import type { UserPreferencesInputLanguage } from './userPreferencesInputLanguage';
 
 export interface UserPreferencesInput {
+  /** @nullable */
+  currentBranchId?: string | null;
   language?: UserPreferencesInputLanguage;
   appearance?: UserPreferencesInputAppearance;
   density?: UserPreferencesInputDensity;
   sidebarCollapsed?: boolean;
   /** @nullable */
   currentOrganizationId?: string | null;
-  /** @nullable */
-  currentBranchId?: string | null;
 }

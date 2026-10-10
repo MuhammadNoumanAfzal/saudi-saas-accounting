@@ -1,5 +1,10 @@
 # Production Hardening Notes
 
+## Phase A Accounting Integrity
+- Posting trace, transition matrix, retry contract, read-only audit endpoints and accountant sign-off: [PHASE_A_ACCOUNTING_INTEGRITY.md](PHASE_A_ACCOUNTING_INTEGRITY.md).
+- Additive migration: `lib/db/migrations/20261004_accounting_integrity.sql`.
+- Historical amounts are not automatically repaired. Remaining release gates are explicitly listed in that guide.
+
 ## Required environment variables
 - `DATABASE_URL`
 - `CLERK_SECRET_KEY`
@@ -38,6 +43,52 @@
 - Keep migrations/schema files in version control; do not edit historical migrations to fix live data.
 
 ## Migration and seed safety
+
+- Bank statement imports/matching, the additive migration and end-to-end checklist are documented in [PHASE3_BANK_IMPORT_TESTING.md](PHASE3_BANK_IMPORT_TESTING.md).
 - Production deployments should run reviewed migrations only.
 - Seed/demo scripts must not run automatically in production.
 - Any one-off data repair should be committed as a named migration or a reviewed operational script.
+
+## Linked credit/debit notes
+- Implementation, API shape, migrations and the manual sandbox checklist are in [PHASE6_NOTE_TESTING.md](PHASE6_NOTE_TESTING.md).
+- Run the focused note tests against a test database before deployment; gateway acceptance must be verified separately.
+
+## Server-side invoice PDFs
+
+Advanced customer/supplier statements and their limitations are documented in [PHASE5_STATEMENT_TESTING.md](PHASE5_STATEMENT_TESTING.md). Apply the additive statement migration before deploying its backend.
+- Deployment and test instructions are in [PHASE4_PDF_TESTING.md](PHASE4_PDF_TESTING.md).
+- Install Chromium for the runtime user and deploy the complete dist/assets/fonts directory.
+- Verify all four templates and Arabic output before deployment. No browser print dialog is needed.
+# Phase 7 Plan Packaging
+Implementation and validation flow: [PHASE7_PLAN_PACKAGING_TESTING.md](./PHASE7_PLAN_PACKAGING_TESTING.md).
+
+## Phase 8 Bank Adjustment Reversals
+Migration, immutable history rules, replacement eligibility and manual tests: [PHASE8_BANK_REVERSAL_TESTING.md](./PHASE8_BANK_REVERSAL_TESTING.md).
+Bank-specific period locks do not replace general-ledger period closing controls.
+
+## Plus Recurring Invoices
+Draft-only worker, additive migration, retry/month-end rules and full test flow: [PHASE9_RECURRING_INVOICE_TESTING.md](./PHASE9_RECURRING_INVOICE_TESTING.md).
+
+## Premium Bulk ZATCA
+Durable jobs, certificate checks, immutable artifacts and guarded recovery: [PHASE10_BULK_ZATCA_TESTING.md](./PHASE10_BULK_ZATCA_TESTING.md).
+Official SDK validation and real simulation gateway acceptance remain release gates.
+
+## Premium Document Approvals
+Purchase-bill and manual-journal rules, posting guards, immutable timelines and test flow: [PHASE11_APPROVAL_WORKFLOWS_TESTING.md](./PHASE11_APPROVAL_WORKFLOWS_TESTING.md).
+Rules are opt-in and branch/currency scoped. Real authenticated multi-user staging acceptance and a system-wide accounting/payment audit remain release gates.
+
+## Premium Reviewed Bank Matching
+Exact partial/group allocations, explicit fee/VAT postings, immutable fee reversals and currency safeguards: [PHASE12_BANK_MATCHING_TESTING.md](./PHASE12_BANK_MATCHING_TESTING.md).
+Foreign-currency imports/posting and partial fee apportionment remain disabled. Accountant review of supporting tax documents, month-close behavior and real bank statement staging acceptance remain release gates.
+
+## Phase B Reporting Integrity
+Posted-journal sources, exact SQL totals, historical cutoffs, paginated ledgers, bounded exports and measured query plans: [PHASE_B_REPORTING_TESTING.md](./PHASE_B_REPORTING_TESTING.md).
+Legacy history reconstruction, statutory VAT classification, full-repository type errors and accountant sign-off remain release gates.
+
+## Phase C General Accounting Periods
+Organization/branch closing, restrictive review/close roles, immutable history, captured original dates and transactional posting guards: [PHASE_C_PERIOD_CLOSING_TESTING.md](./PHASE_C_PERIOD_CLOSING_TESTING.md).
+Authenticated acceptance of every posting path, pre-migration date-history review and accountant sign-off remain release gates. General reopening does not remove bank-specific locks.
+
+## Phase D Scoped Security Controls
+Real Clerk session controls, truthful security pages, fail-closed legacy storage, guarded membership/audit access and verified platform identity: [PHASE_D_SECURITY_TESTING.md](./PHASE_D_SECURITY_TESTING.md).
+Application-wide authorization/origin policy requires approval; attachment ownership registration, remaining legacy error-path review and distributed rate-limit hardening remain release gates.

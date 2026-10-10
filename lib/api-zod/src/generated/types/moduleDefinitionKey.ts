@@ -11,6 +11,16 @@ export type ModuleDefinitionKey = typeof ModuleDefinitionKey[keyof typeof Module
 
 export const ModuleDefinitionKey = {
   finance: 'finance',
+  sales: 'sales',
+  purchases: 'purchases',
+  catalog: 'catalog',
+  accounting: 'accounting',
+  reports: 'reports',
+  zatca: 'zatca',
+  inventory: 'inventory',
+  banking: 'banking',
+  users: 'users',
+  branches: 'branches',
   fleet: 'fleet',
   projects: 'projects',
   assets: 'assets',

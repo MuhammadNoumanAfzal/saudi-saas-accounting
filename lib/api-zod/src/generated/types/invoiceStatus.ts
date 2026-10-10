@@ -12,6 +12,8 @@ export type InvoiceStatus = typeof InvoiceStatus[keyof typeof InvoiceStatus];
 export const InvoiceStatus = {
   DRAFT: 'DRAFT',
   ISSUED: 'ISSUED',
+  SUBMITTED: 'SUBMITTED',
+  CLEARED: 'CLEARED',
   PAID: 'PAID',
   PARTIALLY_PAID: 'PARTIALLY_PAID',
   OVERDUE: 'OVERDUE',

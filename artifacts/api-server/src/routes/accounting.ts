@@ -11,16 +11,38 @@ import {
   expensesTable,
 } from "@workspace/db";
 import { requireAuthentication } from "../middlewares/auth";
+import {periodFailure} from '../lib/accountingPeriods';
+import { financialReportHandler } from '../lib/financialReportHandler';
 import { requireModule } from "../middlewares/moduleEntitlement";
 import { writeAuditLog } from "../lib/audit";
 import { getActiveBranchId } from "../lib/branchScope";
+import {accountingIntegrityAudit,journalIntegrityAudit} from '../lib/accountingIntegrityAudit';
+import {reverseManualJournal} from '../lib/manualJournalReversal';
+import { normalizeManualLines, validateManualLineOwnership, manualJournalTotal } from "../lib/manualJournalValidation";
+import {assertApprovalRole,requiredApproval,setApprovalActor,lockApprovalDocument,postApprovalDocument,approvalError,approvalFailure} from '../lib/documentApprovals';
 
 const router: IRouter = Router();
 router.use(requireAuthentication);
-router.use("/organizations/:organizationId", requireModule("finance"));
+router.use("/organizations/:organizationId", requireModule("accounting", ['/accounts','/journal-entries','/accounting']));
+router.use('/organizations/:organizationId/accounting/journal-entries',(req,res,next)=>{
+ const role=res.locals.partyMembership?.role;
+ if(!['owner','admin','accountant',...(['GET','HEAD'].includes(req.method)?['viewer']:[])].includes(role))return void res.status(403).json({error:'Your role cannot access manual journals.'});
+ next();
+});
 
 const getOrgId = (req: any) => String(req.params.organizationId);
-const journalWhere = (orgId: string, entryId: string, branchId?: string | null) => [eq(journalEntriesTable.organizationId, orgId), eq(journalEntriesTable.id, entryId), ...(branchId ? [eq(journalEntriesTable.branchId, branchId)] : [])];
+router.get('/organizations/:organizationId/accounting/integrity-audit',async(req,res,next)=>{
+ try {
+  if(!['owner','admin','accountant'].includes(res.locals.partyMembership?.role)) return void res.status(403).json({error:'Only accounting administrators can review discrepancies.'});
+  const org=getOrgId(req),branch=await getActiveBranchId(req,res,org);
+  const page=Number(req.query.page||1),pageSize=Number(req.query.pageSize||25);
+  if(!Number.isSafeInteger(page)||page<1||page>100000||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>100) return void res.status(400).json({error:'Use page 1-100000 and pageSize 1-100.'});
+  const scope=String(req.query.scope||'documents');
+  if(!['documents','journals'].includes(scope)) return void res.status(400).json({error:'Audit scope must be documents or journals.'});
+  res.json(await (scope==='journals'?journalIntegrityAudit:accountingIntegrityAudit)(org,branch,page,pageSize));
+ }catch(error){next(error);}
+});
+const journalWhere = (orgId: string, entryId: string, branchId?: string | null) => [eq(journalEntriesTable.organizationId, orgId), eq(journalEntriesTable.id, entryId), sql`${journalEntriesTable.branchId} is not distinct from ${branchId||null}::uuid`];
 const getEntryId = (req: any) => String(req.params.entryId);
 
 // Sequence generator: JV-00001
@@ -132,7 +154,7 @@ router.get("/organizations/:organizationId/accounting/accounts", async (req, res
       total: accounts.length,
     });
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error listing accounts:", error);
     res.status(500).json({ error: error.message || "Failed to list accounts" });
     return;
@@ -189,7 +211,7 @@ router.post("/organizations/:organizationId/accounting/accounts", async (req, re
 
     res.status(201).json(newAccount);
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error creating account:", error);
     res.status(500).json({ error: error.message || "Failed to create account" });
     return;
@@ -228,7 +250,7 @@ router.patch("/organizations/:organizationId/accounting/accounts/:accountId", as
 
     res.json(updatedAccount);
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error updating account:", error);
     res.status(500).json({ error: error.message || "Failed to update account" });
     return;
@@ -263,7 +285,7 @@ router.delete("/organizations/:organizationId/accounting/accounts/:accountId", a
 
     res.json({ success: true, message: "Account deleted successfully" });
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error deleting account:", error);
     res.status(500).json({ error: error.message || "Failed to delete account" });
     return;
@@ -331,6 +353,8 @@ router.get("/organizations/:organizationId/accounting/journal-entries", async (r
           accountId: journalEntryLinesTable.accountId,
           accountCode: accountsTable.code,
           accountName: accountsTable.nameEnglish,
+          partyId: journalEntryLinesTable.partyId,
+          statementCurrency: journalEntryLinesTable.statementCurrency,
           description: journalEntryLinesTable.description,
           debit: journalEntryLinesTable.debit,
           credit: journalEntryLinesTable.credit,
@@ -374,7 +398,7 @@ router.get("/organizations/:organizationId/accounting/journal-entries", async (r
       pageSize,
     });
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error listing journal entries:", error);
     res.status(500).json({ error: error.message || "Failed to list journal entries" });
     return;
@@ -387,6 +411,9 @@ router.post("/organizations/:organizationId/accounting/journal-entries", async (
     const orgId = getOrgId(req);
     const body = req.body;
     const branchId = await getActiveBranchId(req, res, orgId);
+    assertApprovalRole(res.locals.partyMembership?.role,'JOURNAL');
+    if(typeof body.description!=='string'||!body.description.trim()||body.description.length>2000||body.referenceNumber&&String(body.referenceNumber).length>100)throw approvalError('A description of at most 2000 characters and reference of at most 100 characters are required.');
+    if(body.status&&!['DRAFT','POSTED'].includes(body.status))throw approvalError('New manual journals must be Draft or Posted.');
 
     if (!body.description) {
       res.status(400).json({ error: "description is required" });
@@ -397,29 +424,26 @@ router.post("/organizations/:organizationId/accounting/journal-entries", async (
       return;
     }
 
-    // Verify double-entry balance: total debit == total credit
-    let sumDebit = 0;
-    let sumCredit = 0;
+    const normalizedLines = normalizeManualLines(body.lines);
+    await validateManualLineOwnership(orgId, branchId, normalizedLines);
+    const sumDebit = manualJournalTotal(normalizedLines, 'debit');
+    const sumCredit = manualJournalTotal(normalizedLines, 'credit');
 
-    body.lines.forEach((line: any) => {
-      const d = parseFloat(line.debit) || 0;
-      const c = parseFloat(line.credit) || 0;
-      sumDebit += d;
-      sumCredit += c;
-    });
-
-    if (Math.abs(sumDebit - sumCredit) > 0.009) {
-      res.status(400).json({
-        error: `Journal voucher must be balanced. Total Debits (${sumDebit.toFixed(2)}) must equal Total Credits (${sumCredit.toFixed(2)})`,
-      });
-      return;
-    }
-
-    const entryNumber = await getNextJournalNumber(orgId);
     const entryDate = body.entryDate ? new Date(body.entryDate) : new Date();
     const postingDate = body.postingDate ? new Date(body.postingDate) : entryDate;
 
-    const [newEntry] = await db
+    if (!Number.isFinite(entryDate.getTime()) || !Number.isFinite(postingDate.getTime())) {
+      return void res.status(400).json({ error: 'Entry and posting dates must be valid dates.' });
+    }
+
+    const newEntry = await db.transaction(async tx => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${orgId}),1)`);
+    await setApprovalActor(tx,res.locals.partyUser.id);
+    await validateManualLineOwnership(orgId,branchId,normalizedLines,tx);
+    const seq=await tx.execute(sql`insert into accounting_sequence_counters(organization_id,last_sequence) values(${orgId}::uuid,1) on conflict(organization_id) do update set last_sequence=accounting_sequence_counters.last_sequence+1 returning last_sequence`);
+    const entryNumber=`JV-${String(seq.rows[0].last_sequence).padStart(5,'0')}`;
+    const policy=await requiredApproval(tx,orgId,branchId,'JOURNAL',normalizedLines[0].statementCurrency,sumDebit);
+    const [entry] = await tx
       .insert(journalEntriesTable)
       .values({
         organizationId: orgId,
@@ -431,32 +455,26 @@ router.post("/organizations/:organizationId/accounting/journal-entries", async (
         sourceDocumentType: "MANUAL_JOURNAL",
         description: body.description,
         descriptionAr: body.descriptionAr || null,
-        status: "POSTED",
-        totalDebit: sumDebit.toFixed(2),
-        totalCredit: sumCredit.toFixed(2),
+        status: "DRAFT",
+        createdByUserId: res.locals.partyUser.id,
+        totalDebit: sumDebit,
+        totalCredit: sumCredit,
       })
       .returning();
 
-    // Insert lines
-    const insertedLines = await Promise.all(
-      body.lines.map((line: any, idx: number) =>
-        db
-          .insert(journalEntryLinesTable)
-          .values({
-            journalEntryId: newEntry.id,
-            accountId: line.accountId,
-            description: line.description || body.description,
-            debit: (parseFloat(line.debit) || 0).toFixed(2),
-            credit: (parseFloat(line.credit) || 0).toFixed(2),
-            sortOrder: idx,
-          })
-          .returning()
-      )
-    );
+    await tx.insert(journalEntryLinesTable).values(normalizedLines.map((line, idx) => ({
+      ...line, journalEntryId: entry.id, description: line.description || body.description, sortOrder: idx,
+    })));
+    if(!policy&&body.status!=='DRAFT'){
+      await tx.update(journalEntriesTable).set({status:'POSTED'}).where(eq(journalEntriesTable.id,entry.id));
+      entry.status='POSTED';
+    }
+    return entry;
+    });
 
     await writeAuditLog({
       organizationId: orgId,
-      userId: (req as any).user?.id || "system",
+      userId: res.locals.partyUser.id,
       action: "journal_entry.created",
       entityType: "journal_entry",
       entityId: newEntry.id,
@@ -471,6 +489,8 @@ router.post("/organizations/:organizationId/accounting/journal-entries", async (
         accountId: journalEntryLinesTable.accountId,
         accountCode: accountsTable.code,
         accountName: accountsTable.nameEnglish,
+        partyId: journalEntryLinesTable.partyId,
+        statementCurrency: journalEntryLinesTable.statementCurrency,
         description: journalEntryLinesTable.description,
         debit: journalEntryLinesTable.debit,
         credit: journalEntryLinesTable.credit,
@@ -502,7 +522,9 @@ router.post("/organizations/:organizationId/accounting/journal-entries", async (
 
     res.status(201).json(responseObj);
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
+    error=approvalFailure(error);
+    if (error.statusCode || error.code==='23514') return void res.status(error.statusCode||409).json({ error: error.message });
     console.error("Error creating journal entry:", error);
     res.status(500).json({ error: error.message || "Failed to create journal entry" });
     return;
@@ -510,6 +532,35 @@ router.post("/organizations/:organizationId/accounting/journal-entries", async (
 });
 
 // GET /organizations/:organizationId/accounting/journal-entries/:entryId
+router.post('/organizations/:organizationId/accounting/journal-entries/:entryId/reverse',async(req,res)=>{
+ try {
+  const org=getOrgId(req),branch=await getActiveBranchId(req,res,org);assertApprovalRole(res.locals.partyMembership?.role,'JOURNAL');
+  const entry=await reverseManualJournal(org,branch,getEntryId(req),res.locals.partyUser.id,req.body);
+  res.status(201).json(entry);
+ }catch(e){const err=approvalFailure(e);res.status(err.statusCode||(['23514','23505'].includes(err.code)?409:503)).json({error:err.statusCode||err.code==='23514'?err.message:err.code==='23505'?'This journal already has a reversal.':'Reversal failed. No partial changes were saved.'});}
+});
+router.post('/organizations/:organizationId/accounting/journal-entries/:entryId/post',async(req,res)=>{
+ try{const org=getOrgId(req),branch=await getActiveBranchId(req,res,org);assertApprovalRole(res.locals.partyMembership?.role,'JOURNAL');
+  res.json(await postApprovalDocument(org,branch,'JOURNAL',getEntryId(req),res.locals.partyUser.id));
+ }catch(e){const err=approvalFailure(e);res.status(err.statusCode||(['23514','23505'].includes(err.code)?409:503)).json({error:err.statusCode||err.code==='23514'?err.message:'Posting failed. No partial changes were saved.'});}
+});
+router.put('/organizations/:organizationId/accounting/journal-entries/:entryId',async(req,res)=>{
+ try{const org=getOrgId(req),branch=await getActiveBranchId(req,res,org);assertApprovalRole(res.locals.partyMembership?.role,'JOURNAL');
+  const lines=normalizeManualLines(req.body?.lines),date=new Date(req.body?.entryDate),postingDate=new Date(req.body?.postingDate||req.body?.entryDate);
+  if(!Number.isFinite(date.getTime())||!Number.isFinite(postingDate.getTime())||!String(req.body?.description||'').trim())throw approvalError('Valid dates and description are required.');
+  const result=await db.transaction(async tx=>{
+   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${org}),1)`);
+   await setApprovalActor(tx,res.locals.partyUser.id);const doc=await lockApprovalDocument(tx,org,branch,'JOURNAL',getEntryId(req));
+   if(doc.status!=='DRAFT')throw approvalError('Only draft manual journals can be edited.',409);
+   if(doc.source_document_type==='MANUAL_JOURNAL_REVERSAL')throw approvalError('Reversal lines are copied from the original and cannot be edited.',409);
+   await validateManualLineOwnership(org,branch,lines,tx);
+   await tx.update(journalEntriesTable).set({entryDate:date,postingDate,description:String(req.body.description).slice(0,2000),referenceNumber:req.body.referenceNumber||null,totalDebit:manualJournalTotal(lines,'debit'),totalCredit:manualJournalTotal(lines,'credit'),updatedAt:new Date()}).where(eq(journalEntriesTable.id,getEntryId(req)));
+   await tx.delete(journalEntryLinesTable).where(eq(journalEntryLinesTable.journalEntryId,getEntryId(req)));
+   await tx.insert(journalEntryLinesTable).values(lines.map((line,index)=>({...line,journalEntryId:getEntryId(req),sortOrder:index})));
+   return {id:doc.id,status:'DRAFT'};
+  });res.json(result);
+ }catch(e){const err=approvalFailure(e);res.status(err.statusCode||(['23514','23505'].includes(err.code)?409:503)).json({error:err.statusCode||err.code==='23514'?err.message:'Draft could not be saved. No partial changes were saved.'});}
+});
 router.get("/organizations/:organizationId/accounting/journal-entries/:entryId", async (req, res) => {
   try {
     const orgId = getOrgId(req);
@@ -535,6 +586,8 @@ router.get("/organizations/:organizationId/accounting/journal-entries/:entryId",
         accountId: journalEntryLinesTable.accountId,
         accountCode: accountsTable.code,
         accountName: accountsTable.nameEnglish,
+        partyId: journalEntryLinesTable.partyId,
+        statementCurrency: journalEntryLinesTable.statementCurrency,
         description: journalEntryLinesTable.description,
         debit: journalEntryLinesTable.debit,
         credit: journalEntryLinesTable.credit,
@@ -545,7 +598,12 @@ router.get("/organizations/:organizationId/accounting/journal-entries/:entryId",
       .where(eq(journalEntryLinesTable.journalEntryId, entry.id))
       .orderBy(journalEntryLinesTable.sortOrder);
 
+    const [reversal] = await db.select({id:journalEntriesTable.id,entryNumber:journalEntriesTable.entryNumber,status:journalEntriesTable.status})
+      .from(journalEntriesTable).where(and(eq(journalEntriesTable.organizationId,orgId),
+        eq(journalEntriesTable.sourceDocumentType,'MANUAL_JOURNAL_REVERSAL'),eq(journalEntriesTable.sourceDocumentId,entry.id),
+        ...(branchId?[eq(journalEntriesTable.branchId,branchId)]:[]))).limit(1);
     const responseObj = {
+      reversal: reversal || null,
       id: entry.id,
       organizationId: entry.organizationId,
       entryNumber: entry.entryNumber,
@@ -566,7 +624,7 @@ router.get("/organizations/:organizationId/accounting/journal-entries/:entryId",
 
     res.json(responseObj);
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error getting journal entry:", error);
     res.status(500).json({ error: error.message || "Failed to get journal entry" });
     return;
@@ -578,176 +636,6 @@ router.get("/organizations/:organizationId/accounting/journal-entries/:entryId",
 // ==========================================
 
 // GET /organizations/:organizationId/accounting/trial-balance
-router.get("/organizations/:organizationId/accounting/trial-balance", async (req, res) => {
-  try {
-    const orgId = getOrgId(req);
-    const branchId = await getActiveBranchId(req, res, orgId);
-    await ensureDefaultAccounts(orgId);
-
-    const accounts = await db
-      .select()
-      .from(accountsTable)
-      .where(eq(accountsTable.organizationId, orgId))
-      .orderBy(accountsTable.code);
-
-    const totalsMap = new Map<string, { debit: number; credit: number }>();
-
-    // 1. Sum posted Journal Entries
-    const lineTotals = await db
-      .select({
-        accountId: journalEntryLinesTable.accountId,
-        totalDebit: sql<string>`coalesce(sum(${journalEntryLinesTable.debit}), '0.00')`,
-        totalCredit: sql<string>`coalesce(sum(${journalEntryLinesTable.credit}), '0.00')`,
-      })
-      .from(journalEntryLinesTable)
-      .innerJoin(journalEntriesTable, eq(journalEntryLinesTable.journalEntryId, journalEntriesTable.id))
-      .where(
-        and(
-          eq(journalEntriesTable.organizationId, orgId),
-          ...(branchId ? [eq(journalEntriesTable.branchId, branchId)] : []),
-          eq(journalEntriesTable.status, "POSTED")
-        )
-      )
-      .groupBy(journalEntryLinesTable.accountId);
-
-    for (const lt of lineTotals) {
-      totalsMap.set(lt.accountId, {
-        debit: parseFloat(lt.totalDebit) || 0,
-        credit: parseFloat(lt.totalCredit) || 0,
-      });
-    }
-
-    // Helper to add debit/credit to account by code
-    const addAccountBalance = (code: string, debit: number, credit: number) => {
-      const acc = accounts.find((a) => a.code === code);
-      if (acc) {
-        const cur = totalsMap.get(acc.id) || { debit: 0, credit: 0 };
-        totalsMap.set(acc.id, {
-          debit: cur.debit + debit,
-          credit: cur.credit + credit,
-        });
-      }
-    };
-
-    // 2. Aggregate Sales Invoices
-    const invoicesList = await db
-      .select()
-      .from(invoicesTable)
-      .where(and(eq(invoicesTable.organizationId, orgId), ...(branchId ? [eq(invoicesTable.branchId, branchId)] : [])));
-
-    for (const inv of invoicesList) {
-      if (inv.status === 'CANCELLED') continue;
-      const subtotal = Number(inv.subtotal || 0);
-      const taxAmount = Number(inv.taxAmount || 0);
-      const total = Number(inv.totalAmount || 0);
-      const paidAmount = Number((inv as any).paidAmount || (inv.status === 'PAID' ? total : 0));
-      const unpaidAmount = Math.max(0, total - paidAmount);
-
-      // Revenue (40100) -> Credit subtotal
-      addAccountBalance('40100', 0, subtotal);
-      // Output VAT (20200) -> Credit taxAmount
-      addAccountBalance('20200', 0, taxAmount);
-      // Cash/Bank (10100) -> Debit paidAmount
-      if (paidAmount > 0) {
-        addAccountBalance('10100', paidAmount, 0);
-      }
-      // Accounts Receivable (10300) -> Debit unpaidAmount
-      if (unpaidAmount > 0) {
-        addAccountBalance('10300', unpaidAmount, 0);
-      }
-    }
-
-    // 3. Aggregate Purchase Bills
-    const billsList = await db
-      .select()
-      .from(purchaseBillsTable)
-      .where(and(eq(purchaseBillsTable.organizationId, orgId), ...(branchId ? [eq(purchaseBillsTable.branchId, branchId)] : [])));
-
-    for (const bill of billsList) {
-      if (bill.status === 'CANCELLED') continue;
-      const subtotal = Number(bill.subtotal || 0);
-      const taxAmount = Number(bill.taxAmount || 0);
-      const total = Number(bill.totalAmount || 0);
-      const paidAmount = Number((bill as any).paidAmount || (bill.status === 'PAID' ? total : 0));
-      const unpaidAmount = Math.max(0, total - paidAmount);
-
-      // Cost of Goods Sold / Expense (50100) -> Debit subtotal
-      addAccountBalance('50100', subtotal, 0);
-      // Input VAT Recoverable (10400) -> Debit taxAmount
-      addAccountBalance('10400', taxAmount, 0);
-      // Cash/Bank (10100) -> Credit paidAmount
-      if (paidAmount > 0) {
-        addAccountBalance('10100', 0, paidAmount);
-      }
-      // Accounts Payable (20100) -> Credit unpaidAmount
-      if (unpaidAmount > 0) {
-        addAccountBalance('20100', 0, unpaidAmount);
-      }
-    }
-
-    // 4. Aggregate Direct Expenses
-    const expensesList = await db
-      .select()
-      .from(expensesTable)
-      .where(and(eq(expensesTable.organizationId, orgId), ...(branchId ? [eq(expensesTable.branchId, branchId)] : [])));
-
-    for (const exp of expensesList) {
-      const subtotal = Number(exp.subtotal || 0);
-      const taxAmount = Number(exp.taxAmount || 0);
-      const total = Number(exp.totalAmount || 0);
-
-      // General & Admin Expenses (50500) -> Debit subtotal
-      addAccountBalance('50500', subtotal, 0);
-      // Input VAT Recoverable (10400) -> Debit taxAmount
-      addAccountBalance('10400', taxAmount, 0);
-      // Cash/Bank (10100) -> Credit total
-      addAccountBalance('10100', 0, total);
-    }
-
-    let overallDebit = 0;
-    let overallCredit = 0;
-
-    const trialBalanceItems = accounts.map((acc) => {
-      const totals = totalsMap.get(acc.id) || { debit: 0, credit: 0 };
-      const debit = totals.debit;
-      const credit = totals.credit;
-
-      overallDebit += debit;
-      overallCredit += credit;
-
-      // Net balance calculation by account category
-      let netBalance = 0;
-      if (acc.type === "ASSET" || acc.type === "EXPENSE") {
-        netBalance = debit - credit;
-      } else {
-        netBalance = credit - debit;
-      }
-
-      return {
-        accountId: acc.id,
-        code: acc.code,
-        nameEnglish: acc.nameEnglish,
-        nameArabic: acc.nameArabic,
-        type: acc.type,
-        debit: debit.toFixed(2),
-        credit: credit.toFixed(2),
-        netBalance: netBalance.toFixed(2),
-      };
-    });
-
-    res.json({
-      items: trialBalanceItems,
-      totalDebit: overallDebit.toFixed(2),
-      totalCredit: overallCredit.toFixed(2),
-      isBalanced: Math.abs(overallDebit - overallCredit) < 0.01,
-      asOfDate: new Date().toISOString(),
-    });
-    return;
-  } catch (error: any) {
-    console.error("Error fetching trial balance:", error);
-    res.status(500).json({ error: error.message || "Failed to fetch trial balance" });
-    return;
-  }
-});
+router.get("/organizations/:organizationId/accounting/trial-balance", financialReportHandler('trial-balance'));
 
 export default router;

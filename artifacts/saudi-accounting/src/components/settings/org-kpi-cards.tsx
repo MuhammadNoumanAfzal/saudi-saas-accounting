@@ -13,7 +13,7 @@ export function OrgKpiCards({
   legalName,
   vatNumber,
   city,
-  currency = 'SAR',
+  currency,
   isLoading,
 }: OrgKpiCardsProps) {
   const { t } = useTranslation();
@@ -38,8 +38,8 @@ export function OrgKpiCards({
             <Building2 className="w-4 h-4" />
           </div>
         </div>
-        <div className="text-lg font-black text-foreground truncate mt-2">{legalName || 'Nouran Tech LLC'}</div>
-        <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('Verified Commercial Identity', 'هوية تجارية معتمدة')}</div>
+        <div className="text-lg font-black text-foreground truncate mt-2">{legalName || t('Not provided', 'غير محدد')}</div>
+        <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('Organization name', 'اسم المنشأة')}</div>
       </div>
 
       {/* Card 2: ZATCA & VAT Tax Status */}
@@ -51,23 +51,23 @@ export function OrgKpiCards({
           </div>
         </div>
         <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono mt-2 truncate">
-          {vatNumber || '300000000000003'}
+          {vatNumber || t('Not provided', 'غير محدد')}
         </div>
-        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">{t('15% ZATCA Active Status', 'تفعيل الزكاة والضريبة 15%')}</div>
+        <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('VAT number', 'الرقم الضريبي')}</div>
       </div>
 
       {/* Card 3: National Address HQ */}
       <div className="p-4 rounded-2xl bg-card border border-border shadow-xs hover:shadow-lg hover:border-blue-500/40 transition-all cursor-pointer relative overflow-hidden group">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">{t('Regional HQ', 'المقر الرئيسي')}</span>
+          <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">{t('City', 'المدينة')}</span>
           <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
             <MapPin className="w-4 h-4" />
           </div>
         </div>
         <div className="text-lg font-black text-blue-600 dark:text-blue-400 mt-2 truncate">
-          {city || 'Riyadh, KSA'}
+          {city || t('Not provided', 'غير محدد')}
         </div>
-        <div className="text-[11px] text-blue-600 dark:text-blue-400 mt-1 font-semibold">{t('Verified National Address', 'العنوان الوطني المسجل')}</div>
+        <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('Organization location', 'موقع المنشأة')}</div>
       </div>
 
       {/* Card 4: Accounting Standard & Currency */}
@@ -79,9 +79,9 @@ export function OrgKpiCards({
           </div>
         </div>
         <div className="text-lg font-black text-purple-600 dark:text-purple-400 font-mono mt-2 truncate">
-          {currency} (SOCPA)
+          {currency || t('Not provided', 'غير محدد')}
         </div>
-        <div className="text-[11px] text-purple-600 dark:text-purple-400 mt-1 font-semibold">{t('Saudi GAAP Standards', 'معايير المحاسبة السعودية')}</div>
+        <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('Base currency', 'العملة الأساسية')}</div>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import {createHash} from 'node:crypto';
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import {
   db,
@@ -10,20 +11,30 @@ import {
   businessPartiesTable,
 } from "@workspace/db";
 import { requireAuthentication } from "../middlewares/auth";
+import {periodFailure} from '../lib/accountingPeriods';
 import { requireModule } from "../middlewares/moduleEntitlement";
 import { writeAuditLog } from "../lib/audit";
 import { UpdatePurchaseBillBody } from "@workspace/api-zod";
-import { getPostedAmount, postJournalEntry } from "../lib/accountingPost";
+import { postJournalEntry } from "../lib/accountingPost";
+import {recordDocumentPayment} from "../lib/accountingPayments";
+import {moneyUnits,moneyText,accountingError} from "../lib/accountingMoney";
 import { getActiveBranchId } from "../lib/branchScope";
+import {assertApprovalRole,requiredApproval,setApprovalActor,postApprovalDocument,lockApprovalDocument,approvalError,approvalFailure} from '../lib/documentApprovals';
+import {exactBillTotals} from '../lib/approvalAmounts';
 
 const router: IRouter = Router();
 router.use(requireAuthentication);
-router.use("/organizations/:organizationId", requireModule("finance"));
+router.use("/organizations/:organizationId", requireModule("purchases", ['/purchase-bills','/bills','/expenses']));
+router.use('/organizations/:organizationId/purchase-bills',(req,res,next)=>{
+ const role=res.locals.partyMembership?.role;
+ if(!['owner','admin','accountant','purchasing',...(['GET','HEAD'].includes(req.method)?['viewer']:[])].includes(role))return void res.status(403).json({error:'Your role cannot access purchase bills.'});
+ next();
+});
 
 const getOrgId = (req: any) => String(req.params.organizationId);
 const getBillId = (req: any) => String(req.params.billId);
 const getExpenseId = (req: any) => String(req.params.expenseId);
-const billWhere = (orgId: string, billId: string, branchId?: string | null) => [eq(purchaseBillsTable.organizationId, orgId), eq(purchaseBillsTable.id, billId), ...(branchId ? [eq(purchaseBillsTable.branchId, branchId)] : [])];
+const billWhere = (orgId: string, billId: string, branchId?: string | null) => [eq(purchaseBillsTable.organizationId, orgId), eq(purchaseBillsTable.id, billId), sql`${purchaseBillsTable.branchId} is not distinct from ${branchId||null}::uuid`];
 const expenseWhere = (orgId: string, expenseId: string, branchId?: string | null) => [eq(expensesTable.organizationId, orgId), eq(expensesTable.id, expenseId), ...(branchId ? [eq(expensesTable.branchId, branchId)] : [])];
 
 // Sequence generator: BILL-00001
@@ -52,8 +63,8 @@ async function getNextBillNumber(organizationId: string): Promise<string> {
 }
 
 // Sequence generator: EXP-00001
-async function getNextExpenseNumber(organizationId: string): Promise<string> {
-  const existing = await db
+async function getNextExpenseNumber(organizationId: string, database: Pick<typeof db,'select'|'insert'|'update'> = db): Promise<string> {
+  const existing = await database
     .select()
     .from(expenseSequenceCountersTable)
     .where(eq(expenseSequenceCountersTable.organizationId, organizationId))
@@ -62,12 +73,12 @@ async function getNextExpenseNumber(organizationId: string): Promise<string> {
   let nextSeq = 1;
   if (existing.length > 0) {
     nextSeq = existing[0].lastSequence + 1;
-    await db
+    await database
       .update(expenseSequenceCountersTable)
       .set({ lastSequence: nextSeq })
       .where(eq(expenseSequenceCountersTable.organizationId, organizationId));
   } else {
-    await db.insert(expenseSequenceCountersTable).values({
+    await database.insert(expenseSequenceCountersTable).values({
       organizationId,
       lastSequence: 1,
     });
@@ -228,7 +239,7 @@ router.get("/organizations/:organizationId/purchase-bills", async (req, res) => 
       pageSize,
     });
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error listing purchase bills:", error);
     res.status(500).json({ error: error.message || "Failed to list purchase bills" });
     return;
@@ -241,21 +252,33 @@ router.post("/organizations/:organizationId/purchase-bills", async (req, res) =>
     const orgId = getOrgId(req);
     const branchId = await getActiveBranchId(req, res, orgId);
     const body = req.body;
+    assertApprovalRole(res.locals.partyMembership?.role,'BILL');
+    if(body.status&&!['DRAFT','RECEIVED'].includes(body.status))throw approvalError('New purchase bills must be Draft or Received.');
 
     if (!body.supplierId) return res.status(400).json({ error: "supplierId is required" });
     if (!body.items || !Array.isArray(body.items) || body.items.length === 0) return res.status(400).json({ error: "At least one item is required" });
 
-    const supplierConditions: any[] = [eq(businessPartiesTable.id, body.supplierId), eq(businessPartiesTable.organizationId, orgId)];
+    const supplierConditions: any[] = [eq(businessPartiesTable.id, body.supplierId), eq(businessPartiesTable.organizationId, orgId),
+      sql`lower(${businessPartiesTable.status})='active'`,
+      sql`exists(select 1 from party_roles r where r.party_id=${businessPartiesTable.id} and r.organization_id=${businessPartiesTable.organizationId} and lower(r.role)='supplier')`];
     if (branchId) supplierConditions.push(eq(businessPartiesTable.branchId, branchId));
     const [supplier] = await db.select().from(businessPartiesTable).where(and(...supplierConditions)).limit(1);
-    if (!supplier) return res.status(404).json({ error: "Supplier not found in this branch" });
+    if (!supplier) return res.status(400).json({ error: "An active supplier in this organization and branch is required." });
 
-    const billNumber = await getNextBillNumber(orgId);
-    const totals = calculateBillTotals(body.items);
+    const totals = exactBillTotals(body.items);
     const billDate = body.issueDate ? new Date(body.issueDate) : new Date();
     const dueDate = body.dueDate ? new Date(body.dueDate) : null;
+    const currency=String(body.currency||'SAR').toUpperCase();
+    if(!Number.isFinite(billDate.getTime())||dueDate&&!Number.isFinite(dueDate.getTime())||!/^[A-Z]{3}$/.test(currency))throw approvalError('Valid bill dates and currency are required.');
 
-    const [newBill] = await db.insert(purchaseBillsTable).values({
+    const result=await db.transaction(async tx=>{
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${orgId}),1)`);
+    await setApprovalActor(tx,res.locals.partyUser.id);
+    const sequence=await tx.execute(sql`insert into purchase_sequence_counters(organization_id,last_sequence) values(${orgId}::uuid,1) on conflict(organization_id) do update set last_sequence=purchase_sequence_counters.last_sequence+1 returning last_sequence`);
+    const billNumber=`BILL-${String(sequence.rows[0].last_sequence).padStart(5,'0')}`;
+    const policy=await requiredApproval(tx,orgId,branchId,'BILL',currency,totals.totalAmount);
+
+    const [newBill] = await tx.insert(purchaseBillsTable).values({
       organizationId: orgId,
       branchId,
       billNumber,
@@ -265,16 +288,17 @@ router.post("/organizations/:organizationId/purchase-bills", async (req, res) =>
       supplierVatNumber: supplier.vatNumber || null,
       billDate,
       dueDate,
-      currency: body.currency || "SAR",
+      currency,
       subtotal: totals.subtotal,
       discountAmount: totals.discountAmount,
       taxAmount: totals.taxAmount,
       totalAmount: totals.totalAmount,
-      status: "RECEIVED",
+      status: "DRAFT",
+      createdByUserId: res.locals.partyUser.id,
       notes: body.notes || null,
     }).returning();
 
-    const insertedItems = await Promise.all(totals.items.map((it) => db.insert(purchaseBillItemsTable).values({
+    const insertedItems = await tx.insert(purchaseBillItemsTable).values(totals.items.map((it) => ({
       billId: newBill.id,
       catalogItemId: it.catalogItemId,
       itemCode: it.itemCode,
@@ -289,9 +313,9 @@ router.post("/organizations/:organizationId/purchase-bills", async (req, res) =>
       taxAmount: it.taxAmount,
       lineTotal: it.lineTotal,
       sortOrder: it.sortOrder,
-    }).returning()));
+    }))).returning();
 
-    await writeAuditLog({ organizationId: orgId, userId: res.locals?.partyUser?.id || null, action: "purchase_bill.created", entityType: "purchase_bill", entityId: newBill.id, newValues: { billNumber: newBill.billNumber, totalAmount: newBill.totalAmount }, req });
+    if(!policy&&body.status!=='DRAFT'){
     await postJournalEntry({
       organizationId: orgId,
       branchId,
@@ -300,22 +324,51 @@ router.post("/organizations/:organizationId/purchase-bills", async (req, res) =>
       referenceNumber: newBill.billNumber,
       description: `Purchase bill ${newBill.billNumber}`,
       entryDate: newBill.billDate,
-      replaceExisting: true,
+      idempotent: true,
+      statementCurrency: newBill.currency,
+      partyId: newBill.supplierId,
       lines: [
         { accountCode: "50500", debit: newBill.subtotal, description: "Purchases / expense" },
         { accountCode: "10400", debit: newBill.taxAmount, description: "Input VAT" },
         { accountCode: "20100", credit: newBill.totalAmount, description: "Accounts payable" },
       ],
+    },tx);
+    await tx.update(purchaseBillsTable).set({status:'RECEIVED'}).where(eq(purchaseBillsTable.id,newBill.id));
+    newBill.status='RECEIVED';
+    }
+    return {newBill,insertedItems};
     });
 
-    return res.status(201).json(formatBill(newBill, insertedItems.map((itemArr) => itemArr[0])));
-  } catch (error: any) {
+    return res.status(201).json(formatBill(result.newBill, result.insertedItems));
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error creating purchase bill:", error);
+    error=approvalFailure(error);
+    if(error.statusCode||error.code==='23514')return res.status(error.statusCode||409).json({error:error.message});
     return res.status(500).json({ error: error.message || "Failed to create purchase bill" });
   }
 });
 
 // GET /organizations/:organizationId/purchase-bills/:billId
+router.route('/organizations/:organizationId/purchase-bills/:billId').put(saveDraftBill).patch(saveDraftBill);
+async function saveDraftBill(req:any,res:any){
+ try{
+  const org=getOrgId(req),branch=await getActiveBranchId(req,res,org);assertApprovalRole(res.locals.partyMembership?.role,'BILL');
+  const totals=exactBillTotals(req.body?.items),date=new Date(req.body?.issueDate),due=req.body?.dueDate?new Date(req.body.dueDate):null,currency=String(req.body?.currency||'SAR').toUpperCase();
+  if(!Number.isFinite(date.getTime())||due&&!Number.isFinite(due.getTime())||!/^[A-Z]{3}$/.test(currency))throw approvalError('Valid dates and currency are required.');
+  const result=await db.transaction(async tx=>{
+   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${org}),1)`);await setApprovalActor(tx,res.locals.partyUser.id);
+   const doc=await lockApprovalDocument(tx,org,branch,'BILL',getBillId(req));if(doc.status!=='DRAFT')throw approvalError('Only draft bills can be edited.',409);
+   if(req.body.supplierId){
+    const current=await tx.execute(sql`select supplier_id from purchase_bills where id=${doc.id}::uuid`);
+    if(req.body.supplierId!==current.rows[0].supplier_id)throw approvalError('The supplier cannot be changed on this draft. Create a new bill instead.');
+   }
+   const [bill]=await tx.update(purchaseBillsTable).set({billDate:date,dueDate:due,currency,subtotal:totals.subtotal,discountAmount:totals.discountAmount,taxAmount:totals.taxAmount,totalAmount:totals.totalAmount,notes:req.body.notes||null,updatedAt:new Date()}).where(eq(purchaseBillsTable.id,getBillId(req))).returning();
+   await tx.delete(purchaseBillItemsTable).where(eq(purchaseBillItemsTable.billId,getBillId(req)));
+   const items=await tx.insert(purchaseBillItemsTable).values(totals.items.map(item=>({...item,billId:getBillId(req)}))).returning();
+   return formatBill(bill,items);
+  });res.json(result);
+ }catch(e){const err=approvalFailure(e);res.status(err.statusCode||(['23514','23505'].includes(err.code)?409:503)).json({error:err.statusCode||err.code==='23514'?err.message:'Draft could not be saved. No partial changes were saved.'});}
+}
 router.get("/organizations/:organizationId/purchase-bills/:billId", async (req, res) => {
   try {
     const orgId = getOrgId(req);
@@ -325,12 +378,31 @@ router.get("/organizations/:organizationId/purchase-bills/:billId", async (req, 
     if (!bill) return res.status(404).json({ error: "Purchase bill not found" });
     const items = await db.select().from(purchaseBillItemsTable).where(eq(purchaseBillItemsTable.billId, bill.id)).orderBy(purchaseBillItemsTable.sortOrder);
     return res.json(formatBill(bill, items));
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error getting purchase bill:", error);
     return res.status(500).json({ error: error.message || "Failed to get purchase bill" });
   }
 });
 
+
+// POST /api/organizations/:organizationId/purchase-bills/:billId/payments
+router.post("/organizations/:organizationId/purchase-bills/:billId/payments", async (req, res): Promise<void> => {
+  try {
+    const orgId = getOrgId(req);
+    const billId = getBillId(req);
+    const branchId = await getActiveBranchId(req, res, orgId);
+    assertApprovalRole(res.locals.partyMembership?.role,'BILL');
+    const payment=await recordDocumentPayment({organizationId:orgId,branchId,documentId:billId,kind:'BILL',
+      actorId:res.locals.partyUser.id,body:req.body,key:req.get('Idempotency-Key')||req.body?.idempotencyKey});
+    const [updatedBill]=await db.select().from(purchaseBillsTable).where(and(...billWhere(orgId,billId,branchId)));
+    const items=await db.select().from(purchaseBillItemsTable).where(eq(purchaseBillItemsTable.billId,billId)).orderBy(purchaseBillItemsTable.sortOrder);
+    if(!payment.replayed) await writeAuditLog({organizationId:orgId,userId:res.locals.partyUser.id,action:'purchase_bill.payment_recorded',entityType:'purchase_bill',entityId:billId,newValues:{journalId:payment.journalId},req});
+    res.status(payment.replayed?200:201).json(formatBill(updatedBill,items));
+  } catch (error: any) { error=periodFailure(error);
+    console.error("Error recording bill payment:", error);
+    res.status(error.statusCode||409).json({error:error.statusCode?error.message:'Payment could not be posted. Retry using the same payment key.'});
+  }
+});
 // PATCH /organizations/:organizationId/purchase-bills/:billId/status
 router.patch("/organizations/:organizationId/purchase-bills/:billId/status", async (req, res) => {
   try {
@@ -338,15 +410,26 @@ router.patch("/organizations/:organizationId/purchase-bills/:billId/status", asy
     const billId = getBillId(req);
     const branchId = await getActiveBranchId(req, res, orgId);
     const { status } = req.body;
+    assertApprovalRole(res.locals.partyMembership?.role,'BILL');
     if (!status) return res.status(400).json({ error: "status is required" });
+    if(!['RECEIVED','CANCELLED'].includes(status))return res.status(400).json({error:'Payment status is calculated from posted payments, not manually assigned.'});
+    if(status==='RECEIVED'){
+      await postApprovalDocument(orgId,branchId,'BILL',billId,res.locals.partyUser.id);
+      const [b]=await db.select().from(purchaseBillsTable).where(eq(purchaseBillsTable.id,billId));
+      const lines=await db.select().from(purchaseBillItemsTable).where(eq(purchaseBillItemsTable.billId,billId));
+      return res.json(formatBill(b,lines));
+    }
     const [existing] = await db.select().from(purchaseBillsTable).where(and(...billWhere(orgId, billId, branchId))).limit(1);
     if (!existing) return res.status(404).json({ error: "Purchase bill not found" });
+    if(existing.status!=='DRAFT')return res.status(409).json({error:'Posted bills cannot be cancelled without a separate accounting reversal.'});
     const [updatedBill] = await db.update(purchaseBillsTable).set({ status, updatedAt: new Date() }).where(and(...billWhere(orgId, billId, branchId))).returning();
     const items = await db.select().from(purchaseBillItemsTable).where(eq(purchaseBillItemsTable.billId, billId)).orderBy(purchaseBillItemsTable.sortOrder);
     await writeAuditLog({ organizationId: orgId, userId: res.locals?.partyUser?.id || "system", action: "purchase_bill.status_updated", entityType: "purchase_bill", entityId: billId, previousValues: { status: existing.status }, newValues: { status }, req });
     return res.json(formatBill(updatedBill, items));
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error updating bill status:", error);
+    error=approvalFailure(error);
+    if(error.statusCode||error.code==='23514')return res.status(error.statusCode||409).json({error:error.message});
     return res.status(500).json({ error: error.message || "Failed to update bill status" });
   }
 });
@@ -359,10 +442,14 @@ router.delete("/organizations/:organizationId/purchase-bills/:billId", async (re
     const branchId = await getActiveBranchId(req, res, orgId);
     const [bill] = await db.select().from(purchaseBillsTable).where(and(...billWhere(orgId, billId, branchId))).limit(1);
     if (!bill) return res.status(404).json({ error: "Purchase bill not found" });
+    assertApprovalRole(res.locals.partyMembership?.role,'BILL');
+    if(bill.status!=='DRAFT')return res.status(409).json({error:'Only unposted draft bills can be deleted. Posted financial history is immutable.'});
+    const approvalHistory=await db.execute(sql`select id from approval_requests where organization_id=${orgId}::uuid and kind='BILL' and document_id=${billId}::uuid limit 1`);
+    if(approvalHistory.rows.length)return res.status(409).json({error:'This bill has approval history. Cancel the draft instead of deleting it.'});
     await db.delete(purchaseBillsTable).where(and(...billWhere(orgId, billId, branchId)));
     await writeAuditLog({ organizationId: orgId, userId: res.locals?.partyUser?.id || "system", action: "purchase_bill.deleted", entityType: "purchase_bill", entityId: billId, previousValues: bill, req });
     return res.status(204).send();
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error deleting purchase bill:", error);
     return res.status(500).json({ error: error.message || "Failed to delete purchase bill" });
   }
@@ -446,7 +533,7 @@ router.get("/organizations/:organizationId/expenses", async (req, res) => {
       pageSize,
     });
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error listing expenses:", error);
     res.status(500).json({ error: error.message || "Failed to list expenses" });
     return;
@@ -465,15 +552,32 @@ router.post("/organizations/:organizationId/expenses", async (req, res) => {
       return;
     }
 
-    const expenseNumber = await getNextExpenseNumber(orgId);
-    const amount = Number(body.amount) || 0;
-    const taxAmount = Number(body.taxAmount) || 0;
-    const subtotal = Math.max(0, amount - taxAmount);
+    assertApprovalRole(res.locals.partyMembership?.role,'BILL');
+    const amount=moneyUnits(body.amount),taxAmount=moneyUnits(body.taxAmount),subtotal=amount-taxAmount;
+    if(amount<=0n||subtotal<0n) throw accountingError('Expense must be positive and VAT cannot exceed its total.');
+    if(taxAmount>0n && taxAmount!==(subtotal*15n+50n)/100n) throw accountingError('Standard expense VAT must equal 15% of the net amount. Other VAT treatments require a purchase bill.');
+    const accountCode=body.accountCode||((body.paymentMethod||'CASH').toUpperCase()==='CASH'?'10100':'10200');
+    const creationKey=String(req.get('Idempotency-Key')||body.idempotencyKey||'');
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(creationKey)) throw accountingError('A UUID idempotencyKey is required when creating a posted expense.');
+    const creationHash=createHash('sha256').update(JSON.stringify({branchId,body})).digest('hex');
     const expenseDate = body.expenseDate ? new Date(body.expenseDate) : new Date();
 
+    if(!Number.isFinite(expenseDate.getTime())) throw accountingError('Expense date is invalid.');
+    const newExpense=await db.transaction(async tx=>{
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${orgId}),1)`);
+    const [replayed]=await tx.select().from(expensesTable).where(and(eq(expensesTable.organizationId,orgId),eq(expensesTable.creationKey,creationKey)));
+    if(replayed){
+      if(replayed.creationHash!==creationHash) throw accountingError('This expense retry key was used with different details.',409);
+      return replayed;
+    }
+    const expenseNumber=await getNextExpenseNumber(orgId,tx);
+    const bank=await tx.execute(sql`select a.id from accounts a left join bank_accounts b on b.account_id=a.id and b.organization_id=a.organization_id
+      where a.organization_id=${orgId}::uuid and a.code=${accountCode} and a.type='ASSET' and a.status='ACTIVE'
+      and (b.id is null and a.code in ('10100','10200') or b.status='ACTIVE' and b.currency='SAR' and (b.branch_id is null or b.branch_id=${branchId}::uuid))`);
+    if(!bank.rows.length) throw accountingError('Select an active SAR cash/bank account in this organization/branch.');
     let supplierName = body.description;
     if (body.supplierId) {
-      const sup = await db
+      const sup = await tx
         .select()
         .from(businessPartiesTable)
         .where(
@@ -483,54 +587,53 @@ router.post("/organizations/:organizationId/expenses", async (req, res) => {
           )
         )
         .limit(1);
+      if (!sup.length) throw accountingError("Supplier not found in this organization.");
+      const role=await tx.execute(sql`select id from party_roles where organization_id=${orgId}::uuid and party_id=${body.supplierId}::uuid and lower(role)='supplier'`);
+      if(!role.rows.length || sup[0].status.toLowerCase()!=='active' || sup[0].branchId && sup[0].branchId!==branchId) throw accountingError("An active supplier in this branch is required.");
       if (sup.length > 0) {
         supplierName = sup[0].legalNameEnglish || sup[0].legalNameArabic || body.description;
       }
     }
 
-    const [newExpense] = await db
+    const [newExpense] = await tx
       .insert(expensesTable)
       .values({
         organizationId: orgId,
         branchId,
         expenseNumber,
         category: body.category.toUpperCase(),
+        creationKey,
+        creationHash,
         supplierId: body.supplierId || null,
         payeeName: supplierName,
         expenseDate,
         paymentMethod: (body.paymentMethod || "CASH").toUpperCase(),
-        subtotal: subtotal.toFixed(2),
-        taxAmount: taxAmount.toFixed(2),
-        totalAmount: amount.toFixed(2),
-        taxCategory: taxAmount > 0 ? "STANDARD" : "EXEMPT",
+        subtotal: moneyText(subtotal),
+        taxAmount: moneyText(taxAmount),
+        totalAmount: moneyText(amount),
+        taxCategory: taxAmount > 0n ? "STANDARD" : "EXEMPT",
         referenceNumber: body.referenceNumber || null,
         notes: body.notes || null,
       })
       .returning();
-
-    await writeAuditLog({
-      organizationId: orgId,
-      userId: (req as any).user?.id || "system",
-      action: "expense.created",
-      entityType: "expense",
-      entityId: newExpense.id,
-      newValues: { expenseNumber: newExpense.expenseNumber, amount: newExpense.totalAmount },
-    });
 
     await postJournalEntry({
       organizationId: orgId,
       branchId,
       sourceDocumentType: "EXPENSE",
       sourceDocumentId: newExpense.id,
+      actorId:res.locals.partyUser.id,
       referenceNumber: newExpense.expenseNumber,
       description: `Expense ${newExpense.expenseNumber} - ${newExpense.category}`,
       entryDate: newExpense.expenseDate,
-      replaceExisting: true,
+      idempotent: true,
       lines: [
         { accountCode: "50500", debit: newExpense.subtotal, description: "Operating Expense" },
         { accountCode: "10400", debit: newExpense.taxAmount, description: "Input VAT" },
-        { accountCode: "10100", credit: newExpense.totalAmount, description: "Cash / Bank" },
+        { accountCode, credit: newExpense.totalAmount, description: "Cash / Bank" },
       ],
+    },tx);
+    return newExpense;
     });
     const responseObj = {
       id: newExpense.id,
@@ -554,9 +657,9 @@ router.post("/organizations/:organizationId/expenses", async (req, res) => {
 
     res.status(201).json(responseObj);
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error creating expense:", error);
-    res.status(500).json({ error: error.message || "Failed to create expense" });
+    res.status(error.statusCode||409).json({ error: error.statusCode?error.message:"Expense could not be posted. No partial financial changes were saved." });
     return;
   }
 });
@@ -602,7 +705,7 @@ router.get("/organizations/:organizationId/expenses/:expenseId", async (req, res
 
     res.json(responseObj);
     return;
-  } catch (error: any) {
+  } catch (error: any) { error=periodFailure(error);
     console.error("Error getting expense:", error);
     res.status(500).json({ error: error.message || "Failed to get expense" });
     return;
@@ -628,90 +731,9 @@ router.patch("/organizations/:organizationId/expenses/:expenseId", async (req, r
       return;
     }
 
-    const existing = existingList[0];
-    const amount = body.amount !== undefined ? Number(body.amount) : Number(existing.totalAmount);
-    const taxAmount = body.taxAmount !== undefined ? Number(body.taxAmount) : Number(existing.taxAmount);
-    const subtotal = Math.max(0, amount - taxAmount);
-    const expenseDate = body.expenseDate ? new Date(body.expenseDate) : existing.expenseDate;
-
-    let supplierName = body.description || existing.payeeName;
-    if (body.supplierId) {
-      const sup = await db
-        .select()
-        .from(businessPartiesTable)
-        .where(
-          and(
-            eq(businessPartiesTable.id, body.supplierId),
-            eq(businessPartiesTable.organizationId, orgId)
-          )
-        )
-        .limit(1);
-      if (sup.length > 0) {
-        supplierName = sup[0].legalNameEnglish || sup[0].legalNameArabic || supplierName;
-      }
-    }
-
-    const [updated] = await db
-      .update(expensesTable)
-      .set({
-        category: body.category ? body.category.toUpperCase() : existing.category,
-        supplierId: body.supplierId !== undefined ? body.supplierId : existing.supplierId,
-        payeeName: supplierName,
-        expenseDate,
-        paymentMethod: body.paymentMethod ? body.paymentMethod.toUpperCase() : existing.paymentMethod,
-        subtotal: subtotal.toFixed(2),
-        taxAmount: taxAmount.toFixed(2),
-        totalAmount: amount.toFixed(2),
-        taxCategory: taxAmount > 0 ? "STANDARD" : "EXEMPT",
-        referenceNumber: body.referenceNumber !== undefined ? body.referenceNumber : existing.referenceNumber,
-        notes: body.notes !== undefined ? body.notes : existing.notes,
-        updatedAt: new Date(),
-      })
-      .where(and(...expenseWhere(orgId, expenseId, branchId)))
-      .returning();
-
-    await postJournalEntry({
-      organizationId: orgId,
-      branchId,
-      sourceDocumentType: "EXPENSE",
-      sourceDocumentId: updated.id,
-      referenceNumber: updated.expenseNumber,
-      description: `Expense ${updated.expenseNumber} - ${updated.category}`,
-      entryDate: updated.expenseDate,
-      replaceExisting: true,
-      lines: [
-        { accountCode: "50500", debit: updated.subtotal, description: "Operating Expense" },
-        { accountCode: "10400", debit: updated.taxAmount, description: "Input VAT" },
-        { accountCode: "10100", credit: updated.totalAmount, description: "Cash / Bank" },
-      ],
-    });
-
-    const responseObj = {
-      id: updated.id,
-      organizationId: updated.organizationId,
-      expenseNumber: updated.expenseNumber,
-      category: updated.category,
-      description: updated.payeeName,
-      amount: updated.totalAmount,
-      taxAmount: updated.taxAmount,
-      paymentMethod: updated.paymentMethod,
-      expenseDate: updated.expenseDate.toISOString(),
-      supplierId: updated.supplierId,
-      supplierName: updated.payeeName,
-      referenceNumber: updated.referenceNumber,
-      receiptUrl: null,
-      notes: updated.notes,
-      status: "PAID",
-      createdAt: updated.createdAt.toISOString(),
-      updatedAt: updated.updatedAt.toISOString(),
-    };
-
-    res.json(responseObj);
-    return;
-  } catch (error: any) {
-    console.error("Error updating expense:", error);
-    res.status(500).json({ error: error.message || "Failed to update expense" });
-    return;
+    res.status(409).json({error:'Posted expenses cannot be edited. Create a reviewed opposite journal and a new corrected expense; financial history is preserved.'});
+  } catch (error: any) { error=periodFailure(error);
+    res.status(error.statusCode||409).json({error:'Expense could not be changed.'});
   }
 });
 
@@ -733,23 +755,9 @@ router.delete("/organizations/:organizationId/expenses/:expenseId", async (req, 
       return;
     }
 
-    await db.delete(expensesTable).where(and(...expenseWhere(orgId, expenseId, branchId)));
-
-    await writeAuditLog({
-      organizationId: orgId,
-      userId: (req as any).user?.id || "system",
-      action: "expense.deleted",
-      entityType: "expense",
-      entityId: expenseId,
-      newValues: {},
-    });
-
-    res.status(204).send();
-    return;
-  } catch (error: any) {
-    console.error("Error deleting expense:", error);
-    res.status(500).json({ error: error.message || "Failed to delete expense" });
-    return;
+    res.status(409).json({error:'Posted expenses cannot be deleted. Use a reviewed opposite journal to correct the accounting.'});
+  } catch (error: any) { error=periodFailure(error);
+    res.status(error.statusCode||409).json({error:'Expense could not be deleted.'});
   }
 });
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { catalogDocumentTax } from '@/lib/catalog-tax';
 import {
   useCreateQuotation,
   useUpdateQuotation,
@@ -148,8 +149,7 @@ export function QuotationCreateSheet({
         description: selected.name,
         descriptionAr: selected.nameAr || selected.name,
         unitPrice: String(selected.salesPrice || '0.00'),
-        taxCategory: (selected.taxCategory as any) || 'STANDARD',
-        taxRate: String(selected.taxRate || '15.00'),
+        ...catalogDocumentTax(selected.taxCategory),
       };
       return copy;
     });

@@ -8,10 +8,11 @@ import {
 } from '@workspace/api-client-react';
 import { useTranslation, Button } from '@/lib/utils';
 import { queryClient } from '@/lib/queryClient';
-import { Building2, MapPin, Globe2, Save, Sparkles, ShieldCheck, RefreshCw, Printer, Landmark, Check } from 'lucide-react';
+import { Building2, MapPin, Globe2, Save, Sparkles, RefreshCw, Printer, Landmark, Check } from 'lucide-react';
 import type { OrganizationInput } from '@workspace/api-client-react';
 import { OrgKpiCards } from '@/components/settings/org-kpi-cards';
 import { showAlert } from '@/lib/alerts';
+import { FISCAL_YEAR_STARTS, organizationProfileErrors } from '@workspace/platform-core';
 
 export function OrganizationProfile() {
   const { data: session } = useGetCurrentSession();
@@ -41,20 +42,58 @@ export function OrganizationProfile() {
 
   const activeOrg = org || userOrg;
 
-  const [form, setForm] = useState<Partial<OrganizationInput>>({});
+  const [form, setForm] = useState<Partial<OrganizationInput> & { logoUrl?: string | null }>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [logoPending, setLogoPending] = useState(false);
+  const role = session?.organizations?.find(item => item.organization.id === orgId)?.role;
+  const canEdit = role === 'owner' || role === 'admin';
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (activeOrg) setForm({ ...activeOrg });
   }, [activeOrg]);
 
-  const set = (key: keyof OrganizationInput, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+  const set = (key: keyof OrganizationInput | 'logoUrl', value: any) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+    setErrors(prev => { const next = { ...prev }; delete next[key]; return next; });
+  };
+
+  const chooseLogo = async (file?: File) => {
+    if (!file || !canEdit) return;
+    setLogoPending(true);
+    try {
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) throw Error('Choose a PNG, JPG or WebP image up to 2 MB.');
+      const bitmap = await createImageBitmap(file);
+      try {
+        if (bitmap.width * bitmap.height > 16_000_000) throw Error('Image dimensions are too large.');
+        const ratio = Math.min(1, 512 / bitmap.width, 512 / bitmap.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+        canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+        canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const value = canvas.toDataURL('image/png');
+        if (value.length > 273_100) throw Error('Logo is too detailed. Choose a simpler or smaller image.');
+        set('logoUrl', value);
+      } finally { bitmap.close(); }
+    } catch (error) {
+      setErrors(prev => ({ ...prev, logoUrl: error instanceof Error ? error.message : 'Could not read logo.' }));
+    } finally { setLogoPending(false); }
+  };
 
   const save = () => {
+    if (!canEdit || logoPending) return;
+    const fieldErrors = organizationProfileErrors(form);
+    setErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length) return;
+    const legalNameEnglish = (form.legalNameEnglish ?? activeOrg?.legalNameEnglish ?? '').trim();
+    if (!legalNameEnglish) {
+      showAlert.toast(t('Legal name is required.', 'الاسم القانوني مطلوب.'), 'error');
+      return;
+    }
     if (orgId && orgId !== 'org_default') {
       update.mutate({ 
         organizationId: orgId, 
-        data: { ...form, legalNameEnglish: form.legalNameEnglish || activeOrg?.legalNameEnglish || 'Nouran Tech LLC' } 
+        data: { ...form, legalNameEnglish } 
       }, {
         onSuccess: (value) => {
           queryClient.setQueryData(getGetOrganizationQueryKey(orgId), value);
@@ -63,14 +102,14 @@ export function OrganizationProfile() {
           showAlert.toast(t('Organization profile saved successfully!', 'تم حفظ بيانات المنشأة بنجاح!'), 'success');
           window.setTimeout(() => setSaved(false), 3000);
         },
-        onError: () => {
+        onError: (error) => {
+          const details = (error as { data?: { fieldErrors?: Record<string, string> } }).data?.fieldErrors;
+          if (details) setErrors(details);
           showAlert.toast(t('Error saving organization profile.', 'حدث خطأ أثناء حفظ بيانات المنشأة.'), 'error');
         }
       });
     } else {
-      setSaved(true);
-      showAlert.toast(t('Organization profile saved locally.', 'تم حفظ بيانات المنشأة في الجلسة.'), 'success');
-      window.setTimeout(() => setSaved(false), 3000);
+      showAlert.toast(t('Select an organization before saving.', 'حدد منشأة قبل الحفظ.'), 'error');
     }
   };
 
@@ -123,9 +162,6 @@ export function OrganizationProfile() {
               <Sparkles className="w-3 h-3 text-amber-500" />
               <span>{t('Legal Entity Profile', 'هوية الكيان القانوني')}</span>
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">
-              <ShieldCheck size={13} /> ZATCA Phase 2 Verified
-            </span>
           </div>
           <h1 className="text-2xl font-black tracking-tight text-foreground">
             {t('Organization Profile', 'ملف المنشأة')}
@@ -163,7 +199,7 @@ export function OrganizationProfile() {
           <Button 
             type="button"
             onClick={save} 
-            disabled={update.isPending}
+            disabled={update.isPending || !canEdit || logoPending}
             className="h-9 px-4 rounded-xl btn-primary shadow-xs hover:shadow-md hover:scale-[1.02] transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
             {update.isPending ? (
@@ -187,16 +223,31 @@ export function OrganizationProfile() {
       </div>
 
       {/* KPI Overview Cards Component */}
+      <section aria-label="Organization logo" className="border-y border-border py-5">
+        <h2 className="text-sm font-bold">{t('Organization Logo', 'شعار المنشأة')}</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          {form.logoUrl && <img src={form.logoUrl} alt="Organization logo" className="h-20 w-20 object-contain border border-border rounded-md" />}
+          <label className="text-xs font-semibold">
+            {t('Choose Logo', 'اختر الشعار')}
+            <input id="organization-logo" type="file" accept="image/png,image/jpeg,image/webp" disabled={!canEdit || logoPending}
+              className="mt-2 block max-w-full text-xs cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-card file:px-4 file:py-2 file:font-semibold disabled:cursor-not-allowed"
+              onChange={event => { void chooseLogo(event.target.files?.[0]); event.target.value = ''; }} />
+          </label>
+          {form.logoUrl && <Button type="button" variant="outline" disabled={!canEdit || logoPending} onClick={() => set('logoUrl', null)}>Remove logo</Button>}
+        </div>
+        {errors.logoUrl && <p role="alert" className="mt-2 text-xs text-destructive">{errors.logoUrl}</p>}
+      </section>
       <OrgKpiCards
-        legalName={form.legalNameEnglish || activeOrg?.legalNameEnglish || ''}
-        vatNumber={form.vatNumber || activeOrg?.vatNumber || ''}
-        city={form.city || activeOrg?.city || ''}
-        currency={form.currency || activeOrg?.currency || 'SAR'}
+        legalName={activeOrg?.legalNameEnglish || ''}
+        vatNumber={activeOrg?.vatNumber || ''}
+        city={activeOrg?.city || ''}
+        currency={activeOrg?.currency || ''}
         isLoading={isLoading && !activeOrg}
       />
 
       {/* Main Settings Sections */}
       <div className="space-y-6">
+        <fieldset disabled={!canEdit || update.isPending} className="space-y-6 border-0 p-0 m-0 min-w-0">
         {sections.map(section => {
           const Icon = section.icon;
           return (
@@ -217,12 +268,18 @@ export function OrganizationProfile() {
                       {f.label} {f.required && <span className="text-red-500">*</span>}
                     </span>
                     <input 
+                      aria-invalid={Boolean(errors[f.key])}
+                      aria-describedby={errors[f.key] ? 'error-' + f.key : undefined}
+                      onBlur={() => setErrors(prev => ({ ...prev, ...organizationProfileErrors({ [f.key]: form[f.key as keyof OrganizationInput] }) }))}
+                      maxLength={['vatNumber', 'commercialRegistrationNumber', 'postalCode', 'buildingNumber', 'additionalNumber'].includes(f.key) ? ({vatNumber:15,commercialRegistrationNumber:10,postalCode:5,buildingNumber:4,additionalNumber:4} as Record<string, number>)[f.key] : 500}
+                      inputMode={['vatNumber','commercialRegistrationNumber','postalCode','buildingNumber','additionalNumber'].includes(f.key) ? 'numeric' : undefined}
                       className={`field bg-background h-10 w-full rounded-xl text-xs font-extrabold transition-all border border-border focus:border-primary ${f.key.includes('Arabic') ? 'arabic' : ''}`}
                       value={(form[f.key as keyof OrganizationInput] as string) || ''} 
                       onChange={e => set(f.key as keyof OrganizationInput, e.target.value)}
                       dir={f.key.includes('Arabic') ? 'rtl' : 'ltr'}
                       placeholder={f.label}
                     />
+                    {errors[f.key] && <span id={'error-' + f.key} role="alert" className="mt-1 block text-xs text-destructive">{errors[f.key]}</span>}
                   </label>
                 ))}
               </div>
@@ -242,21 +299,29 @@ export function OrganizationProfile() {
           <div className="p-6 grid gap-5 md:grid-cols-2">
             <label className="block">
               <span className="mb-2 block text-xs font-bold text-muted-foreground">{t('Base Currency', 'العملة الأساسية')}</span>
-              <select className="field bg-background h-10 w-full rounded-xl text-xs font-extrabold cursor-pointer border border-border" value={form.currency || 'SAR'} onChange={e => set('currency', e.target.value)}>
+              <select disabled title="Base-currency changes are not supported." className="field bg-muted h-10 w-full rounded-lg text-xs font-semibold cursor-not-allowed border border-border" value={form.currency || 'SAR'}>
+                {form.currency && form.currency !== 'SAR' && <option value={form.currency}>{form.currency}</option>}
                 <option value="SAR">SAR — Saudi Riyal (الريال السعودي)</option>
               </select>
             </label>
             <label className="block">
               <span className="mb-2 block text-xs font-bold text-muted-foreground">{t('Fiscal Year Start', 'بداية السنة المالية')}</span>
               <select className="field bg-background h-10 w-full rounded-xl text-xs font-extrabold cursor-pointer border border-border" value={form.fiscalYearStart || '01-01'} onChange={e => set('fiscalYearStart', e.target.value)}>
-                <option value="01-01">{t('January 1 (1 يناير)', '1 يناير')}</option>
-                <option value="04-01">{t('April 1 (1 أبريل)', '1 أبريل')}</option>
-                <option value="07-01">{t('July 1 (1 يوليو)', '1 يوليو')}</option>
+                {form.fiscalYearStart && !FISCAL_YEAR_STARTS.includes(form.fiscalYearStart) &&
+                  <option value={form.fiscalYearStart} disabled>{form.fiscalYearStart}</option>}
+                {FISCAL_YEAR_STARTS.map((value, month) => (
+                  <option key={value} value={value}>
+                    {t(
+                      new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
+                      new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
+                    )}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="block">
               <span className="mb-2 block text-xs font-bold text-muted-foreground">{t('Invoice Document Language', 'لغة الفاتورة الضريبية')}</span>
-              <select className="field bg-background h-10 w-full rounded-xl text-xs font-extrabold cursor-pointer border border-border" value={form.invoiceLanguage || 'bilingual'} onChange={e => set('invoiceLanguage', e.target.value)}>
+              <select disabled title="The document engine currently uses bilingual output." className="field bg-muted h-10 w-full rounded-lg text-xs font-semibold cursor-not-allowed border border-border" value={form.invoiceLanguage || 'bilingual'}>
                 <option value="bilingual">{t('Bilingual Arabic/English (ثنائية اللغة)', 'ثنائية اللغة (عربي/إنجليزي)')}</option>
                 <option value="en">English Only</option>
                 <option value="ar">العربية فقط</option>
@@ -264,7 +329,7 @@ export function OrganizationProfile() {
             </label>
             <label className="block">
               <span className="mb-2 block text-xs font-bold text-muted-foreground">{t('Number Format System', 'تنسيق الأرقام')}</span>
-              <select className="field bg-background h-10 w-full rounded-xl text-xs font-extrabold cursor-pointer border border-border" value={form.numberFormat || 'western'} onChange={e => set('numberFormat', e.target.value)}>
+              <select disabled title="Organization-wide number-format switching is not supported." className="field bg-muted h-10 w-full rounded-lg text-xs font-semibold cursor-not-allowed border border-border" value={form.numberFormat || 'western'}>
                 <option value="western">Western Standard (1,234,567.89)</option>
                 <option value="arabic">Eastern Arabic (١٬٢٣٤٬٥٦٧٫٨٩)</option>
               </select>
@@ -278,12 +343,14 @@ export function OrganizationProfile() {
             </label>
             <label className="block">
               <span className="mb-2 block text-xs font-bold text-muted-foreground">{t('Enterprise Timezone', 'المنطقة الزمنية')}</span>
-              <select className="field bg-background h-10 w-full rounded-xl text-xs font-extrabold cursor-pointer border border-border" value={form.timezone || 'Asia/Riyadh'} onChange={e => set('timezone', e.target.value)}>
+              <select disabled title="Accounting workers use Asia/Riyadh." className="field bg-muted h-10 w-full rounded-lg text-xs font-semibold cursor-not-allowed border border-border" value={form.timezone || 'Asia/Riyadh'}>
+                {form.timezone && form.timezone !== 'Asia/Riyadh' && <option value={form.timezone}>{form.timezone}</option>}
                 <option value="Asia/Riyadh">Asia/Riyadh (GMT+3 - مكة المكرمة)</option>
               </select>
             </label>
           </div>
         </div>
+        </fieldset>
       </div>
     </div>
   );

@@ -54,5 +54,9 @@ export interface OrganizationInput {
   numberFormat?: OrganizationInputNumberFormat;
   invoiceLanguage?: OrganizationInputInvoiceLanguage;
   onboardingCompleted?: boolean;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
   onboardingCurrentStep?: number;
 }

@@ -9,6 +9,9 @@ import {
 } from '@workspace/api-client-react';
 import { X, Plus, Trash2, FileSpreadsheet, Calculator, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 import { showAlert } from '@/lib/alerts';
+import {journalBalance,openingBalanceWarnings} from '@workspace/platform-core';
+import {JournalPartyPicker} from './journal-party-picker';
+import {useJournalPeriod} from '@/hooks/use-journal-period';
 import {
   Sheet,
   SheetContent,
@@ -26,21 +29,24 @@ interface JournalEntryCreateSheetProps {
 interface LineRow {
   accountId: string;
   description: string;
-  debit: number;
-  credit: number;
+  debit: string | number;
+  credit: string | number;
+  partyId?: string;
 }
 
 export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: JournalEntryCreateSheetProps) {
   const { t, isRtl } = useTranslation();
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
+  const member=session?.organizations?.find(item=>item.organization.id===orgId);
+  const branch=!['owner','admin'].includes(member?.role||'')&&member?.branchId?member.branchId:session?.preferences?.currentBranchId||'';
 
   const { data: accountsData } = useListAccounts(orgId, {} as any, { 
     query: { enabled: !!orgId && open, queryKey: getListAccountsQueryKey(orgId, {} as any) } 
   });
   const accounts = accountsData?.items || [];
 
-  const createMutation = useCreateJournalEntry();
+  const createMutation = useCreateJournalEntry({request:{headers:branch?{'X-Branch-Id':branch}:{}}});
 
   const [description, setDescription] = useState('');
   const [descriptionAr, setDescriptionAr] = useState('');
@@ -53,6 +59,12 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
   const [errorMsg, setErrorMsg] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const period=useJournalPeriod(orgId,branch,entryDate,entryDate,open);
+  const [confirmedWarning,setConfirmedWarning]=useState('');
+  const [openingEntry,setOpeningEntry]=useState(false);
+  const warnings=openingBalanceWarnings(lines,accounts,openingEntry);
+  const warningKey=JSON.stringify({lines,warnings,entryDate});
+  const partyMissing=lines.some(line=>['10300','20100'].includes(accounts.find(a=>a.id===line.accountId)?.code||'')&&!line.partyId);
 
   useEffect(() => {
     if (accounts.length >= 2 && (!lines[0].accountId || !lines[1].accountId)) {
@@ -108,20 +120,16 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
   };
 
   // Live total debit & credit calculations
-  let totalDebit = 0;
-  let totalCredit = 0;
-
-  lines.forEach((l) => {
-    totalDebit += l.debit || 0;
-    totalCredit += l.credit || 0;
-  });
-
-  const diff = Math.abs(totalDebit - totalCredit);
-  const isBalanced = diff < 0.009 && totalDebit > 0;
+  const balance=journalBalance(lines);
+  const totalDebit=balance.debit,totalCredit=balance.credit,diff=balance.difference;
+  const isBalanced=balance.balanced;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
+    if(partyMissing)newErrors.party='Select a Customer for AR (10300) and a Supplier for AP (20100).';
+    if(!period.data?.allowed||period.isError)newErrors.period=getErrorMessage(period.error,'Define an open accounting period covering this date before posting.');
+    if(warnings.length&&confirmedWarning!==warningKey)newErrors.warning='Confirm the opening balance warning before posting.';
 
     if (!description.trim()) {
       newErrors.description = isRtl ? 'الرجاء إدخال البيان الرئيسي للقيد' : 'Main description is required';
@@ -141,8 +149,10 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
     }
 
     if (!isBalanced) {
-      newErrors.balance = isRtl ? `القيد غير متوازن! الفارق بين المدين والدائن (${diff.toFixed(2)} ر.س)` : `Unbalanced entry! Out of balance by SAR ${diff.toFixed(2)}`;
+      newErrors.balance = isRtl ? `القيد غير متوازن! الفارق بين المدين والدائن (${diff} ر.س)` : `Unbalanced entry! Out of balance by SAR ${diff}`;
     }
+    if(balance.debit==='0.00')newErrors.balance='Total debits must be greater than zero.';
+    if(lines.some(line=>(Number(line.debit)>0)===(Number(line.credit)>0)))newErrors.lines='Each line must contain exactly one positive debit or credit amount.';
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -150,7 +160,10 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
     }
 
     try {
-      await createMutation.mutateAsync({
+      // Period state may have changed since the date was selected; the database
+      // also verifies it atomically when the voucher transitions to Posted.
+      const check=await period.refetch();if(!check.data?.allowed||check.error)throw check.error||new Error('Posting period could not be verified.');
+      const result=await createMutation.mutateAsync({
         organizationId: orgId,
         data: {
           description: description.trim(),
@@ -160,6 +173,8 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
           postingDate: entryDate ? new Date(entryDate).toISOString() : undefined,
           lines: lines.map((l) => ({
             accountId: l.accountId,
+            partyId: l.partyId || null,
+            statementCurrency: 'SAR',
             description: l.description.trim() || undefined,
             debit: String(l.debit || 0),
             credit: String(l.credit || 0),
@@ -167,10 +182,11 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
         }
       });
 
-      showAlert.toast(
+      if(result.status==='POSTED')showAlert.toast(
         isRtl ? 'تم ترحيل القيد المحاسبي بنجاح!' : 'Journal Voucher Posted Successfully!',
         'success'
       );
+      if(result.status==='DRAFT')showAlert.toast('Voucher saved as Draft. Approval is required before posting.','info');
       onSuccess();
     } catch (err: any) {
       console.error(err);
@@ -193,6 +209,10 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
 
         {/* Content Form */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={openingEntry} onChange={e=>{setOpeningEntry(e.target.checked);setConfirmedWarning('');}}/>Opening balance entry (normal balance warnings also apply automatically with 30300 Opening Balance Equity)</label>
+          {period.isPending ? <p role="status" className="text-sm">Checking posting period...</p> : period.isError && <div role="alert" className="text-sm text-destructive">{getErrorMessage(period.error,'Posting period could not be verified.')} <a href="/accounting/periods" className="underline">Define or review accounting periods</a> <button type="button" onClick={()=>void period.refetch()}>Retry</button></div>}
+          {warnings.length>0&&<div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm space-y-2" role="alert">{warnings.map(warning=><p key={warning}>{warning}</p>)}<label className="flex items-center gap-2"><input type="checkbox" checked={confirmedWarning===warningKey} onChange={e=>setConfirmedWarning(e.target.checked?warningKey:'')}/>I reviewed and confirm this opening balance.</label></div>}
+          {partyMissing&&<p className="text-sm text-destructive">AR/AP control account lines need a Customer/Supplier to keep party statements synchronized.</p>}
 
           {Object.keys(errors).length > 0 && (
             <div className="p-3 bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 rounded-xl text-xs font-semibold space-y-1">
@@ -285,6 +305,7 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                         onChange={(e) => {
                           const copy = [...lines];
                           copy[idx].accountId = e.target.value;
+                          copy[idx].partyId = '';
                           setLines(copy);
                         }}
                         className={`w-full py-2 px-2.5 text-xs bg-white dark:bg-slate-900 border ${!line.accountId ? 'border-red-500 bg-red-500/5' : 'border-slate-200 dark:border-slate-700'} rounded-lg text-slate-900 dark:text-slate-100 font-semibold`}
@@ -296,6 +317,7 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                           </option>
                         ))}
                       </select>
+                      {['10300','20100'].includes(accounts.find(a=>a.id===line.accountId)?.code||'')&&<div className="mt-2"><JournalPartyPicker org={orgId} branch={branch} role={accounts.find(a=>a.id===line.accountId)?.code==='10300'?'customer':'supplier'} value={line.partyId||''} onChange={id=>setLines(current=>current.map((row,i)=>i===idx?{...row,partyId:id}:row))}/></div>}
                     </div>
 
                     <div className="sm:col-span-3">
@@ -310,9 +332,9 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                         value={line.debit || ''}
                         onChange={(e) => {
                           const copy = [...lines];
-                          const val = parseFloat(e.target.value) || 0;
+                          const val = e.target.value || '0';
                           copy[idx].debit = val;
-                          if (val > 0) copy[idx].credit = 0;
+                          if (Number(val) > 0) copy[idx].credit = 0;
                           setLines(copy);
                         }}
                         className="w-full py-2 px-2.5 text-xs font-mono font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-emerald-600 dark:text-emerald-400 focus:ring-2 focus:ring-emerald-500/20"
@@ -331,9 +353,9 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                         value={line.credit || ''}
                         onChange={(e) => {
                           const copy = [...lines];
-                          const val = parseFloat(e.target.value) || 0;
+                          const val = e.target.value || '0';
                           copy[idx].credit = val;
-                          if (val > 0) copy[idx].debit = 0;
+                          if (Number(val) > 0) copy[idx].debit = 0;
                           setLines(copy);
                         }}
                         className="w-full py-2 px-2.5 text-xs font-mono font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-indigo-600 dark:text-indigo-400 focus:ring-2 focus:ring-indigo-500/20"
@@ -371,21 +393,21 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                 )}
                 {isBalanced 
                   ? (isRtl ? 'القيد متوازن 100% وجاهز للترحيل' : 'Journal entry is 100% balanced')
-                  : (isRtl ? `غير متوازن! الفارق: SAR ${diff.toFixed(2)}` : `Out of balance by SAR ${diff.toFixed(2)}`)}
+                  : (isRtl ? `غير متوازن! الفارق: SAR ${diff}` : `Out of balance by SAR ${diff}`)}
               </span>
               <span className={`font-mono text-xs font-bold ${isBalanced ? 'text-emerald-600' : 'text-red-500'}`}>
-                Diff: {diff.toFixed(2)} SAR
+                Diff: {diff} SAR
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-700">
               <div>
                 <span className="text-xs text-slate-500 block mb-0.5">{isRtl ? 'إجمالي المدين (Total Debits)' : 'Total Debits'}</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-lg">{totalDebit.toFixed(2)} SAR</span>
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-lg">{totalDebit} SAR</span>
               </div>
               <div>
                 <span className="text-xs text-slate-500 block mb-0.5">{isRtl ? 'إجمالي الدائن (Total Credits)' : 'Total Credits'}</span>
-                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-lg">{totalCredit.toFixed(2)} SAR</span>
+                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-lg">{totalCredit} SAR</span>
               </div>
             </div>
           </div>
@@ -401,7 +423,7 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
             </Button>
             <Button
               type="submit"
-              disabled={createMutation.isPending || !isBalanced}
+              disabled={createMutation.isPending || !isBalanced || partyMissing || !period.data?.allowed || period.isError || period.isFetching || (warnings.length>0&&confirmedWarning!==warningKey)}
               className="bg-indigo-600 hover:bg-indigo-700 text-white min-w-36 font-semibold disabled:opacity-50"
             >
               {createMutation.isPending ? (

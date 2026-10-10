@@ -5,8 +5,10 @@ import { hasModuleEntitlement } from "../lib/moduleEntitlements";
 
 const readMethods = new Set(["GET", "HEAD", "OPTIONS"]);
 
-export function requireModule(moduleKey: ModuleKey): RequestHandler {
+export function requireModule(moduleKey: ModuleKey, paths?: readonly string[]): RequestHandler {
   return async (req, res, next) => {
+    const scopedPath = req.path.toLowerCase().replace(/\/+$/, '');
+    if (paths && !paths.some(path => scopedPath === path || scopedPath.startsWith(path + '/'))) return next();
     try {
       const rawOrganizationId = req.params["organizationId"];
       const organizationId = Array.isArray(rawOrganizationId)
@@ -16,18 +18,23 @@ export function requireModule(moduleKey: ModuleKey): RequestHandler {
         res.status(400).json({ error: "Organization id is required" });
         return;
       }
-      const user = await getOrCreateLocalUser(req);
+      const user = res.locals.planOrganizationId === organizationId ? res.locals.partyUser : await getOrCreateLocalUser(req);
       if (!user) {
         res.status(401).json({ error: "Unauthorized" });
         return;
       }
-      const membership = await getMembership(user.id, organizationId);
-      if (!membership) {
+      const membership = res.locals.planOrganizationId === organizationId ? res.locals.partyMembership : await getMembership(user.id, organizationId);
+      if (!membership || membership.status !== 'ACTIVE') {
         res.status(403).json({ error: "Organization access denied" });
         return;
       }
-      if (!(await hasModuleEntitlement(organizationId, moduleKey))) {
-        res.status(403).json({ error: "Module is not enabled" });
+      const allowed = res.locals.planAccess ? res.locals.planAccess.modules.includes(moduleKey) : await hasModuleEntitlement(organizationId, moduleKey);
+      if (!allowed) {
+        res.status(403).json({
+          error: "Module is locked",
+          moduleKey,
+          upgradeRequired: true,
+        });
         return;
       }
       if (!readMethods.has(req.method) && membership.role === "viewer") {

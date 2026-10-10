@@ -196,8 +196,6 @@ export function ExpensesList() {
           currentPage={currentPage}
           onPageChange={setPage}
           onViewExpense={setViewExpense}
-          onEditExpense={setEditExpense}
-          onDeleteExpense={handleDelete}
           onCreateClick={() => setCreateOpen(true)}
         />
       </div>
@@ -308,11 +306,8 @@ export function ExpensesList() {
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => {
-                    const exp = viewExpense;
-                    setViewExpense(null);
-                    setEditExpense(exp);
-                  }}
+                  disabled
+                  title="Posted expenses are immutable. Use a reviewed accounting correction."
                   className="btn-primary rounded-xl text-xs font-bold px-4 py-2 gap-1.5 cursor-pointer"
                 >
                   <Pencil size={14} />

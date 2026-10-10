@@ -1,5 +1,6 @@
 import { Lock, Globe2, FileText, Calendar, Layers } from 'lucide-react';
 import type { OrganizationInput } from '@workspace/api-client-react';
+import { FISCAL_YEAR_STARTS } from '@workspace/platform-core';
 
 interface Step4Props {
   form: Partial<OrganizationInput>;
@@ -40,10 +41,8 @@ export function Step4Accounting({ form, updateField, t }: Step4Props) {
             <FileText size={14} className="text-primary" />
             {t('Invoice Layout & Language', 'لغة وقالب الفاتورة')}
           </label>
-          <select className="field" value={form.invoiceLanguage} onChange={e => updateField('invoiceLanguage', e.target.value)}>
+          <select disabled className="field cursor-not-allowed" value="bilingual">
             <option value="bilingual">{t('Bilingual (Arabic & English - ZATCA Recommended)', 'ثنائية (عربي وإنجليزي - موصى بها)')}</option>
-            <option value="ar">{t('Arabic Only (عربي فقط)', 'عربي فقط')}</option>
-            <option value="en">{t('English Only (إنجليزي فقط)', 'إنجليزي فقط')}</option>
           </select>
         </div>
 
@@ -53,9 +52,10 @@ export function Step4Accounting({ form, updateField, t }: Step4Props) {
             {t('Fiscal Year Opening Month', 'بداية السنة المالية')}
           </label>
           <select className="field" value={form.fiscalYearStart} onChange={e => updateField('fiscalYearStart', e.target.value)}>
-            <option value="01-01">{t('January 1st (1 يناير)', '1 يناير')}</option>
-            <option value="04-01">{t('April 1st (1 أبريل)', '1 أبريل')}</option>
-            <option value="07-01">{t('July 1st (1 يوليو)', '1 يوليو')}</option>
+            {FISCAL_YEAR_STARTS.map((value, month) => <option key={value} value={value}>{t(
+              new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
+              new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
+            )}</option>)}
           </select>
         </div>
       </div>
@@ -65,9 +65,8 @@ export function Step4Accounting({ form, updateField, t }: Step4Props) {
           <Layers size={14} className="text-primary" />
           {t('Number Formatting Style', 'تنسيق أرقام المبالغ')}
         </label>
-        <select className="field" value={form.numberFormat} onChange={e => updateField('numberFormat', e.target.value)}>
+        <select disabled className="field cursor-not-allowed" value="western">
           <option value="western">Western Digits: 1,234,567.89</option>
-          <option value="arabic">Eastern Arabic Digits: ١٬٢٣٤٬٥٦٧٫٨٩</option>
         </select>
       </div>
     </div>

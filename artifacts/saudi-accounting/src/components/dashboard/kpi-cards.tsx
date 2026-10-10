@@ -90,14 +90,14 @@ export function KpiCards({ analytics, isRtl }: KpiCardsProps) {
         <div className="flex items-center justify-between relative z-10">
           <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
             <span className="text-xs">🇸🇦</span>
-            <span>{t('Net VAT Liability', 'الالتزام الضريبي (ZATCA)')}</span>
+            <span>{netVatLiability < 0 ? t('Net VAT Refundable', '????? ????? ?????????') : t('Net VAT Liability', '???????? ???????')}</span>
           </span>
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
             <ShieldCheck className="w-5 h-5" />
           </div>
         </div>
         <div className="text-2xl font-black mt-3 text-foreground font-mono tracking-tight relative z-10">
-          {formatCurrency(netVatLiability, analytics?.currency || 'SAR', isRtl ? 'ar-SA' : 'en-US')}
+          {formatCurrency(Math.abs(netVatLiability), analytics?.currency || 'SAR', isRtl ? 'ar-SA' : 'en-US')}
         </div>
         <div className="text-[11px] text-muted-foreground mt-2 flex items-center justify-between relative z-10">
           <span>{t('Output VAT - Input VAT', 'ضريبة المخرجات - المدخلات')}</span>

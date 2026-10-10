@@ -9,6 +9,78 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Posted customer statement with as-of aging and exports
+ */
+export const GetAdvancedCustomerStatementParams = zod.object({
+  "organizationId": zod.coerce.string().uuid()
+})
+
+export const getAdvancedCustomerStatementQueryCurrencyDefault = `SAR`;
+export const getAdvancedCustomerStatementQueryCurrencyRegExp = new RegExp('^[A-Z]{3}$');
+export const getAdvancedCustomerStatementQueryPageDefault = 1;
+
+export const getAdvancedCustomerStatementQueryPageSizeDefault = 25;
+export const getAdvancedCustomerStatementQueryPageSizeMax = 100;
+
+export const getAdvancedCustomerStatementQueryOverduePageDefault = 1;
+
+export const getAdvancedCustomerStatementQueryUnappliedPageDefault = 1;
+
+export const getAdvancedCustomerStatementQueryFormatDefault = `json`;
+
+export const GetAdvancedCustomerStatementQueryParams = zod.object({
+  "customerId": zod.coerce.string().uuid(),
+  "startDate": zod.date().optional(),
+  "endDate": zod.date().optional(),
+  "currency": zod.coerce.string().regex(getAdvancedCustomerStatementQueryCurrencyRegExp).default(getAdvancedCustomerStatementQueryCurrencyDefault),
+  "page": zod.coerce.number().int().min(1).default(getAdvancedCustomerStatementQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(getAdvancedCustomerStatementQueryPageSizeMax).default(getAdvancedCustomerStatementQueryPageSizeDefault),
+  "overduePage": zod.coerce.number().int().min(1).default(getAdvancedCustomerStatementQueryOverduePageDefault),
+  "unappliedPage": zod.coerce.number().int().min(1).default(getAdvancedCustomerStatementQueryUnappliedPageDefault),
+  "branchId": zod.coerce.string().uuid().optional(),
+  "format": zod.enum(['json', 'csv', 'xlsx', 'pdf']).default(getAdvancedCustomerStatementQueryFormatDefault)
+})
+
+export const GetAdvancedCustomerStatementResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Posted supplier statement with as-of aging and exports
+ */
+export const GetAdvancedSupplierStatementParams = zod.object({
+  "organizationId": zod.coerce.string().uuid()
+})
+
+export const getAdvancedSupplierStatementQueryCurrencyDefault = `SAR`;
+export const getAdvancedSupplierStatementQueryCurrencyRegExp = new RegExp('^[A-Z]{3}$');
+export const getAdvancedSupplierStatementQueryPageDefault = 1;
+
+export const getAdvancedSupplierStatementQueryPageSizeDefault = 25;
+export const getAdvancedSupplierStatementQueryPageSizeMax = 100;
+
+export const getAdvancedSupplierStatementQueryOverduePageDefault = 1;
+
+export const getAdvancedSupplierStatementQueryUnappliedPageDefault = 1;
+
+export const getAdvancedSupplierStatementQueryFormatDefault = `json`;
+
+export const GetAdvancedSupplierStatementQueryParams = zod.object({
+  "supplierId": zod.coerce.string().uuid(),
+  "startDate": zod.date().optional(),
+  "endDate": zod.date().optional(),
+  "currency": zod.coerce.string().regex(getAdvancedSupplierStatementQueryCurrencyRegExp).default(getAdvancedSupplierStatementQueryCurrencyDefault),
+  "page": zod.coerce.number().int().min(1).default(getAdvancedSupplierStatementQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(getAdvancedSupplierStatementQueryPageSizeMax).default(getAdvancedSupplierStatementQueryPageSizeDefault),
+  "overduePage": zod.coerce.number().int().min(1).default(getAdvancedSupplierStatementQueryOverduePageDefault),
+  "unappliedPage": zod.coerce.number().int().min(1).default(getAdvancedSupplierStatementQueryUnappliedPageDefault),
+  "branchId": zod.coerce.string().uuid().optional(),
+  "format": zod.enum(['json', 'csv', 'xlsx', 'pdf']).default(getAdvancedSupplierStatementQueryFormatDefault)
+})
+
+export const GetAdvancedSupplierStatementResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
  * Returns server health status
  * @summary Health check
  */
@@ -20,6 +92,10 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Get the current authenticated session
  */
+export const getCurrentSessionResponseOrganizationsItemOrganizationOnboardingCurrentStepMax = 5;
+
+
+
 export const GetCurrentSessionResponse = zod.object({
   "user": zod.object({
   "id": zod.string(),
@@ -27,6 +103,7 @@ export const GetCurrentSessionResponse = zod.object({
   "displayName": zod.string()
 }),
   "organizations": zod.array(zod.object({
+  "branchId": zod.string().uuid().nullish(),
   "organization": zod.object({
   "id": zod.string().uuid(),
   "legalNameEnglish": zod.string(),
@@ -56,20 +133,18 @@ export const GetCurrentSessionResponse = zod.object({
   "numberFormat": zod.enum(['western', 'arabic']).optional(),
   "invoiceLanguage": zod.enum(['en', 'ar', 'bilingual']).optional(),
   "onboardingCompleted": zod.boolean().optional(),
-  "onboardingCurrentStep": zod.number().int().min(1).max(5).optional(),
+  "onboardingCurrentStep": zod.number().int().min(1).max(getCurrentSessionResponseOrganizationsItemOrganizationOnboardingCurrentStepMax).optional(),
   "createdAt": zod.coerce.date().optional()
 }),
-  "role": zod.enum(['owner', 'admin', 'accountant', 'sales', 'purchasing', 'viewer']),
-  "branchId": zod.string().nullish(),
-  "status": zod.string().optional()
+  "role": zod.enum(['owner', 'admin', 'accountant', 'sales', 'purchasing', 'viewer'])
 })),
   "preferences": zod.object({
+  "currentBranchId": zod.string().uuid().nullish(),
   "language": zod.enum(['en', 'ar']),
   "appearance": zod.enum(['light', 'dark', 'system']),
   "density": zod.enum(['compact', 'comfortable']),
   "sidebarCollapsed": zod.boolean(),
-  "currentOrganizationId": zod.string().uuid().nullish(),
-  "currentBranchId": zod.string().nullish()
+  "currentOrganizationId": zod.string().uuid().nullish()
 })
 })
 
@@ -78,21 +153,21 @@ export const GetCurrentSessionResponse = zod.object({
  * @summary Update the current user's workspace preferences
  */
 export const UpdateUserPreferencesBody = zod.object({
+  "currentBranchId": zod.string().uuid().nullish(),
   "language": zod.enum(['en', 'ar']).optional(),
   "appearance": zod.enum(['light', 'dark', 'system']).optional(),
   "density": zod.enum(['compact', 'comfortable']).optional(),
   "sidebarCollapsed": zod.boolean().optional(),
-  "currentOrganizationId": zod.string().uuid().nullish(),
-  "currentBranchId": zod.string().nullish()
+  "currentOrganizationId": zod.string().uuid().nullish()
 })
 
 export const UpdateUserPreferencesResponse = zod.object({
+  "currentBranchId": zod.string().uuid().nullish(),
   "language": zod.enum(['en', 'ar']),
   "appearance": zod.enum(['light', 'dark', 'system']),
   "density": zod.enum(['compact', 'comfortable']),
   "sidebarCollapsed": zod.boolean(),
-  "currentOrganizationId": zod.string().uuid().nullish(),
-  "currentBranchId": zod.string().nullish()
+  "currentOrganizationId": zod.string().uuid().nullish()
 })
 
 
@@ -110,6 +185,9 @@ export const createOrganizationBodyNumberFormatDefault = `western`;
 export const createOrganizationBodyInvoiceLanguageDefault = `bilingual`;
 export const createOrganizationBodyOnboardingCompletedDefault = false;
 export const createOrganizationBodyOnboardingCurrentStepDefault = 1;
+export const createOrganizationBodyOnboardingCurrentStepMax = 5;
+
+
 
 export const CreateOrganizationBody = zod.object({
   "legalNameEnglish": zod.string().min(1),
@@ -138,8 +216,12 @@ export const CreateOrganizationBody = zod.object({
   "numberFormat": zod.enum(['western', 'arabic']).default(createOrganizationBodyNumberFormatDefault),
   "invoiceLanguage": zod.enum(['en', 'ar', 'bilingual']).default(createOrganizationBodyInvoiceLanguageDefault),
   "onboardingCompleted": zod.boolean().default(createOrganizationBodyOnboardingCompletedDefault),
-  "onboardingCurrentStep": zod.number().int().min(1).max(5).default(createOrganizationBodyOnboardingCurrentStepDefault)
+  "onboardingCurrentStep": zod.number().int().min(1).max(createOrganizationBodyOnboardingCurrentStepMax).default(createOrganizationBodyOnboardingCurrentStepDefault)
 })
+
+export const createOrganizationResponseOnboardingCurrentStepMax = 5;
+
+
 
 export const CreateOrganizationResponse = zod.object({
   "id": zod.string().uuid(),
@@ -170,7 +252,7 @@ export const CreateOrganizationResponse = zod.object({
   "numberFormat": zod.enum(['western', 'arabic']).optional(),
   "invoiceLanguage": zod.enum(['en', 'ar', 'bilingual']).optional(),
   "onboardingCompleted": zod.boolean().optional(),
-  "onboardingCurrentStep": zod.number().int().min(1).max(5).optional(),
+  "onboardingCurrentStep": zod.number().int().min(1).max(createOrganizationResponseOnboardingCurrentStepMax).optional(),
   "createdAt": zod.coerce.date().optional()
 })
 
@@ -181,6 +263,10 @@ export const CreateOrganizationResponse = zod.object({
 export const GetOrganizationParams = zod.object({
   "organizationId": zod.coerce.string().uuid()
 })
+
+export const getOrganizationResponseOnboardingCurrentStepMax = 5;
+
+
 
 export const GetOrganizationResponse = zod.object({
   "id": zod.string().uuid(),
@@ -211,7 +297,7 @@ export const GetOrganizationResponse = zod.object({
   "numberFormat": zod.enum(['western', 'arabic']).optional(),
   "invoiceLanguage": zod.enum(['en', 'ar', 'bilingual']).optional(),
   "onboardingCompleted": zod.boolean().optional(),
-  "onboardingCurrentStep": zod.number().int().min(1).max(5).optional(),
+  "onboardingCurrentStep": zod.number().int().min(1).max(getOrganizationResponseOnboardingCurrentStepMax).optional(),
   "createdAt": zod.coerce.date().optional()
 })
 
@@ -234,6 +320,9 @@ export const updateOrganizationBodyOneNumberFormatDefault = `western`;
 export const updateOrganizationBodyOneInvoiceLanguageDefault = `bilingual`;
 export const updateOrganizationBodyOneOnboardingCompletedDefault = false;
 export const updateOrganizationBodyOneOnboardingCurrentStepDefault = 1;
+export const updateOrganizationBodyOneOnboardingCurrentStepMax = 5;
+
+
 
 export const UpdateOrganizationBody = zod.object({
   "legalNameEnglish": zod.string().min(1),
@@ -262,8 +351,12 @@ export const UpdateOrganizationBody = zod.object({
   "numberFormat": zod.enum(['western', 'arabic']).default(updateOrganizationBodyOneNumberFormatDefault),
   "invoiceLanguage": zod.enum(['en', 'ar', 'bilingual']).default(updateOrganizationBodyOneInvoiceLanguageDefault),
   "onboardingCompleted": zod.boolean().default(updateOrganizationBodyOneOnboardingCompletedDefault),
-  "onboardingCurrentStep": zod.number().int().min(1).max(5).default(updateOrganizationBodyOneOnboardingCurrentStepDefault)
+  "onboardingCurrentStep": zod.number().int().min(1).max(updateOrganizationBodyOneOnboardingCurrentStepMax).default(updateOrganizationBodyOneOnboardingCurrentStepDefault)
 })
+
+export const updateOrganizationResponseOnboardingCurrentStepMax = 5;
+
+
 
 export const UpdateOrganizationResponse = zod.object({
   "id": zod.string().uuid(),
@@ -294,7 +387,7 @@ export const UpdateOrganizationResponse = zod.object({
   "numberFormat": zod.enum(['western', 'arabic']).optional(),
   "invoiceLanguage": zod.enum(['en', 'ar', 'bilingual']).optional(),
   "onboardingCompleted": zod.boolean().optional(),
-  "onboardingCurrentStep": zod.number().int().min(1).max(5).optional(),
+  "onboardingCurrentStep": zod.number().int().min(1).max(updateOrganizationResponseOnboardingCurrentStepMax).optional(),
   "createdAt": zod.coerce.date().optional()
 })
 
@@ -356,7 +449,7 @@ export const ListAuditLogsResponse = zod.array(ListAuditLogsResponseItem)
  * @summary List the platform module registry
  */
 export const ListModulesResponseItem = zod.object({
-  "key": zod.enum(['finance', 'fleet', 'projects', 'assets', 'intelligence', 'automate']),
+  "key": zod.enum(['finance', 'sales', 'purchases', 'catalog', 'accounting', 'reports', 'zatca', 'inventory', 'banking', 'users', 'branches', 'fleet', 'projects', 'assets', 'intelligence', 'automate']),
   "name": zod.string(),
   "nameAr": zod.string(),
   "description": zod.string(),
@@ -382,7 +475,7 @@ export const ListOrganizationModulesParams = zod.object({
 
 export const ListOrganizationModulesResponseItem = zod.object({
   "module": zod.object({
-  "key": zod.enum(['finance', 'fleet', 'projects', 'assets', 'intelligence', 'automate']),
+  "key": zod.enum(['finance', 'sales', 'purchases', 'catalog', 'accounting', 'reports', 'zatca', 'inventory', 'banking', 'users', 'branches', 'fleet', 'projects', 'assets', 'intelligence', 'automate']),
   "name": zod.string(),
   "nameAr": zod.string(),
   "description": zod.string(),
@@ -480,17 +573,9 @@ export const CreateCustomerBody = zod.object({
   "commercialRegistrationNumber": zod.string().nullish(),
   "vatRegistered": zod.boolean().default(createCustomerBodyVatRegisteredDefault),
   "vatNumber": zod.string().nullish(),
-  "primaryEmail": zod.string().nullish(),
+  "primaryEmail": zod.string().email().nullish(),
   "primaryPhone": zod.string().nullish(),
-  "city": zod.string().nullish(),
-  "billingBuildingNumber": zod.string().nullish(),
-  "billingStreet": zod.string().nullish(),
-  "billingDistrict": zod.string().nullish(),
-  "billingProvince": zod.string().nullish(),
-  "billingPostalCode": zod.string().nullish(),
-  "billingAdditionalNumber": zod.string().nullish(),
-  "billingCountry": zod.string().nullish(),
-  "website": zod.string().nullish(),
+  "website": zod.string().url().nullish(),
   "defaultCurrency": zod.string().default(createCustomerBodyDefaultCurrencyDefault),
   "defaultLanguage": zod.enum(['en', 'ar']).default(createCustomerBodyDefaultLanguageDefault),
   "notes": zod.string().nullish(),
@@ -670,14 +755,6 @@ export const CreateSupplierBody = zod.object({
   "vatNumber": zod.string().nullish(),
   "primaryEmail": zod.string().email().nullish(),
   "primaryPhone": zod.string().nullish(),
-  "city": zod.string().nullish(),
-  "billingBuildingNumber": zod.string().nullish(),
-  "billingStreet": zod.string().nullish(),
-  "billingDistrict": zod.string().nullish(),
-  "billingProvince": zod.string().nullish(),
-  "billingPostalCode": zod.string().nullish(),
-  "billingAdditionalNumber": zod.string().nullish(),
-  "billingCountry": zod.string().nullish(),
   "website": zod.string().url().nullish(),
   "defaultCurrency": zod.string().default(createSupplierBodyDefaultCurrencyDefault),
   "defaultLanguage": zod.enum(['en', 'ar']).default(createSupplierBodyDefaultLanguageDefault),
@@ -895,17 +972,9 @@ export const UpdateCustomerBody = zod.object({
   "commercialRegistrationNumber": zod.string().nullish(),
   "vatRegistered": zod.boolean().default(updateCustomerBodyOneVatRegisteredDefault),
   "vatNumber": zod.string().nullish(),
-  "primaryEmail": zod.string().nullish(),
+  "primaryEmail": zod.string().email().nullish(),
   "primaryPhone": zod.string().nullish(),
-  "city": zod.string().nullish(),
-  "billingBuildingNumber": zod.string().nullish(),
-  "billingStreet": zod.string().nullish(),
-  "billingDistrict": zod.string().nullish(),
-  "billingProvince": zod.string().nullish(),
-  "billingPostalCode": zod.string().nullish(),
-  "billingAdditionalNumber": zod.string().nullish(),
-  "billingCountry": zod.string().nullish(),
-  "website": zod.string().nullish(),
+  "website": zod.string().url().nullish(),
   "defaultCurrency": zod.string().default(updateCustomerBodyOneDefaultCurrencyDefault),
   "defaultLanguage": zod.enum(['en', 'ar']).default(updateCustomerBodyOneDefaultLanguageDefault),
   "notes": zod.string().nullish(),
@@ -1124,14 +1193,6 @@ export const UpdateSupplierBody = zod.object({
   "vatNumber": zod.string().nullish(),
   "primaryEmail": zod.string().email().nullish(),
   "primaryPhone": zod.string().nullish(),
-  "city": zod.string().nullish(),
-  "billingBuildingNumber": zod.string().nullish(),
-  "billingStreet": zod.string().nullish(),
-  "billingDistrict": zod.string().nullish(),
-  "billingProvince": zod.string().nullish(),
-  "billingPostalCode": zod.string().nullish(),
-  "billingAdditionalNumber": zod.string().nullish(),
-  "billingCountry": zod.string().nullish(),
   "website": zod.string().url().nullish(),
   "defaultCurrency": zod.string().default(updateSupplierBodyOneDefaultCurrencyDefault),
   "defaultLanguage": zod.enum(['en', 'ar']).default(updateSupplierBodyOneDefaultLanguageDefault),
@@ -2511,11 +2572,32 @@ export const ConvertQuotationToInvoiceParams = zod.object({
   "quotationId": zod.coerce.string().uuid()
 })
 
+export const convertQuotationToInvoiceResponseLinkedNotesMax = 100;
+
+
+
 export const ConvertQuotationToInvoiceResponse = zod.object({
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "invoiceNumber": zod.string(),
-  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED']),
+  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED', 'CREDIT_NOTE', 'DEBIT_NOTE']),
+  "originalInvoiceId": zod.string().uuid().nullish(),
+  "billingReference": zod.string().nullish(),
+  "adjustmentReason": zod.string().nullish(),
+  "originalInvoice": zod.object({
+  "id": zod.string().uuid().optional(),
+  "invoiceNumber": zod.string().optional(),
+  "invoiceType": zod.string().optional()
+}).nullish(),
+  "linkedNotes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "invoiceNumber": zod.string(),
+  "invoiceType": zod.string(),
+  "issueDate": zod.coerce.date(),
+  "totalAmount": zod.string(),
+  "status": zod.string(),
+  "adjustmentReason": zod.string().nullish()
+})).max(convertQuotationToInvoiceResponseLinkedNotesMax).optional(),
   "quotationId": zod.string().uuid().nullish(),
   "customerId": zod.string().uuid(),
   "customerName": zod.string().nullish(),
@@ -2527,7 +2609,7 @@ export const ConvertQuotationToInvoiceResponse = zod.object({
   "discountAmount": zod.string(),
   "taxAmount": zod.string(),
   "totalAmount": zod.string(),
-  "status": zod.enum(['DRAFT', 'ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
+  "status": zod.enum(['DRAFT', 'ISSUED', 'SUBMITTED', 'CLEARED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
   "zatcaQrCode": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "terms": zod.string().nullish(),
@@ -2573,12 +2655,33 @@ export const ListInvoicesQueryParams = zod.object({
   "pageSize": zod.coerce.number().int().min(1).max(listInvoicesQueryPageSizeMax).default(listInvoicesQueryPageSizeDefault)
 })
 
+export const listInvoicesResponseItemsItemLinkedNotesMax = 100;
+
+
+
 export const ListInvoicesResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "invoiceNumber": zod.string(),
-  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED']),
+  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED', 'CREDIT_NOTE', 'DEBIT_NOTE']),
+  "originalInvoiceId": zod.string().uuid().nullish(),
+  "billingReference": zod.string().nullish(),
+  "adjustmentReason": zod.string().nullish(),
+  "originalInvoice": zod.object({
+  "id": zod.string().uuid().optional(),
+  "invoiceNumber": zod.string().optional(),
+  "invoiceType": zod.string().optional()
+}).nullish(),
+  "linkedNotes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "invoiceNumber": zod.string(),
+  "invoiceType": zod.string(),
+  "issueDate": zod.coerce.date(),
+  "totalAmount": zod.string(),
+  "status": zod.string(),
+  "adjustmentReason": zod.string().nullish()
+})).max(listInvoicesResponseItemsItemLinkedNotesMax).optional(),
   "quotationId": zod.string().uuid().nullish(),
   "customerId": zod.string().uuid(),
   "customerName": zod.string().nullish(),
@@ -2590,7 +2693,7 @@ export const ListInvoicesResponse = zod.object({
   "discountAmount": zod.string(),
   "taxAmount": zod.string(),
   "totalAmount": zod.string(),
-  "status": zod.enum(['DRAFT', 'ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
+  "status": zod.enum(['DRAFT', 'ISSUED', 'SUBMITTED', 'CLEARED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
   "zatcaQrCode": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "terms": zod.string().nullish(),
@@ -2634,7 +2737,7 @@ export const createInvoiceBodyItemsItemTaxRateDefault = `15.00`;
 
 
 export const CreateInvoiceBody = zod.object({
-  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED']).default(createInvoiceBodyInvoiceTypeDefault),
+  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED', 'CREDIT_NOTE', 'DEBIT_NOTE']).default(createInvoiceBodyInvoiceTypeDefault),
   "customerId": zod.string().uuid(),
   "issueDate": zod.coerce.date().nullish(),
   "dueDate": zod.coerce.date().nullish(),
@@ -2655,11 +2758,32 @@ export const CreateInvoiceBody = zod.object({
 })).min(1)
 })
 
+export const createInvoiceResponseLinkedNotesMax = 100;
+
+
+
 export const CreateInvoiceResponse = zod.object({
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "invoiceNumber": zod.string(),
-  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED']),
+  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED', 'CREDIT_NOTE', 'DEBIT_NOTE']),
+  "originalInvoiceId": zod.string().uuid().nullish(),
+  "billingReference": zod.string().nullish(),
+  "adjustmentReason": zod.string().nullish(),
+  "originalInvoice": zod.object({
+  "id": zod.string().uuid().optional(),
+  "invoiceNumber": zod.string().optional(),
+  "invoiceType": zod.string().optional()
+}).nullish(),
+  "linkedNotes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "invoiceNumber": zod.string(),
+  "invoiceType": zod.string(),
+  "issueDate": zod.coerce.date(),
+  "totalAmount": zod.string(),
+  "status": zod.string(),
+  "adjustmentReason": zod.string().nullish()
+})).max(createInvoiceResponseLinkedNotesMax).optional(),
   "quotationId": zod.string().uuid().nullish(),
   "customerId": zod.string().uuid(),
   "customerName": zod.string().nullish(),
@@ -2671,7 +2795,7 @@ export const CreateInvoiceResponse = zod.object({
   "discountAmount": zod.string(),
   "taxAmount": zod.string(),
   "totalAmount": zod.string(),
-  "status": zod.enum(['DRAFT', 'ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
+  "status": zod.enum(['DRAFT', 'ISSUED', 'SUBMITTED', 'CLEARED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
   "zatcaQrCode": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "terms": zod.string().nullish(),
@@ -2702,11 +2826,32 @@ export const GetInvoiceParams = zod.object({
   "invoiceId": zod.coerce.string().uuid()
 })
 
+export const getInvoiceResponseLinkedNotesMax = 100;
+
+
+
 export const GetInvoiceResponse = zod.object({
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "invoiceNumber": zod.string(),
-  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED']),
+  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED', 'CREDIT_NOTE', 'DEBIT_NOTE']),
+  "originalInvoiceId": zod.string().uuid().nullish(),
+  "billingReference": zod.string().nullish(),
+  "adjustmentReason": zod.string().nullish(),
+  "originalInvoice": zod.object({
+  "id": zod.string().uuid().optional(),
+  "invoiceNumber": zod.string().optional(),
+  "invoiceType": zod.string().optional()
+}).nullish(),
+  "linkedNotes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "invoiceNumber": zod.string(),
+  "invoiceType": zod.string(),
+  "issueDate": zod.coerce.date(),
+  "totalAmount": zod.string(),
+  "status": zod.string(),
+  "adjustmentReason": zod.string().nullish()
+})).max(getInvoiceResponseLinkedNotesMax).optional(),
   "quotationId": zod.string().uuid().nullish(),
   "customerId": zod.string().uuid(),
   "customerName": zod.string().nullish(),
@@ -2718,7 +2863,7 @@ export const GetInvoiceResponse = zod.object({
   "discountAmount": zod.string(),
   "taxAmount": zod.string(),
   "totalAmount": zod.string(),
-  "status": zod.enum(['DRAFT', 'ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
+  "status": zod.enum(['DRAFT', 'ISSUED', 'SUBMITTED', 'CLEARED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
   "zatcaQrCode": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "terms": zod.string().nullish(),
@@ -2778,11 +2923,32 @@ export const UpdateInvoiceBody = zod.object({
 })).optional()
 })
 
+export const updateInvoiceResponseLinkedNotesMax = 100;
+
+
+
 export const UpdateInvoiceResponse = zod.object({
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "invoiceNumber": zod.string(),
-  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED']),
+  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED', 'CREDIT_NOTE', 'DEBIT_NOTE']),
+  "originalInvoiceId": zod.string().uuid().nullish(),
+  "billingReference": zod.string().nullish(),
+  "adjustmentReason": zod.string().nullish(),
+  "originalInvoice": zod.object({
+  "id": zod.string().uuid().optional(),
+  "invoiceNumber": zod.string().optional(),
+  "invoiceType": zod.string().optional()
+}).nullish(),
+  "linkedNotes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "invoiceNumber": zod.string(),
+  "invoiceType": zod.string(),
+  "issueDate": zod.coerce.date(),
+  "totalAmount": zod.string(),
+  "status": zod.string(),
+  "adjustmentReason": zod.string().nullish()
+})).max(updateInvoiceResponseLinkedNotesMax).optional(),
   "quotationId": zod.string().uuid().nullish(),
   "customerId": zod.string().uuid(),
   "customerName": zod.string().nullish(),
@@ -2794,7 +2960,129 @@ export const UpdateInvoiceResponse = zod.object({
   "discountAmount": zod.string(),
   "taxAmount": zod.string(),
   "totalAmount": zod.string(),
-  "status": zod.enum(['DRAFT', 'ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
+  "status": zod.enum(['DRAFT', 'ISSUED', 'SUBMITTED', 'CLEARED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
+  "zatcaQrCode": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "terms": zod.string().nullish(),
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "invoiceId": zod.string().uuid(),
+  "catalogItemId": zod.string().uuid().nullish(),
+  "itemCode": zod.string().nullish(),
+  "description": zod.string(),
+  "descriptionAr": zod.string().nullish(),
+  "unitId": zod.string().uuid().nullish(),
+  "quantity": zod.string(),
+  "unitPrice": zod.string(),
+  "discountAmount": zod.string(),
+  "taxCategory": zod.string(),
+  "taxRate": zod.string(),
+  "taxAmount": zod.string(),
+  "lineTotal": zod.string(),
+  "sortOrder": zod.number().int()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * Deletes an unposted draft with no linked document history and records an audit event.
+ */
+export const DeleteInvoiceParams = zod.object({
+  "organizationId": zod.coerce.string().uuid(),
+  "invoiceId": zod.coerce.string().uuid()
+})
+
+export const DeleteInvoiceResponse = zod.void()
+
+
+export const DownloadInvoicePdfParams = zod.object({
+  "organizationId": zod.coerce.string().uuid(),
+  "invoiceId": zod.coerce.string().uuid()
+})
+
+export const DownloadInvoicePdfResponse = zod.unknown()
+
+
+export const CreateLinkedInvoiceNoteParams = zod.object({
+  "organizationId": zod.coerce.string().uuid(),
+  "invoiceId": zod.coerce.string().uuid()
+})
+
+export const createLinkedInvoiceNoteBodyReasonMax = 1000;
+
+export const createLinkedInvoiceNoteBodyPercentageDefault = 100;
+export const createLinkedInvoiceNoteBodyPercentageExclusiveMin = 0;
+export const createLinkedInvoiceNoteBodyPercentageMax = 100;
+
+
+export const createLinkedInvoiceNoteBodyItemsItemQuantityDefault = `1.0000`;
+export const createLinkedInvoiceNoteBodyItemsItemUnitPriceDefault = `0.00`;
+export const createLinkedInvoiceNoteBodyItemsItemDiscountAmountDefault = `0.00`;
+export const createLinkedInvoiceNoteBodyItemsItemTaxCategoryDefault = `STANDARD`;
+export const createLinkedInvoiceNoteBodyItemsItemTaxRateDefault = `15.00`;
+export const createLinkedInvoiceNoteBodyItemsMax = 200;
+
+
+
+export const CreateLinkedInvoiceNoteBody = zod.object({
+  "noteType": zod.enum(['CREDIT_NOTE', 'DEBIT_NOTE']),
+  "reason": zod.string().min(1).max(createLinkedInvoiceNoteBodyReasonMax),
+  "idempotencyKey": zod.string().uuid(),
+  "percentage": zod.number().gt(createLinkedInvoiceNoteBodyPercentageExclusiveMin).max(createLinkedInvoiceNoteBodyPercentageMax).default(createLinkedInvoiceNoteBodyPercentageDefault),
+  "items": zod.array(zod.object({
+  "catalogItemId": zod.string().uuid().nullish(),
+  "itemCode": zod.string().nullish(),
+  "description": zod.string().min(1),
+  "descriptionAr": zod.string().nullish(),
+  "unitId": zod.string().uuid().nullish(),
+  "quantity": zod.string().default(createLinkedInvoiceNoteBodyItemsItemQuantityDefault),
+  "unitPrice": zod.string().default(createLinkedInvoiceNoteBodyItemsItemUnitPriceDefault),
+  "discountAmount": zod.string().default(createLinkedInvoiceNoteBodyItemsItemDiscountAmountDefault),
+  "taxCategory": zod.enum(['STANDARD', 'ZERO', 'EXEMPT', 'OUT_OF_SCOPE']).default(createLinkedInvoiceNoteBodyItemsItemTaxCategoryDefault),
+  "taxRate": zod.string().default(createLinkedInvoiceNoteBodyItemsItemTaxRateDefault)
+})).min(1).max(createLinkedInvoiceNoteBodyItemsMax).optional()
+})
+
+export const createLinkedInvoiceNoteResponseLinkedNotesMax = 100;
+
+
+
+export const CreateLinkedInvoiceNoteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "organizationId": zod.string().uuid(),
+  "invoiceNumber": zod.string(),
+  "invoiceType": zod.enum(['STANDARD', 'SIMPLIFIED', 'CREDIT_NOTE', 'DEBIT_NOTE']),
+  "originalInvoiceId": zod.string().uuid().nullish(),
+  "billingReference": zod.string().nullish(),
+  "adjustmentReason": zod.string().nullish(),
+  "originalInvoice": zod.object({
+  "id": zod.string().uuid().optional(),
+  "invoiceNumber": zod.string().optional(),
+  "invoiceType": zod.string().optional()
+}).nullish(),
+  "linkedNotes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "invoiceNumber": zod.string(),
+  "invoiceType": zod.string(),
+  "issueDate": zod.coerce.date(),
+  "totalAmount": zod.string(),
+  "status": zod.string(),
+  "adjustmentReason": zod.string().nullish()
+})).max(createLinkedInvoiceNoteResponseLinkedNotesMax).optional(),
+  "quotationId": zod.string().uuid().nullish(),
+  "customerId": zod.string().uuid(),
+  "customerName": zod.string().nullish(),
+  "customerVatNumber": zod.string().nullish(),
+  "issueDate": zod.coerce.date(),
+  "dueDate": zod.coerce.date().nullish(),
+  "currency": zod.string(),
+  "subtotal": zod.string(),
+  "discountAmount": zod.string(),
+  "taxAmount": zod.string(),
+  "totalAmount": zod.string(),
+  "status": zod.enum(['DRAFT', 'ISSUED', 'SUBMITTED', 'CLEARED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED']),
   "zatcaQrCode": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "terms": zod.string().nullish(),
@@ -3410,6 +3698,11 @@ export const ListJournalEntriesQueryParams = zod.object({
 
 export const ListJournalEntriesResponse = zod.object({
   "items": zod.array(zod.object({
+  "reversal": zod.object({
+  "id": zod.string().uuid(),
+  "entryNumber": zod.string(),
+  "status": zod.string()
+}).nullish(),
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "entryNumber": zod.string(),
@@ -3429,6 +3722,8 @@ export const ListJournalEntriesResponse = zod.object({
   "accountId": zod.string().uuid(),
   "accountCode": zod.string().nullish(),
   "accountName": zod.string().nullish(),
+  "partyId": zod.string().uuid().nullish(),
+  "statementCurrency": zod.string().optional(),
   "description": zod.string().nullish(),
   "debit": zod.string(),
   "credit": zod.string(),
@@ -3448,6 +3743,8 @@ export const CreateJournalEntryParams = zod.object({
 })
 
 
+export const createJournalEntryBodyLinesItemStatementCurrencyDefault = `SAR`;
+export const createJournalEntryBodyLinesItemStatementCurrencyRegExp = new RegExp('^[A-Z]{3}$');
 export const createJournalEntryBodyLinesItemDebitDefault = `0.00`;
 export const createJournalEntryBodyLinesItemCreditDefault = `0.00`;
 export const createJournalEntryBodyLinesMin = 2;
@@ -3462,6 +3759,8 @@ export const CreateJournalEntryBody = zod.object({
   "descriptionAr": zod.string().nullish(),
   "lines": zod.array(zod.object({
   "accountId": zod.string().uuid(),
+  "partyId": zod.string().uuid().nullish().describe('Required for manual AR (10300) and AP (20100) lines.'),
+  "statementCurrency": zod.string().regex(createJournalEntryBodyLinesItemStatementCurrencyRegExp).default(createJournalEntryBodyLinesItemStatementCurrencyDefault),
   "description": zod.string().nullish(),
   "debit": zod.string().default(createJournalEntryBodyLinesItemDebitDefault),
   "credit": zod.string().default(createJournalEntryBodyLinesItemCreditDefault)
@@ -3469,6 +3768,11 @@ export const CreateJournalEntryBody = zod.object({
 })
 
 export const CreateJournalEntryResponse = zod.object({
+  "reversal": zod.object({
+  "id": zod.string().uuid(),
+  "entryNumber": zod.string(),
+  "status": zod.string()
+}).nullish(),
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "entryNumber": zod.string(),
@@ -3488,6 +3792,8 @@ export const CreateJournalEntryResponse = zod.object({
   "accountId": zod.string().uuid(),
   "accountCode": zod.string().nullish(),
   "accountName": zod.string().nullish(),
+  "partyId": zod.string().uuid().nullish(),
+  "statementCurrency": zod.string().optional(),
   "description": zod.string().nullish(),
   "debit": zod.string(),
   "credit": zod.string(),
@@ -3504,6 +3810,11 @@ export const GetJournalEntryParams = zod.object({
 })
 
 export const GetJournalEntryResponse = zod.object({
+  "reversal": zod.object({
+  "id": zod.string().uuid(),
+  "entryNumber": zod.string(),
+  "status": zod.string()
+}).nullish(),
   "id": zod.string().uuid(),
   "organizationId": zod.string().uuid(),
   "entryNumber": zod.string(),
@@ -3523,6 +3834,8 @@ export const GetJournalEntryResponse = zod.object({
   "accountId": zod.string().uuid(),
   "accountCode": zod.string().nullish(),
   "accountName": zod.string().nullish(),
+  "partyId": zod.string().uuid().nullish(),
+  "statementCurrency": zod.string().optional(),
   "description": zod.string().nullish(),
   "debit": zod.string(),
   "credit": zod.string(),
@@ -3530,6 +3843,72 @@ export const GetJournalEntryResponse = zod.object({
 })),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})
+
+
+export const ReverseManualJournalParams = zod.object({
+  "organizationId": zod.coerce.string().uuid(),
+  "entryId": zod.coerce.string().uuid()
+})
+
+export const reverseManualJournalBodyReasonMin = 5;
+export const reverseManualJournalBodyReasonMax = 1000;
+
+
+
+export const ReverseManualJournalBody = zod.object({
+  "entryDate": zod.coerce.date(),
+  "reason": zod.string().min(reverseManualJournalBodyReasonMin).max(reverseManualJournalBodyReasonMax)
+})
+
+export const ReverseManualJournalResponse = zod.object({
+  "reversal": zod.object({
+  "id": zod.string().uuid(),
+  "entryNumber": zod.string(),
+  "status": zod.string()
+}).nullish(),
+  "id": zod.string().uuid(),
+  "organizationId": zod.string().uuid(),
+  "entryNumber": zod.string(),
+  "entryDate": zod.coerce.date(),
+  "postingDate": zod.coerce.date(),
+  "referenceNumber": zod.string().nullish(),
+  "sourceDocumentType": zod.string(),
+  "sourceDocumentId": zod.string().uuid().nullish(),
+  "description": zod.string(),
+  "descriptionAr": zod.string().nullish(),
+  "status": zod.string(),
+  "totalDebit": zod.string(),
+  "totalCredit": zod.string(),
+  "lines": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "journalEntryId": zod.string().uuid(),
+  "accountId": zod.string().uuid(),
+  "accountCode": zod.string().nullish(),
+  "accountName": zod.string().nullish(),
+  "partyId": zod.string().uuid().nullish(),
+  "statementCurrency": zod.string().optional(),
+  "description": zod.string().nullish(),
+  "debit": zod.string(),
+  "credit": zod.string(),
+  "sortOrder": zod.number().int()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const CheckJournalPostingPeriodParams = zod.object({
+  "organizationId": zod.coerce.string().uuid()
+})
+
+export const CheckJournalPostingPeriodQueryParams = zod.object({
+  "entryDate": zod.date(),
+  "postingDate": zod.date().optional()
+})
+
+export const CheckJournalPostingPeriodResponse = zod.object({
+  "allowed": zod.boolean()
 })
 
 

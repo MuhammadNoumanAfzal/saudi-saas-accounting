@@ -20,7 +20,7 @@ import { getActiveBranchId } from "../lib/branchScope";
 
 const router: IRouter = Router();
 router.use(requireAuthentication);
-router.use("/organizations/:organizationId", requireModule("finance"));
+router.use("/organizations/:organizationId", requireModule("sales", ['/quotations']));
 
 const getOrgId = (req: any) => String(req.params.organizationId);
 const getQuotationId = (req: any) => String(req.params.quotationId);

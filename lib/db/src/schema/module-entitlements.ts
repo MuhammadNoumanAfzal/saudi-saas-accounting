@@ -53,8 +53,11 @@ export const organizationModulesTable = pgTable(
       .notNull()
       .references(() => modulesTable.key, { onDelete: "restrict" }),
     enabled: boolean("enabled").notNull().default(false),
+    planKey: text("plan_key").notNull().default("starter"),
+    trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
     activatedAt: timestamp("activated_at", { withTimezone: true }),
     deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     configuration: jsonb("configuration")
       .$type<Record<string, unknown>>()
       .notNull()

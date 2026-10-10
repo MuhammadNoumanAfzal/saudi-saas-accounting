@@ -9,6 +9,7 @@ import {
   usersTable,
 } from "@workspace/db";
 import { getMembership, getOrCreateLocalUser, requireAuthentication } from "../middlewares/auth";
+import { requireModule } from "../middlewares/moduleEntitlement";
 
 const router: IRouter = Router();
 router.use(requireAuthentication);
@@ -72,7 +73,7 @@ router.get("/organizations/:organizationId/permissions", async (req, res) => {
   res.json({ role, permissions: permissionMatrix[role] || [], branchId: actor.membership.branchId, status: actor.membership.status });
 });
 
-router.get("/organizations/:organizationId/branches", async (req, res) => {
+router.get("/organizations/:organizationId/branches", requireModule("branches"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   const role = actor.membership.role as Role;
@@ -84,7 +85,7 @@ router.get("/organizations/:organizationId/branches", async (req, res) => {
   res.json(rows.map(serializeBranch));
 });
 
-router.post("/organizations/:organizationId/branches", async (req, res) => {
+router.post("/organizations/:organizationId/branches", requireModule("branches"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   if (!branchWriteRoles.has(actor.membership.role as Role)) return res.status(403).json({ error: "Permission denied" });
@@ -96,7 +97,7 @@ router.post("/organizations/:organizationId/branches", async (req, res) => {
   res.status(201).json(serializeBranch(created));
 });
 
-router.get("/organizations/:organizationId/branches/:branchId", async (req, res) => {
+router.get("/organizations/:organizationId/branches/:branchId", requireModule("branches"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   const [branch] = await db.select().from(organizationBranchesTable).where(and(eq(organizationBranchesTable.organizationId, req.params.organizationId), eq(organizationBranchesTable.id, req.params.branchId))).limit(1);
@@ -104,7 +105,7 @@ router.get("/organizations/:organizationId/branches/:branchId", async (req, res)
   res.json(serializeBranch(branch));
 });
 
-router.patch("/organizations/:organizationId/branches/:branchId", async (req, res) => {
+router.patch("/organizations/:organizationId/branches/:branchId", requireModule("branches"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   if (!branchWriteRoles.has(actor.membership.role as Role)) return res.status(403).json({ error: "Permission denied" });
@@ -118,7 +119,7 @@ router.patch("/organizations/:organizationId/branches/:branchId", async (req, re
   res.json(serializeBranch(updated));
 });
 
-router.delete("/organizations/:organizationId/branches/:branchId", async (req, res) => {
+router.delete("/organizations/:organizationId/branches/:branchId", requireModule("branches"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   if (!writeRoles.has(actor.membership.role as Role)) return res.status(403).json({ error: "Permission denied" });
@@ -139,7 +140,7 @@ function serializeInvite(row: any) {
   return { id: row.id, organizationId: row.organizationId, userId: null, role: row.role, branchId: row.branchId, status: row.status, createdAt: row.createdAt.toISOString(), displayName: row.displayName || row.email.split("@")[0], email: row.email, type: "invitation" };
 }
 
-router.get("/organizations/:organizationId/members", async (req, res) => {
+router.get("/organizations/:organizationId/members", requireModule("users"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   if (!permissionMatrix[actor.membership.role as Role]?.includes("users.read")) return res.status(403).json({ error: "Permission denied" });
@@ -148,7 +149,7 @@ router.get("/organizations/:organizationId/members", async (req, res) => {
   res.json([...members.map(serializeMember), ...invites.map(serializeInvite)]);
 });
 
-router.post("/organizations/:organizationId/members", async (req, res) => {
+router.post("/organizations/:organizationId/members", requireModule("users"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   if (!permissionMatrix[actor.membership.role as Role]?.includes("users.invite")) return res.status(403).json({ error: "Permission denied" });
@@ -175,7 +176,7 @@ router.post("/organizations/:organizationId/members", async (req, res) => {
   res.status(202).json({ ...serializeInvite(invite), message: "Invitation saved. The organization owner can approve it when ready." });
 });
 
-router.patch("/organizations/:organizationId/members/:memberId", async (req, res) => {
+router.patch("/organizations/:organizationId/members/:memberId", requireModule("users"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   if (!permissionMatrix[actor.membership.role as Role]?.includes("users.update")) return res.status(403).json({ error: "Permission denied" });
@@ -224,7 +225,7 @@ router.patch("/organizations/:organizationId/members/:memberId", async (req, res
   res.json(serializeInvite(updatedInvite));
 });
 
-router.delete("/organizations/:organizationId/members/:memberId", async (req, res) => {
+router.delete("/organizations/:organizationId/members/:memberId", requireModule("users"), async (req, res) => {
   const actor = await getActor(req, req.params.organizationId);
   if ("error" in actor) return res.status(actor.error[0]).json({ error: actor.error[1] });
   if (!permissionMatrix[actor.membership.role as Role]?.includes("users.remove")) return res.status(403).json({ error: "Permission denied" });

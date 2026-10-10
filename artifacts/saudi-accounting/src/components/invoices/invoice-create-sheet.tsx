@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
+import { catalogDocumentTax } from '@/lib/catalog-tax';
 import {
   useCreateInvoice,
   useUpdateInvoice,
-  useFindParties,
-  getFindPartiesQueryKey,
+  useGetCustomers,
+  getGetCustomersQueryKey,
   useListCatalogItems,
   getListCatalogItemsQueryKey,
   getGetInvoiceQueryKey,
@@ -57,16 +58,21 @@ export function InvoiceCreateSheet({
     }
   };
 
-  const { data: customers } = useFindParties(orgId, { q: '' }, {
-    query: { enabled: !!orgId, queryKey: getFindPartiesQueryKey(orgId, { q: '' }), staleTime: 5 * 60 * 1000 }
+  const customerParams={status:'active' as const,pageSize:100};
+  const {data:customerData,isFetching:customersFetching,isError:customersFailed,refetch:refetchCustomers}=useGetCustomers(orgId,customerParams,{
+    query:{enabled:!!orgId&&open,queryKey:getGetCustomersQueryKey(orgId,customerParams),staleTime:0,refetchOnMount:'always'}
   });
+  const customers=customerData?.items.filter(customer=>customer.status==='active')||[];
 
   const { data: catalogData } = useListCatalogItems(orgId, { pageSize: 100, status: 'ACTIVE' }, {
     query: { enabled: !!orgId, queryKey: getListCatalogItemsQueryKey(orgId, { pageSize: 100, status: 'ACTIVE' }), staleTime: 5 * 60 * 1000 }
   });
 
-  const [invoiceType, setInvoiceType] = useState<'STANDARD' | 'SIMPLIFIED'>('STANDARD');
+  const [invoiceType, setInvoiceType] = useState<'STANDARD' | 'SIMPLIFIED' | 'CREDIT_NOTE' | 'DEBIT_NOTE'>('STANDARD');
   const [customerId, setCustomerId] = useState('');
+  useEffect(()=>{
+    if(open&&customerData&&!customersFetching&&!customersFailed&&customerId&&!customerData.items.some(customer=>customer.id===customerId&&customer.status==='active'))setCustomerId('');
+  },[open,customerData,customersFetching,customersFailed,customerId]);
   const [issueDate, setIssueDate] = useState(new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState(
     new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
@@ -151,8 +157,7 @@ export function InvoiceCreateSheet({
         description: selected.name,
         descriptionAr: selected.nameAr || selected.name,
         unitPrice: String(selected.salesPrice || '0.00'),
-        taxCategory: (selected.taxCategory as any) || 'STANDARD',
-        taxRate: String(selected.taxRate || '15.00'),
+        ...catalogDocumentTax(selected.taxCategory),
       };
       return copy;
     });
@@ -190,6 +195,7 @@ export function InvoiceCreateSheet({
     if (!customerId) {
       newErrors.customerId = t('Please select a customer', 'يرجى اختيار العميل');
     }
+    if(customerId&&(customersFetching||customersFailed||!customers.some(customer=>customer.id===customerId)))newErrors.customerId=t('Select an active customer before saving this invoice.','اختر عميلاً نشطاً قبل حفظ الفاتورة.');
 
     // Issue Date & Due Date: Mandatory
     if (!issueDate) {
@@ -353,11 +359,29 @@ export function InvoiceCreateSheet({
                 <button
                   type="button"
                   onClick={() => setInvoiceType('SIMPLIFIED')}
-                  className={`px-3 py-1 rounded-md font-semibold transition-colors ${
+                  className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
                     invoiceType === 'SIMPLIFIED' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {t('Simplified Invoice (B2C)', 'فاتورة مبسطة (أفراد)')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInvoiceType('CREDIT_NOTE')}
+                  className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                    invoiceType === 'CREDIT_NOTE' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {t('Credit Note', 'إشعار دائن')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInvoiceType('DEBIT_NOTE')}
+                  className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                    invoiceType === 'DEBIT_NOTE' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {t('Debit Note', 'إشعار مدين')}
                 </button>
               </div>
             </div>
@@ -370,17 +394,20 @@ export function InvoiceCreateSheet({
                   {t('Customer', 'العميل')} <span className="text-red-500">*</span>
                 </label>
                 <select
+                  disabled={customersFetching||customersFailed}
                   className={`w-full px-3 py-2 bg-background border ${errors.customerId ? 'border-red-500 bg-red-500/5' : 'border-input'} rounded-lg text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20`}
                   value={customerId}
                   onChange={(e) => { setCustomerId(e.target.value); if (errors.customerId) setErrors(prev => ({ ...prev, customerId: '' })); }}
                 >
                   <option value="">-- {t('Select Customer', 'اختر العميل')} --</option>
-                  {customers?.map((c) => (
+                  {!customersFetching&&!customersFailed&&customers.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.displayName}
                     </option>
                   ))}
                 </select>
+                {customersFetching&&<p role="status" className="text-xs text-muted-foreground">{t('Loading active customers...','جارٍ تحميل العملاء النشطين...')}</p>}
+                {customersFailed&&<p role="alert" className="text-xs text-red-500">{t('Active customers could not be loaded.','تعذر تحميل العملاء النشطين.')} <button type="button" className="underline" onClick={()=>void refetchCustomers()}>{t('Retry','إعادة المحاولة')}</button></p>}
                 {errors.customerId && <p className="text-[11px] font-medium text-red-500">{errors.customerId}</p>}
               </div>
 
@@ -595,7 +622,7 @@ export function InvoiceCreateSheet({
             >
               {t('Cancel', 'إلغاء')}
             </Button>
-            <Button type="submit" disabled={isSubmitting || !customerId}>
+            <Button type="submit" disabled={isSubmitting || !customerId || customersFetching || customersFailed || !customers.some(customer=>customer.id===customerId)}>
               {isSubmitting
                 ? t('Saving...', 'جاري الحفظ...')
                 : invoiceId

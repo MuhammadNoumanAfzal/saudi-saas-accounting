@@ -17,6 +17,7 @@ import { InvoiceKpiCards } from './invoice-kpi-cards';
 import { InvoiceTable } from './invoice-table';
 import { queryClient } from '@/lib/queryClient';
 import { showAlert } from '@/lib/alerts';
+import { getErrorMessage } from '@/lib/form-errors';
 
 interface InvoicesListProps {
   onSelectInvoice?: (id: string) => void;
@@ -75,7 +76,7 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
   // Calculate local KPI summary metrics
   const summary = {
     total: totalItems,
-    issued: invoices.filter(q => q.status === 'ISSUED').length,
+    issued: invoices.filter(q => ['ISSUED', 'SUBMITTED', 'CLEARED'].includes(String(q.status))).length,
     paid: invoices.filter(q => q.status === 'PAID').length,
     totalValue: invoices.reduce((acc, q) => acc + (parseFloat(q.totalAmount) || 0), 0)
   };
@@ -131,29 +132,12 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
 
     if (!confirmed) return;
 
-    // Optimistically update React Query cache for 0ms instant UI removal
-    const queryKey = getListInvoicesQueryKey(orgId, queryParams as any);
-    queryClient.setQueryData(queryKey, (oldData: any) => {
-      if (!oldData || !oldData.items) return oldData;
-      return {
-        ...oldData,
-        items: oldData.items.filter((item: any) => item.id !== id),
-        total: Math.max(0, (oldData.total || 1) - 1),
-      };
-    });
-
-    showAlert.toast(
-      t('Invoice Deleted Successfully!', 'تم حذف الفاتورة بنجاح!'),
-      'success'
-    );
-
     try {
-      await customFetch(`/api/organizations/${orgId}/invoices/${id}`, {
-        method: 'DELETE'
-      });
-      queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
-    } catch {
-      queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
+      await customFetch('/api/organizations/' + orgId + '/invoices/' + id, { method: 'DELETE' });
+      await queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
+      showAlert.toast(t('Invoice Deleted Successfully!', '?? ??? ???????? ?????!'), 'success');
+    } catch (error) {
+      showAlert.error(t('Invoice could not be deleted', '???? ??? ????????'), getErrorMessage(error, t('Please try again.', '???? ???????? ??? ????.')));
     }
   };
 
@@ -258,10 +242,15 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
               <option value="">{t('All Types', 'جميع الأنواع')}</option>
               <option value="STANDARD">{t('Standard (B2B)', 'ضريبية (شركات)')}</option>
               <option value="SIMPLIFIED">{t('Simplified (B2C)', 'مبسطة (أفراد)')}</option>
+              <option value="CREDIT_NOTE">{t('Credit Note', 'إشعار دائن')}</option>
+              <option value="DEBIT_NOTE">{t('Debit Note', 'إشعار مدين')}</option>
             </select>
             <select className="field bg-background h-10 w-full sm:w-40 rounded-xl text-xs font-semibold cursor-pointer" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }}>
               <option value="">{t('All Statuses', 'جميع الحالات')}</option>
               <option value="ISSUED">{t('Issued', 'صادرة')}</option>
+              <option value="SUBMITTED">{t('Submitted', 'مرسلة')}</option>
+              <option value="CLEARED">{t('Cleared', 'تم الفسح')}</option>
+              <option value="PARTIALLY_PAID">{t('Partially Paid', 'مدفوعة جزئياً')}</option>
               <option value="PAID">{t('Paid', 'مدفوعة')}</option>
               <option value="OVERDUE">{t('Overdue', 'متأخرة')}</option>
               <option value="CANCELLED">{t('Cancelled', 'ملغاة')}</option>

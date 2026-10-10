@@ -34,7 +34,9 @@ import {
   usersTable,
   catalogItemsTable,
 } from "@workspace/db";
-import { MODULE_REGISTRY } from "@workspace/platform-core";
+import { MODULE_REGISTRY, organizationSettingsError, organizationProfileErrors } from "@workspace/platform-core";
+import { validateOrganizationLogo } from '../lib/organizationLogo';
+import { loadPlanAccess } from '../lib/planAccess';
 import {
   getMembership,
   getOrCreateLocalUser,
@@ -45,6 +47,23 @@ import { requireModule } from "../middlewares/moduleEntitlement";
 
 const router: IRouter = Router();
 router.use(requireAuthentication);
+// Delegate the duplicate legacy audit URL to the paginated, role/plan-aware audit router.
+router.use('/organizations/:organizationId/audit-logs',(_req,_res,next)=>next('router'));
+router.use('/organizations/:organizationId/members',async(req,res,next)=>{
+  if(!['GET','HEAD'].includes(req.method))return void res.status(410).json({error:'Legacy membership mutations are disabled. Use the validated organization users/invitations endpoints.'});
+  const org=String(req.params.organizationId),user=await getOrCreateLocalUser(req);
+  const membership=user?await getMembership(user.id,org):null;
+  if(!membership||membership.status!=='ACTIVE'||!['owner','admin'].includes(membership.role))return void res.status(403).json({error:'Organization membership administration access required'});
+  next();
+});
+router.use('/organizations/:organizationId/members',requireModule('users'));
+
+function platformAdminEmails() {
+  return (process.env.PLATFORM_ADMIN_EMAILS || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
 
 function toOrganization(value: typeof organizationsTable.$inferSelect) {
   return {
@@ -131,7 +150,7 @@ router.get("/me", async (req, res): Promise<void> => {
         newValues: member,
       });
     }
-    const memberships = await db
+    let memberships = await db
       .select({
         organization: organizationsTable,
         role: organizationMembershipsTable.role,
@@ -146,6 +165,55 @@ router.get("/me", async (req, res): Promise<void> => {
       .where(and(eq(organizationMembershipsTable.userId, user.id), eq(organizationMembershipsTable.status, "ACTIVE")))
       .orderBy(desc(organizationsTable.createdAt));
 
+
+    const isPlatformAdmin = platformAdminEmails().includes(user.email.toLowerCase());
+
+    if (memberships.length === 0 && !isPlatformAdmin) {
+      const organizationName = user.displayName && user.displayName !== "Workspace user"
+        ? `${user.displayName} Workspace`
+        : `${user.email.split("@")[0]} Workspace`;
+      const [organization] = await db
+        .insert(organizationsTable)
+        .values({
+          legalNameEnglish: organizationName,
+          email: user.email,
+          country: "Saudi Arabia",
+          currency: "SAR",
+          onboardingCompleted: true,
+          onboardingCurrentStep: 1,
+        })
+        .returning();
+      if (!organization) throw new Error("Unable to create default workspace");
+      await db.insert(organizationMembershipsTable).values({
+        organizationId: organization.id,
+        userId: user.id,
+        role: "owner",
+        status: "ACTIVE",
+      });
+      await enableFinanceForOrganization(organization.id);
+      await db.insert(auditLogsTable).values({
+        organizationId: organization.id,
+        userId: user.id,
+        action: "workspace.auto_created",
+        entityType: "organization",
+        entityId: organization.id,
+        newValues: { source: "first_login", legalNameEnglish: organizationName },
+      });
+      memberships = await db
+        .select({
+          organization: organizationsTable,
+          role: organizationMembershipsTable.role,
+          branchId: organizationMembershipsTable.branchId,
+          status: organizationMembershipsTable.status,
+        })
+        .from(organizationMembershipsTable)
+        .innerJoin(
+          organizationsTable,
+          eq(organizationsTable.id, organizationMembershipsTable.organizationId),
+        )
+        .where(and(eq(organizationMembershipsTable.userId, user.id), eq(organizationMembershipsTable.status, "ACTIVE")))
+        .orderBy(desc(organizationsTable.createdAt));
+    }
     const preferences = await getOrCreatePreferences(user.id);
 
     const activeMembership =
@@ -256,9 +324,16 @@ router.patch("/me/preferences", async (req, res): Promise<void> => {
 });
 
 router.post("/organizations", async (req, res): Promise<void> => {
+  const fieldErrors = organizationProfileErrors(req.body ?? {});
+  if (Object.keys(fieldErrors).length) { res.status(400).json({ error: 'Check organization details.', fieldErrors }); return; }
   const parsed = CreateOrganizationBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const settingsError = organizationSettingsError(parsed.data);
+  if (settingsError) {
+    res.status(400).json({ error: settingsError });
     return;
   }
   const user = await getOrCreateLocalUser(req);
@@ -313,7 +388,7 @@ router.get(
       user.id,
       params.data.organizationId,
     );
-    if (!membership) {
+    if (!membership || membership.status !== 'ACTIVE') {
       res.status(403).json({ error: "Organization access denied" });
       return;
     }
@@ -334,7 +409,7 @@ router.patch(
   "/organizations/:organizationId",
   async (req, res): Promise<void> => {
     const params = UpdateOrganizationParams.safeParse(req.params);
-    const parsed = UpdateOrganizationBody.safeParse(req.body);
+    const parsed = UpdateOrganizationBody.partial().extend({ logoUrl: UpdateOrganizationResponse.shape.logoUrl }).safeParse(req.body);
     if (!params.success) {
       res.status(400).json({ error: params.error.message });
       return;
@@ -352,8 +427,25 @@ router.patch(
       user.id,
       params.data.organizationId,
     );
-    if (!membership || !["owner", "admin"].includes(membership.role)) {
+    if (!membership || membership.status !== 'ACTIVE' || !["owner", "admin"].includes(membership.role)) {
       res.status(403).json({ error: "Organization access denied" });
+      return;
+    }
+    const [current] = await db.select().from(organizationsTable)
+      .where(eq(organizationsTable.id, params.data.organizationId)).limit(1);
+    if (!current) {
+      res.status(404).json({ error: "Organization not found" });
+      return;
+    }
+    const settingsError = organizationSettingsError(parsed.data, current);
+    const fieldErrors = organizationProfileErrors(parsed.data);
+    if ('logoUrl' in parsed.data && parsed.data.logoUrl !== current.logoUrl) {
+      const logoError = validateOrganizationLogo(parsed.data.logoUrl);
+      if (logoError) fieldErrors.logoUrl = logoError;
+    }
+    if (Object.keys(fieldErrors).length) { res.status(400).json({ error: 'Check organization details.', fieldErrors }); return; }
+    if (settingsError) {
+      res.status(400).json({ error: settingsError });
       return;
     }
     const [organization] = await db
@@ -371,7 +463,7 @@ router.patch(
       action: "updated",
       entityType: "organization",
       entityId: organization.id,
-      newValues: parsed.data,
+      newValues: { ...parsed.data, logoUrl: parsed.data.logoUrl ? '[Logo image]' : parsed.data.logoUrl },
     });
     res.json(UpdateOrganizationResponse.parse(toOrganization(organization)));
   },
@@ -458,6 +550,7 @@ router.get(
       res.status(403).json({ error: "Organization access denied" });
       return;
     }
+    const access = await loadPlanAccess(params.data.organizationId);
     const entitlements = await db
       .select()
       .from(organizationModulesTable)
@@ -479,7 +572,7 @@ router.get(
           const entitlement = byKey.get(module.key);
           return {
             module,
-            enabled: entitlement?.enabled ?? false,
+            enabled: access.modules.includes(module.key),
             activatedAt: entitlement?.activatedAt?.toISOString() ?? null,
           };
         }),
@@ -488,6 +581,10 @@ router.get(
   },
 );
 
+
+router.patch("/organizations/:organizationId/modules/:moduleKey", async (_req, res): Promise<void> => {
+  res.status(403).json({ error: "Only KHANBAS platform admin can change organization modules" });
+});
 router.get(
   "/organizations/:organizationId/audit-logs",
   async (req, res): Promise<void> => {

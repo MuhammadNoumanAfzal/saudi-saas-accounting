@@ -18,7 +18,7 @@ interface ExpenseTableProps {
   onPageChange: (newPage: number) => void;
   onViewExpense?: (expense: Expense) => void;
   onEditExpense?: (expense: Expense) => void;
-  onDeleteExpense: (id: string) => void;
+  onDeleteExpense?: (id: string) => void;
   onCreateClick: () => void;
 }
 
@@ -130,7 +130,7 @@ export function ExpenseTable({
                   <RowActions
                     onView={onViewExpense ? () => onViewExpense(expense) : undefined}
                     onEdit={onEditExpense ? () => onEditExpense(expense) : undefined}
-                    onDelete={() => onDeleteExpense(expense.id)}
+                    onDelete={onDeleteExpense ? () => onDeleteExpense(expense.id) : undefined}
                     viewLabel={t('View Expense', 'عرض المصروف')}
                     editLabel={t('Edit Expense', 'تعديل المصروف')}
                     deleteLabel={t('Delete Expense', 'حذف المصروف')}
@@ -161,7 +161,7 @@ export function ExpenseTable({
                 <RowActions
                   onView={onViewExpense ? () => onViewExpense(expense) : undefined}
                   onEdit={onEditExpense ? () => onEditExpense(expense) : undefined}
-                  onDelete={() => onDeleteExpense(expense.id)}
+                  onDelete={onDeleteExpense ? () => onDeleteExpense(expense.id) : undefined}
                   viewLabel={t('View', 'عرض')}
                   editLabel={t('Edit', 'تعديل')}
                   deleteLabel={t('Delete', 'حذف')}

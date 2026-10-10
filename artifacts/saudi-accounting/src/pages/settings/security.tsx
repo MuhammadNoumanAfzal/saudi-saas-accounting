@@ -1,175 +1,45 @@
-import { useTranslation, Button } from '@/lib/utils';
-import { UserProfile, useUser } from '@clerk/react';
-import { 
-  ShieldAlert, 
-  ShieldCheck, 
-  Smartphone, 
-  User, 
-  Sparkles, 
-  RefreshCw, 
-  Lock, 
-  KeyRound 
-} from 'lucide-react';
-import { showAlert } from '@/lib/alerts';
-
-export function SecuritySettings() {
-  const { t } = useTranslation();
-  const { user } = useUser();
-
-  const handleRefreshSecurity = () => {
-    showAlert.toast(t('Security session audit refreshed.', 'تم تحديث تدقيق الجلسات والتحقق الأمني.'), 'success');
-  };
-
-  const handleRevokeSessions = async () => {
-    const confirmed = await showAlert.confirm(
-      t('Revoke All Active Sessions?', 'إنهاء جميع الجلسات النشطة؟'),
-      t('Are you sure you want to sign out from all other devices and web browsers?', 'هل أنت تأكد من رغبتك في تسجيل الخروج من كافة الأجهزة والمتصفحات الأخرى؟'),
-      t('Yes, Revoke All', 'نعم، إنهاء الجميع'),
-      t('Cancel', 'إلغاء')
-    );
-
-    if (confirmed) {
-      showAlert.toast(t('All other active sessions revoked.', 'تم إنهاء كافة الجلسات الأخرى بنجاح.'), 'success');
-    }
-  };
-
-  return (
-    <div className="space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
-      {/* Luxury Header & Action Toolbar Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 print:hidden p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3 h-3 text-amber-500" />
-              <span>{t('Enterprise Security Baseline', 'معايير الأمان والتشفير')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">
-              <ShieldCheck size={13} /> AES-256 Enforced
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">{t('Security & Account Credentials', 'الأمان والحساب')}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Manage your profile credentials, active session devices, and cryptographic security baseline.', 'إدارة بيانات الاعتماد، الجلسات النشطة، وأساسيات تشفير الحساب.')}
-          </p>
-        </div>
-
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
-          <Button
-            type="button"
-            onClick={handleRefreshSecurity}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-            title={t('Refresh Security Audit', 'تحديث الأمان')}
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={handleRevokeSessions}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3.5 rounded-xl border border-border bg-card hover:bg-red-500/10 hover:border-red-500/40 text-foreground hover:text-red-600 transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-          >
-            <Lock className="w-3.5 h-3.5 text-red-500" />
-            <span>{t('Revoke Sessions', 'إنهاء الجلسات')}</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Security Overview Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-xs hover:shadow-lg hover:border-primary/40 transition-all cursor-pointer relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('Baseline Security', 'الأمان الأساسي')}</span>
-            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-lg font-black text-foreground mt-2">{t('SOCPA & ZATCA Active', 'تشفير وطني نشط')}</div>
-          <p className="text-[11px] text-muted-foreground mt-1 font-semibold leading-relaxed">
-            {t('256-bit TLS encryption with immutable audit trail tracking.', 'تشفير 256 بت مع تتبع سجل التدقيق.')}
-          </p>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-xs hover:shadow-lg hover:border-emerald-500/40 transition-all cursor-pointer relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{t('Multi-Factor Auth', 'المصادقة الثنائية')}</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Smartphone className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-2">
-            {user?.twoFactorEnabled ? t('Enabled', 'مفعلة') : t('Enforcement Pending', 'في انتظار التفعيل')}
-          </div>
-          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold leading-relaxed">
-            {user?.twoFactorEnabled 
-              ? t('Your account is protected with 2FA.', 'حسابك محمي بالمصادقة الثنائية.') 
-              : t('Workspace admins will soon require 2FA for all users.', 'سيتطلب المسؤولون قريبًا 2FA لجميع المستخدمين.')}
-          </p>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-xs hover:shadow-lg hover:border-purple-500/40 transition-all cursor-pointer relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">{t('Account Identity', 'حالة الحساب')}</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <User className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-lg font-black text-purple-600 dark:text-purple-400 mt-2 truncate">
-            {user?.primaryEmailAddress?.emailAddress || t('Verified User', 'مستخدم موثق')}
-          </div>
-          <p className="text-[11px] text-purple-600 dark:text-purple-400 mt-1 font-semibold leading-relaxed">
-            {t('Primary identity authenticated.', 'تم التحقق من الهوية الأساسية.')}
-          </p>
-        </div>
-      </div>
-
-      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 flex items-start gap-3">
-        <ShieldAlert size={18} className="text-amber-500 shrink-0 mt-0.5" />
-        <div>
-          <h3 className="font-extrabold text-sm text-foreground mb-1">{t('Multi-Factor Authentication (MFA) Policy Enforcement', 'سياسة فرض المصادقة الثنائية')}</h3>
-          <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-            {t('Workspace administrators can manage password credentials, verified email addresses, and active device sessions below.', 'يمكن لمسؤولي مساحة العمل إدارة كلمات المرور، العناوين البريدية الموثقة، والجلسات النشطة أدناه.')}
-          </p>
-        </div>
-      </div>
-
-      {/* Clerk UserProfile Card */}
-      <div className="bg-card border border-border rounded-2xl p-6 overflow-hidden shadow-xs">
-        <UserProfile 
-          routing="hash" 
-          appearance={{
-            elements: {
-              rootBox: "w-full max-w-full overflow-hidden",
-              cardBox: "w-full max-w-full shadow-none border-0 bg-transparent p-0",
-              card: "w-full max-w-full shadow-none border-0 bg-transparent p-0 flex flex-col sm:flex-row gap-6",
-              navbar: "border-b sm:border-b-0 sm:border-r border-border pb-4 sm:pb-0 sm:pr-6 sm:me-2 flex sm:flex-col gap-1 shrink-0 w-full sm:w-52",
-              navbarButtons: "flex sm:flex-col gap-1 w-full",
-              navbarButton: "text-foreground font-medium rounded-xl px-3 py-2.5 text-xs sm:text-sm hover:bg-muted font-sans text-start justify-start transition-colors w-full flex items-center gap-2",
-              navbarButtonActive: "bg-primary/10 text-primary font-bold hover:bg-primary/15",
-              pageScrollBox: "p-0 min-w-0 flex-1 overflow-x-auto w-full",
-              profilePage: "p-0 min-w-0 w-full max-w-full space-y-6",
-              headerTitle: "text-xl font-bold text-foreground tracking-tight",
-              headerSubtitle: "text-xs sm:text-sm text-muted-foreground",
-              profileSectionTitleText: "font-bold text-sm text-foreground",
-              profileSectionTitle: "border-b border-border/50 pb-2 mb-4",
-              profileSectionContent: "w-full overflow-x-auto",
-              formButtonPrimary: "bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-4 py-2 font-semibold text-xs sm:text-sm transition-all shadow-sm",
-              formButtonReset: "bg-muted text-muted-foreground hover:bg-muted/80 rounded-xl px-4 py-2 font-medium text-xs sm:text-sm transition-all",
-              badge: "bg-primary/10 text-primary font-bold text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider",
-              userPreviewMainIdentifier: "font-bold text-foreground text-sm",
-              userPreviewSecondaryIdentifier: "text-xs text-muted-foreground",
-              avatarImageActionsUpload: "bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold rounded-lg px-2.5 py-1.5",
-            }
-          }}
-        />
-      </div>
-    </div>
-  );
+import {useState} from 'react';
+import {UserProfile,useClerk,useUser} from '@clerk/react';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {customFetch} from '@workspace/api-client-react';
+import {Button} from '@/lib/utils';
+import {showAlert} from '@/lib/alerts';
+import {getErrorMessage} from '@/lib/form-errors';
+import {RefreshCw,Lock,ChevronLeft,ChevronRight} from 'lucide-react';
+type Sessions={items:{id:string;current:boolean;status:string;lastActiveAt:number}[];total:number};
+export function SecuritySettings(){
+ const {user}=useUser(),{signOut}=useClerk();
+ return <main className="space-y-5 pb-10"><header><h1 className="text-xl font-semibold">Account Security</h1></header>
+  <dl className="grid sm:grid-cols-3 gap-4 border-y py-4 text-sm"><div><dt className="text-xs text-muted-foreground">Identity provider</dt><dd>Clerk</dd></div><div><dt className="text-xs text-muted-foreground">Two-factor authentication</dt><dd>{!user?'Loading...':user.twoFactorEnabled?'Enabled':'Not enabled'}</dd></div><div className="min-w-0"><dt className="text-xs text-muted-foreground">Primary email</dt><dd className="break-all">{user?.primaryEmailAddress?.emailAddress||'Not available'}</dd></div></dl>
+  <SessionSecurity key={user?.id} userId={user?.id||''} reload={()=>user?.reload()} signOut={()=>signOut({redirectUrl:'/sign-in'})}/>
+  <section className="border-t pt-5 overflow-x-auto"><UserProfile routing="hash" appearance={{elements:{rootBox:'w-full max-w-full',cardBox:'w-full max-w-full shadow-none border-0',pageScrollBox:'min-w-0 w-full',navbarButton:'cursor-pointer',formButtonPrimary:'cursor-pointer'}}}/></section>
+ </main>;
+}
+export function SessionSecurity({userId,reload,signOut}:{userId:string;reload:()=>Promise<unknown>|undefined;signOut:()=>Promise<unknown>}){
+ const client=useQueryClient(),[page,setPage]=useState(1),[preserve,setPreserve]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const prefix=['security-sessions',userId],button='h-9 gap-2 cursor-pointer disabled:cursor-not-allowed';
+ const sessions=useQuery({queryKey:[...prefix,page],queryFn:({signal})=>customFetch<Sessions>(`/api/security/sessions?page=${page}`,{responseType:'json',signal}),enabled:!!userId,staleTime:15000,retry:false,refetchOnWindowFocus:false});
+ const refresh=async()=>{setError('');try{await reload();await client.invalidateQueries({queryKey:prefix});}catch(e){setError(getErrorMessage(e,'Account refresh failed.'));}};
+ const revoke=async()=>{
+  if(busy)return;
+  if(!await showAlert.confirm(preserve?'Revoke Other Sessions?':'Revoke All Sessions?',preserve?'Keep this session signed in and sign out other active sessions?':'This also signs you out from this device.','Revoke','Cancel'))return;
+  setBusy(true);setError('');setNotice('');
+  try{
+   const result=await customFetch<{revoked:number;currentRevoked:boolean}>('/api/security/sessions/revoke',{method:'POST',responseType:'json',headers:{'Content-Type':'application/json'},body:JSON.stringify({preserveCurrent:preserve})});
+   setNotice(`${result.revoked} sessions revoked.`);
+   if(result.currentRevoked){client.clear();await signOut();}else await client.invalidateQueries({queryKey:prefix});
+  }catch(e){setError(getErrorMessage(e,'Revocation was not verified. Refresh before retrying.'));await client.invalidateQueries({queryKey:prefix});}
+  finally{setBusy(false);}
+ };
+ return <section className="space-y-3"><header className="flex justify-between items-center"><h2 className="text-base font-semibold">Active Sessions</h2><Button className={button} variant="outline" title="Refresh account and sessions" aria-label="Refresh account and sessions" disabled={busy||sessions.isFetching} onClick={()=>void refresh()}><RefreshCw size={16}/></Button></header>
+  {error&&<p role="alert" className="text-sm text-destructive break-words">{error}</p>}{notice&&<p role="status" className="text-sm">{notice}</p>}
+  {sessions.isPending?<p role="status">Loading sessions...</p>:sessions.isError?<p role="alert" className="text-sm text-destructive">{getErrorMessage(sessions.error,'Sessions could not be loaded.')}</p>:<>
+   <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="border-b"><tr>{['Session','Status','Last active'].map(label=><th key={label} className="text-left p-2 whitespace-nowrap">{label}</th>)}</tr></thead><tbody>{sessions.data?.items.map(s=><tr key={s.id} className="border-b"><td className="p-2 whitespace-nowrap">{s.current?'This device':'Other session'} / {s.id.slice(-8)}</td><td className="p-2">{s.status}</td><td className="p-2 whitespace-nowrap">{new Date(s.lastActiveAt).toLocaleString()}</td></tr>)}</tbody></table></div>
+   {!sessions.data?.items.length&&<p className="text-sm text-muted-foreground">No active sessions found.</p>}
+   <div className="flex justify-end items-center gap-2 text-xs"><span>{sessions.data?.total||0} sessions / Page {page}</span><Button className={button} variant="outline" title="Previous sessions" aria-label="Previous sessions" disabled={page===1||busy} onClick={()=>setPage(page-1)}><ChevronLeft size={16}/></Button><Button className={button} variant="outline" title="Next sessions" aria-label="Next sessions" disabled={page*25>=(sessions.data?.total||0)||busy} onClick={()=>setPage(page+1)}><ChevronRight size={16}/></Button></div>
+  </>}
+  <div className="flex flex-wrap items-center gap-4 border-t pt-4"><label className="flex gap-2 items-center text-sm cursor-pointer"><input type="checkbox" checked={preserve} disabled={busy} onChange={e=>setPreserve(e.target.checked)}/>Keep this session signed in</label><Button className={button} variant="outline" disabled={busy||sessions.isError||sessions.isPending} onClick={()=>void revoke()}><Lock size={16}/>{busy?'Revoking...':'Revoke sessions'}</Button></div>
+ </section>;
 }
 
 

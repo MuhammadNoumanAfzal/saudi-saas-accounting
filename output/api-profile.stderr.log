@@ -1,0 +1,21 @@
+(node:5212) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: Connection terminated unexpectedly
+    at Connection2.<anonymous> (F:\saudi-saas-accounting\node_modules\.pnpm\pg@8.23.0\node_modules\pg\lib\client.js:204:73)
+    at Object.onceWrapper (node:events:632:28)
+    at Connection2.emit (node:events:518:28)
+    at Socket.<anonymous> (F:\saudi-saas-accounting\node_modules\.pnpm\pg@8.23.0\node_modules\pg\lib\connection.js:64:12)
+    at Socket.emit (node:events:530:35)
+    at TCP.<anonymous> (node:net:346:12)
+Emitted 'error' event on Client3 instance at:
+    at Client3._handleErrorEvent (F:\saudi-saas-accounting\node_modules\.pnpm\pg@8.23.0\node_modules\pg\lib\client.js:422:10)
+    at Connection2.<anonymous> (F:\saudi-saas-accounting\node_modules\.pnpm\pg@8.23.0\node_modules\pg\lib\client.js:222:16)
+    at Object.onceWrapper (node:events:632:28)
+    [... lines matching original stack trace ...]
+    at TCP.<anonymous> (node:net:346:12)
+
+Node.js v22.17.0

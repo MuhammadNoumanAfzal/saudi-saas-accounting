@@ -7,6 +7,8 @@
  */
 import type { InvoiceInvoiceType } from './invoiceInvoiceType';
 import type { InvoiceItem } from './invoiceItem';
+import type { InvoiceLinkedNotesItem } from './invoiceLinkedNotesItem';
+import type { InvoiceOriginalInvoice } from './invoiceOriginalInvoice';
 import type { InvoiceStatus } from './invoiceStatus';
 
 export interface Invoice {
@@ -14,6 +16,16 @@ export interface Invoice {
   organizationId: string;
   invoiceNumber: string;
   invoiceType: InvoiceInvoiceType;
+  /** @nullable */
+  originalInvoiceId?: string | null;
+  /** @nullable */
+  billingReference?: string | null;
+  /** @nullable */
+  adjustmentReason?: string | null;
+  /** @nullable */
+  originalInvoice?: InvoiceOriginalInvoice;
+  /** @maxItems 100 */
+  linkedNotes?: InvoiceLinkedNotesItem[];
   /** @nullable */
   quotationId?: string | null;
   customerId: string;

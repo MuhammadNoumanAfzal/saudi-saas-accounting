@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { catalogDocumentTax } from '@/lib/catalog-tax';
 import { useTranslation, Button } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/form-errors';
 import { showAlert } from '@/lib/alerts';
@@ -46,11 +47,11 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
 
-  const supplierParams = { pageSize: 100 };
-  const { data: suppliersData } = useGetSuppliers(orgId, supplierParams as any, { 
-    query: { enabled: !!orgId && open, queryKey: getGetSuppliersQueryKey(orgId, supplierParams as any) } 
+  const supplierParams = { pageSize: 100, status: 'active' as const };
+  const { data: suppliersData, isFetching: suppliersFetching, isError: suppliersFailed } = useGetSuppliers(orgId, supplierParams as any, { 
+    query: { enabled: !!orgId && open, queryKey: getGetSuppliersQueryKey(orgId, supplierParams as any), staleTime: 0, refetchOnMount: 'always' } 
   });
-  const suppliers = suppliersData?.items || [];
+  const suppliers = !suppliersFetching && !suppliersFailed ? suppliersData?.items.filter(supplier => supplier.status === 'active') || [] : [];
 
   const catalogParams = { pageSize: 100 };
   const { data: catalogData } = useListCatalogItems(orgId, catalogParams as any, { 
@@ -125,8 +126,8 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
       description: found.name,
       descriptionAr: found.nameAr || undefined,
       unitPrice: parseFloat(found.purchasePrice || found.salesPrice) || 0,
-      taxCategory: (found.taxCategory as any) || 'STANDARD',
-      taxRate: found.taxCategory === 'STANDARD' ? 15 : 0
+      taxCategory: catalogDocumentTax(found.taxCategory).taxCategory,
+      taxRate: Number(catalogDocumentTax(found.taxCategory).taxRate)
     };
     setItems(newItems);
   };
@@ -152,6 +153,9 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
+    if (supplierId && (suppliersFetching || suppliersFailed || !suppliers.some(supplier => supplier.id === supplierId))) {
+      newErrors.supplierId = t('Select an active supplier before saving.', 'اختر مورداً نشطاً قبل الحفظ.');
+    }
 
     // Supplier Selection: Mandatory
     if (!supplierId) {
@@ -270,6 +274,7 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
                 {isRtl ? 'المورد' : 'Supplier / Vendor'} <span className="text-red-500">*</span>
               </label>
               <select
+                disabled={suppliersFetching || suppliersFailed}
                 value={supplierId}
                 onChange={(e) => { setSupplierId(e.target.value); if (errors.supplierId) setErrors(prev => ({ ...prev, supplierId: '' })); }}
                 className={`w-full py-2 px-3 text-sm bg-slate-50 dark:bg-slate-800 border ${errors.supplierId ? 'border-red-500 bg-red-500/5' : 'border-slate-200 dark:border-slate-700'} rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-900 dark:text-slate-100`}
