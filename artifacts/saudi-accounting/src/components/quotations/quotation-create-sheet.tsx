@@ -289,7 +289,7 @@ export function QuotationCreateSheet({
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side={isRtl ? 'left' : 'right'}
-        className="w-full sm:max-w-3xl sm:w-[780px] p-0 flex flex-col h-full bg-background border-s shadow-2xl"
+        className="w-full sm:max-w-3xl md:max-w-4xl lg:max-w-5xl p-0 flex flex-col h-full bg-background border-s shadow-2xl"
       >
         {/* Header */}
         <SheetHeader className="px-6 py-5 border-b border-border bg-muted/20 text-left sm:text-left">

@@ -16,7 +16,10 @@ import {
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getErrorMessage } from '@/lib/form-errors';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { 
+  ChevronDown, ChevronUp, Package, FileCode2, AlertCircle, AlertTriangle, 
+  CheckCircle2, DollarSign, Tag, Layers, Loader2, Sparkles, Barcode 
+} from 'lucide-react';
 
 export function CatalogCreateSheet({ 
   open, 
@@ -28,13 +31,13 @@ export function CatalogCreateSheet({
 }: { 
   open: boolean; 
   onOpenChange: (open: boolean) => void; 
-  orgId: string;
+  orgId: string; 
   onSuccess: (id: string) => void;
   mode?: 'create' | 'edit';
   initialData?: CatalogItem;
 }) {
   const { t, isRtl } = useTranslation();
-  const queryClient=useQueryClient();
+  const queryClient = useQueryClient();
 
   const createItem = useCreateCatalogItem();
   const updateItem = useUpdateCatalogItem();
@@ -62,84 +65,102 @@ export function CatalogCreateSheet({
   useEffect(() => {
     if (open) {
       if (mode === 'edit' && initialData) {
-        setType(initialData.type);
-        setNameEn(initialData.name);
+        setType(initialData.type || 'PRODUCT');
+        setNameEn(initialData.name || '');
         setNameAr(initialData.nameAr || '');
-        setUnitId(initialData.unitId);
-        setSalesPrice(initialData.salesPrice);
-        setPurchasePrice(initialData.purchasePrice);
-        setTaxCategory(initialData.taxCategory);
+        setUnitId(initialData.unitId || '');
+        setSalesPrice(initialData.salesPrice ? String(initialData.salesPrice) : '');
+        setPurchasePrice(initialData.purchasePrice ? String(initialData.purchasePrice) : '');
+        setTaxCategory(initialData.taxCategory || 'STANDARD');
         setDescriptionEn(initialData.description || '');
         setDescriptionAr(initialData.descriptionAr || '');
         setSku(initialData.sku || '');
         setBarcode(initialData.barcode || '');
-        setTrackInventory(initialData.trackInventory || false);
-        setShowMore(!!(initialData.description || initialData.descriptionAr || initialData.sku || initialData.barcode));
+        setTrackInventory(Boolean(initialData.trackInventory));
+        setShowMore(Boolean(initialData.sku || initialData.barcode || initialData.description || initialData.descriptionAr));
       } else {
         setType('PRODUCT');
         setNameEn('');
         setNameAr('');
-        setUnitId(units?.[0]?.id || '');
+        setUnitId('');
         setSalesPrice('');
         setPurchasePrice('');
         setTaxCategory('STANDARD');
-        setShowMore(false);
         setDescriptionEn('');
         setDescriptionAr('');
         setSku('');
         setBarcode('');
         setTrackInventory(false);
+        setShowMore(false);
       }
       setErrors({});
     }
-  }, [open, mode, initialData, units]);
+  }, [open, mode, initialData]);
 
-  // Sync initial unit when units load
+  // Default unit fallback
   useEffect(() => {
-    if (units?.length && !unitId && mode === 'create') {
+    if (open && !unitId && units && units.length > 0) {
       setUnitId(units[0].id);
     }
-  }, [units, unitId, mode]);
+  }, [open, units, unitId]);
+
+  const validateField = (field: string, val: string) => {
+    const nextErrors = { ...errors };
+
+    if (field === 'nameEn') {
+      if (!val.trim()) {
+        nextErrors.nameEn = t('Name (English) is required', 'الاسم (إنجليزي) مطلوب');
+      } else if (val.trim().length < 2) {
+        nextErrors.nameEn = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
+      } else {
+        delete nextErrors.nameEn;
+      }
+    }
+
+    if (field === 'nameAr') {
+      if (!val.trim()) {
+        nextErrors.nameAr = t('Name (Arabic) is required', 'الاسم (عربي) مطلوب');
+      } else if (val.trim().length < 2) {
+        nextErrors.nameAr = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
+      } else {
+        delete nextErrors.nameAr;
+      }
+    }
+
+    if (field === 'salesPrice') {
+      const num = Number(val);
+      if (!val.trim()) {
+        nextErrors.salesPrice = t('Sales price is required', 'سعر البيع مطلوب');
+      } else if (isNaN(num) || num < 0) {
+        nextErrors.salesPrice = t('Please enter a valid positive price', 'يرجى إدخال سعر صحيح وموجب');
+      } else {
+        delete nextErrors.salesPrice;
+      }
+    }
+
+    setErrors(nextErrors);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
     const newErrors: Record<string, string> = {};
-    
-    // Name English >= 2 chars
+
     if (!nameEn.trim()) {
-      newErrors.nameEn = t('Name in English is required', 'الاسم باللغة الإنجليزية مطلوب');
-    } else if (nameEn.trim().length < 2) {
-      newErrors.nameEn = t('Name in English must be at least 2 characters', 'يجب أن يكون الاسم بالإنجليزي حرفين على الأقل');
+      newErrors.nameEn = t('Name (English) is required', 'الاسم (إنجليزي) مطلوب');
     }
-
-    // Name Arabic >= 2 chars
     if (!nameAr.trim()) {
-      newErrors.nameAr = t('Name in Arabic is required', 'الاسم باللغة العربية مطلوب');
-    } else if (nameAr.trim().length < 2) {
-      newErrors.nameAr = t('Name in Arabic must be at least 2 characters', 'يجب أن يكون الاسم بالعربي حرفين على الأقل');
+      newErrors.nameAr = t('Name (Arabic) is required', 'الاسم (عربي) مطلوب');
     }
-
-    if (!unitId && units?.length) newErrors.unitId = t('Unit is required', 'الوحدة مطلوبة');
-    
-    // Selling Price > 0
-    if (!salesPrice || isNaN(Number(salesPrice)) || Number(salesPrice) <= 0) {
-      newErrors.salesPrice = t('Selling price must be greater than 0.00', 'يجب أن يكون سعر البيع أكبر من 0.00');
+    if (!salesPrice.trim() || isNaN(Number(salesPrice)) || Number(salesPrice) < 0) {
+      newErrors.salesPrice = t('Valid sales price is required', 'سعر البيع مطلوب');
     }
-
-    // Purchase Price >= 0
-    if (purchasePrice !== '' && (isNaN(Number(purchasePrice)) || Number(purchasePrice) < 0)) {
-      newErrors.purchasePrice = t('Purchase price cannot be negative', 'سعر الشراء لا يمكن أن يكون بالسالب');
-    }
-
-    // SKU / Code: alphanumeric string without spaces if provided
-    if (sku.trim() && !/^[a-zA-Z0-9_-]+$/.test(sku.trim())) {
-      newErrors.sku = t('SKU must be an alphanumeric code without spaces', 'رمز SKU يجب أن يكون أبجدي عددي بدون مسافات');
+    if (purchasePrice.trim() && (isNaN(Number(purchasePrice)) || Number(purchasePrice) < 0)) {
+      newErrors.purchasePrice = t('Purchase price must be a valid positive amount', 'سعر الشراء يجب أن يكون رقماً موجباً');
     }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      const container = document.getElementById('item-form-container');
+      const container = document.getElementById('catalog-form-container');
       if (container) container.scrollTop = 0;
       return;
     }
@@ -148,7 +169,7 @@ export function CatalogCreateSheet({
       type,
       name: nameEn.trim(),
       nameAr: nameAr.trim(),
-      unitId: unitId || (units?.length ? units[0].id : 'default'), // Fallback if no units returned
+      unitId: unitId || (units?.length ? units[0].id : 'default'),
       salesPrice: String(Number(salesPrice).toFixed(2)),
       purchasePrice: purchasePrice ? String(Number(purchasePrice).toFixed(2)) : '0.00',
       taxCategory,
@@ -167,7 +188,7 @@ export function CatalogCreateSheet({
         data: payload
       }, {
         onSuccess: updated => {
-          queryClient.setQueryData(getGetCatalogItemQueryKey(orgId,initialData!.id),updated);
+          queryClient.setQueryData(getGetCatalogItemQueryKey(orgId, initialData!.id), updated);
           queryClient.invalidateQueries({ queryKey: getListCatalogItemsQueryKey(orgId) });
           queryClient.invalidateQueries({ queryKey: getGetCatalogItemQueryKey(orgId, initialData.id) });
           showAlert.toast(
@@ -179,7 +200,7 @@ export function CatalogCreateSheet({
         },
         onError: (err: any) => {
           setErrors({ submit: getErrorMessage(err, t('Something went wrong', 'حدث خطأ ما')) });
-          const container = document.getElementById('item-form-container');
+          const container = document.getElementById('catalog-form-container');
           if (container) container.scrollTop = 0;
         }
       });
@@ -189,7 +210,7 @@ export function CatalogCreateSheet({
         data: payload
       }, {
         onSuccess: (data) => {
-          queryClient.setQueryData(getGetCatalogItemQueryKey(orgId,data.id),data);
+          queryClient.setQueryData(getGetCatalogItemQueryKey(orgId, data.id), data);
           queryClient.invalidateQueries({ queryKey: getListCatalogItemsQueryKey(orgId) });
           queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey(orgId) });
           showAlert.toast(
@@ -201,193 +222,346 @@ export function CatalogCreateSheet({
         },
         onError: (err: any) => {
           setErrors({ submit: getErrorMessage(err, t('Something went wrong', 'حدث خطأ ما')) });
-          const container = document.getElementById('item-form-container');
+          const container = document.getElementById('catalog-form-container');
           if (container) container.scrollTop = 0;
         }
       });
     }
   };
 
+  const isSaving = createItem.isPending || updateItem.isPending;
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-md md:max-w-lg p-0 flex flex-col bg-background">
-        <SheetHeader className="p-6 border-b border-border bg-card/50">
-          <SheetTitle className="text-xl font-bold">
-            {mode === 'edit' ? t('Edit Item', 'تعديل الصنف') : t('New Item', 'صنف جديد')}
-          </SheetTitle>
-          <SheetDescription>
-            {mode === 'edit' ? t('Update product or service details.', 'تحديث تفاصيل المنتج أو الخدمة.') : t('Add a product or service to your catalog.', 'أضف منتجاً أو خدمة إلى الكتالوج الخاص بك.')}
-          </SheetDescription>
+      {/* Wide modal container to avoid vertical scrolling */}
+      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl p-0 flex flex-col bg-background">
+        
+        {/* Clean Header with Icon Badge */}
+        <SheetHeader className="p-4 px-6 border-b border-border bg-card/60">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+              {type === 'PRODUCT' ? <Package className="w-5 h-5" /> : <FileCode2 className="w-5 h-5" />}
+            </div>
+            <div>
+              <SheetTitle className="text-lg font-bold tracking-tight text-foreground">
+                {mode === 'edit' ? t('Edit Item', 'تعديل الصنف') : t('New Item / Service', 'منتج أو خدمة جديدة')}
+              </SheetTitle>
+              <SheetDescription className="text-xs text-muted-foreground mt-0.5">
+                {mode === 'edit' 
+                  ? t('Update item specifications, pricing and tax settings.', 'تحديث مواصفات الصنف والتسعير والإعدادات الضريبية.') 
+                  : t('Add a sellable product or service to your catalog with ZATCA tax rules.', 'إضافة منتج أو خدمة للكتالوج مع تطبيق قواعد ضريبة القيمة المضافة.')}
+              </SheetDescription>
+            </div>
+          </div>
         </SheetHeader>
 
-        <div id="item-form-container" className="flex-1 overflow-y-auto p-6 scrollbar-hide">
-          <form id="item-form" onSubmit={handleSubmit} className="space-y-5">
+        {/* Scrollable Form Body with Organized 2-Column Grid */}
+        <div id="catalog-form-container" className="flex-1 overflow-y-auto p-5 md:p-6 space-y-4">
+          <form id="catalog-form" onSubmit={handleSubmit} className="space-y-4">
+            
+            {/* Submit-level Error Alert */}
             {errors.submit && (
-              <div className="p-3 bg-red-500/10 text-red-500 dark:text-red-400 rounded-lg text-sm border border-red-500/20 font-medium">
-                {errors.submit}
+              <div className="p-3 bg-destructive/10 text-destructive rounded-lg text-xs font-semibold border border-destructive/20 flex items-center gap-2">
+                <AlertCircle size={15} className="shrink-0" />
+                <span>{errors.submit}</span>
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-muted-foreground uppercase">{t('Type', 'النوع')} <span className="text-red-500">*</span></label>
-              <div className="flex bg-muted/50 p-1 rounded-xl">
-                <button type="button" onClick={() => setType('PRODUCT')} className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-colors ${type === 'PRODUCT' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-                  {t('Product', 'منتج')}
-                </button>
-                <button type="button" onClick={() => setType('SERVICE')} className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-colors ${type === 'SERVICE' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-                  {t('Service', 'خدمة')}
-                </button>
+            {/* Validation Alert */}
+            {Object.keys(errors).length > 0 && !errors.submit && (
+              <div className="p-3 bg-destructive/10 text-destructive rounded-lg text-xs font-semibold border border-destructive/20 flex items-center gap-2">
+                <AlertTriangle size={15} className="shrink-0" />
+                <span>{t('Please correct highlighted fields below.', 'يرجى تصحيح الحقول المحددة أدناه.')}</span>
+              </div>
+            )}
+
+            {/* Section 1: Item Identity & Type */}
+            <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-primary" />
+                  <span>{t('Item Identity & Unit', 'هوية الصنف والوحدة')}</span>
+                </span>
+                
+                {/* Segmented Type Control */}
+                <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+                  <button 
+                    type="button" 
+                    onClick={() => setType('PRODUCT')} 
+                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                      type === 'PRODUCT' ? 'bg-background shadow-xs text-foreground font-bold' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Package size={13} />
+                    <span>{t('Product', 'منتج')}</span>
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={() => setType('SERVICE')} 
+                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                      type === 'SERVICE' ? 'bg-background shadow-xs text-foreground font-bold' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <FileCode2 size={13} />
+                    <span>{t('Service', 'خدمة')}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Names in 2 columns */}
+              <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Name (English)', 'الاسم (إنجليزي)')} <span className="text-destructive">*</span></span>
+                  </label>
+                  <input 
+                    className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold transition-colors focus:outline-none focus:ring-1 ${
+                      errors.nameEn ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                    }`} 
+                    value={nameEn} 
+                    onChange={e => { setNameEn(e.target.value); validateField('nameEn', e.target.value); }} 
+                    placeholder="e.g. ERP Consulting & Implementation" 
+                  />
+                  {errors.nameEn && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.nameEn}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Name (Arabic)', 'الاسم (عربي)')} <span className="text-destructive">*</span></span>
+                  </label>
+                  <input 
+                    className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold arabic transition-colors focus:outline-none focus:ring-1 ${
+                      errors.nameAr ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                    }`} 
+                    value={nameAr} 
+                    onChange={e => { setNameAr(e.target.value); validateField('nameAr', e.target.value); }} 
+                    dir="rtl" 
+                    placeholder="مثال: استشارات وتطبيق أنظمة تخطيط الموارد" 
+                  />
+                  {errors.nameAr && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.nameAr}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Unit of measure */}
+              <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Unit of Measure', 'وحدة القياس')} <span className="text-destructive">*</span></span>
+                  </label>
+                  <select 
+                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
+                    value={unitId} 
+                    onChange={e => setUnitId(e.target.value)}
+                  >
+                    {units?.map(u => (
+                      <option key={u.id} value={u.id}>{isRtl ? u.nameAr : u.name}</option>
+                    ))}
+                    {!units?.length && <option value="default">{t('Piece / Unit (PCE)', 'قطعة / وحدة')}</option>}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Tax Treatment', 'المعاملة الضريبية')} <span className="text-destructive">*</span></span>
+                  </label>
+                  <select 
+                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
+                    value={taxCategory} 
+                    onChange={e => setTaxCategory(e.target.value as TaxCategory)}
+                  >
+                    <option value="STANDARD">{t('Standard Rate 15% (ZATCA)', 'النسبة الأساسية 15% (زكاة وضريبة)')}</option>
+                    <option value="ZERO_RATED">{t('Zero Rated (0%)', 'خاضع لنسبة الصفر (0%)')}</option>
+                    <option value="EXEMPT">{t('Exempt from VAT', 'معفى من الضريبة')}</option>
+                    <option value="OUT_OF_SCOPE">{t('Out of Scope', 'خارج النطاق الضريبي')}</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-sm font-semibold flex items-center justify-between">
-                <span>{t('Name (English)', 'الاسم (إنجليزي)')} <span className="text-red-500">*</span></span>
-              </label>
-              <input 
-                className={`field ${errors.nameEn ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                value={nameEn} 
-                onChange={e => { setNameEn(e.target.value); if (errors.nameEn) setErrors(prev => ({ ...prev, nameEn: '' })); }} 
-                placeholder="e.g. Consulting Services" 
-              />
-              {errors.nameEn && <p className="text-xs font-medium text-red-500 flex items-center gap-1">{errors.nameEn}</p>}
+            {/* Section 2: Pricing & Commercial Terms */}
+            <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3">
+              <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <DollarSign className="w-3.5 h-3.5 text-primary" />
+                <span>{t('Pricing & Rates', 'التسعير والمعدلات')}</span>
+              </span>
+
+              <div className="grid sm:grid-cols-2 gap-3.5">
+                {/* Sales Price */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Sales Price', 'سعر البيع')} <span className="text-destructive">*</span></span>
+                    <span className="text-[10px] text-muted-foreground font-normal">{t('Excl. VAT', 'قبل الضريبة')}</span>
+                  </label>
+                  <div className={`flex rounded-lg overflow-hidden border bg-background transition-colors ${errors.salesPrice ? 'border-destructive bg-destructive/5' : 'border-border focus-within:border-primary'}`}>
+                    <span className="bg-muted px-3 flex items-center text-xs font-mono font-bold text-muted-foreground border-r border-border rtl:border-r-0 rtl:border-l select-none shrink-0">
+                      SAR
+                    </span>
+                    <input 
+                      type="number" 
+                      min="0"
+                      step="0.01"
+                      className="w-full bg-transparent px-3 py-1.5 text-xs font-mono font-semibold outline-none" 
+                      value={salesPrice} 
+                      onChange={e => { setSalesPrice(e.target.value); validateField('salesPrice', e.target.value); }} 
+                      placeholder="0.00" 
+                    />
+                  </div>
+                  {errors.salesPrice && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.salesPrice}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Purchase Price */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Purchase / Cost Price', 'سعر الشراء / التكلفة')}</span>
+                    <span className="text-[10px] text-muted-foreground font-normal">{t('Optional', 'اختياري')}</span>
+                  </label>
+                  <div className="flex rounded-lg overflow-hidden border border-border bg-background transition-colors focus-within:border-primary">
+                    <span className="bg-muted px-3 flex items-center text-xs font-mono font-bold text-muted-foreground border-r border-border rtl:border-r-0 rtl:border-l select-none shrink-0">
+                      SAR
+                    </span>
+                    <input 
+                      type="number" 
+                      min="0"
+                      step="0.01"
+                      className="w-full bg-transparent px-3 py-1.5 text-xs font-mono font-semibold outline-none" 
+                      value={purchasePrice} 
+                      onChange={e => setPurchasePrice(e.target.value)} 
+                      placeholder="0.00" 
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-sm font-semibold flex items-center justify-between">
-                <span>{t('Name (Arabic)', 'الاسم (عربي)')} <span className="text-red-500">*</span></span>
-              </label>
-              <input 
-                className={`field arabic ${errors.nameAr ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                value={nameAr} 
-                onChange={e => { setNameAr(e.target.value); if (errors.nameAr) setErrors(prev => ({ ...prev, nameAr: '' })); }} 
-                dir="rtl" 
-                placeholder="مثال: خدمات استشارية" 
-              />
-              {errors.nameAr && <p className="text-xs font-medium text-red-500 flex items-center gap-1">{errors.nameAr}</p>}
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-semibold">{t('Unit', 'الوحدة')} <span className="text-red-500">*</span></label>
-              <select 
-                className={`field ${errors.unitId ? 'border-red-500 bg-red-500/5' : ''}`} 
-                value={unitId} 
-                onChange={e => { setUnitId(e.target.value); if (errors.unitId) setErrors(prev => ({ ...prev, unitId: '' })); }}
+            {/* Section 3: Collapsible Additional Details (SKU, Barcode, Descriptions) */}
+            <div className="pt-1">
+              <button 
+                type="button" 
+                onClick={() => setShowMore(!showMore)} 
+                className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline cursor-pointer select-none py-1"
               >
-                {units?.map(u => (
-                  <option key={u.id} value={u.id}>{isRtl ? u.nameAr : u.name}</option>
-                ))}
-                {!units?.length && <option value="default">{t('Default Unit', 'الوحدة الافتراضية')}</option>}
-              </select>
-              {errors.unitId && <p className="text-xs font-medium text-red-500 flex items-center gap-1">{errors.unitId}</p>}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Sales Price', 'سعر البيع')} <span className="text-red-500">*</span></label>
-                <div className={`flex rounded-xl overflow-hidden border bg-background transition-colors ${errors.salesPrice ? 'border-red-500 bg-red-500/5 focus-within:ring-2 focus-within:ring-red-500/20' : 'border-border focus-within:ring-2 focus-within:ring-primary/20'}`}>
-                  <span className="bg-muted/50 px-3 flex items-center text-xs font-bold text-muted-foreground border-r border-border rtl:border-r-0 rtl:border-l select-none shrink-0">
-                    SAR
-                  </span>
-                  <input 
-                    type="text" 
-                    className="w-full bg-transparent px-3 py-2 text-sm font-semibold outline-none placeholder:text-muted-foreground/40" 
-                    value={salesPrice} 
-                    onChange={e => { setSalesPrice(e.target.value); if (errors.salesPrice) setErrors(prev => ({ ...prev, salesPrice: '' })); }} 
-                    placeholder="0.00" 
-                  />
-                </div>
-                {errors.salesPrice && <p className="text-xs font-medium text-red-500 flex items-center gap-1">{errors.salesPrice}</p>}
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Purchase Price', 'سعر الشراء')}</label>
-                <div className={`flex rounded-xl overflow-hidden border bg-background transition-colors ${errors.purchasePrice ? 'border-red-500 bg-red-500/5 focus-within:ring-2 focus-within:ring-red-500/20' : 'border-border focus-within:ring-2 focus-within:ring-primary/20'}`}>
-                  <span className="bg-muted/50 px-3 flex items-center text-xs font-bold text-muted-foreground border-r border-border rtl:border-r-0 rtl:border-l select-none shrink-0">
-                    SAR
-                  </span>
-                  <input 
-                    type="text" 
-                    className="w-full bg-transparent px-3 py-2 text-sm font-semibold outline-none placeholder:text-muted-foreground/40" 
-                    value={purchasePrice} 
-                    onChange={e => { setPurchasePrice(e.target.value); if (errors.purchasePrice) setErrors(prev => ({ ...prev, purchasePrice: '' })); }} 
-                    placeholder="0.00" 
-                  />
-                </div>
-                {errors.purchasePrice && <p className="text-xs font-medium text-red-500 flex items-center gap-1">{errors.purchasePrice}</p>}
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-semibold">{t('VAT Treatment', 'المعاملة الضريبية')} <span className="text-red-500">*</span></label>
-              <select className="field" value={taxCategory} onChange={e => setTaxCategory(e.target.value as TaxCategory)}>
-                <option value="STANDARD">{t('Standard Rate (15%)', 'النسبة الأساسية (15%)')}</option>
-                <option value="ZERO_RATED">{t('Zero Rated (0%)', 'خاضع لنسبة الصفر (0%)')}</option>
-                <option value="EXEMPT">{t('Exempt', 'معفى')}</option>
-                <option value="OUT_OF_SCOPE">{t('Out of Scope', 'خارج النطاق')}</option>
-              </select>
-            </div>
-
-            {type === 'PRODUCT' && (
-              <div className="pt-2 border-t border-border">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" className="h-4 w-4 rounded border-border" checked={trackInventory} onChange={e => setTrackInventory(e.target.checked)} />
-                  <span className="text-sm font-semibold">{t('Track Inventory', 'تتبع المخزون')}</span>
-                </label>
-                <p className="text-xs text-muted-foreground mt-1 ml-6 rtl:ml-0 rtl:mr-6">
-                  {t('Inventory tracking will be fully enabled in the next setup stage.', 'سيتم تفعيل تتبع المخزون بالكامل في مرحلة الإعداد القادمة.')}
-                </p>
-              </div>
-            )}
-
-            <div className="pt-2">
-              <button type="button" onClick={() => setShowMore(!showMore)} className="flex items-center gap-2 text-sm font-bold text-primary hover:underline">
-                {showMore ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                {t('More details', 'تفاصيل إضافية')}
+                {showMore ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                <span>{showMore ? t('Hide additional details', 'إخفاء التفاصيل الإضافية') : t('+ Show additional specifications (SKU, Barcode, Descriptions, Inventory)', '+ عرض تفاصيل إضافية (رمز SKU، الباركود، الوصف، تتبع المخزون)')}</span>
               </button>
             </div>
 
             {showMore && (
-              <div className="space-y-4 fade-up pt-2">
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Description (English)', 'الوصف (إنجليزي)')}</label>
-                  <textarea className="field min-h-20 resize-none" value={descriptionEn} onChange={e => setDescriptionEn(e.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Description (Arabic)', 'الوصف (عربي)')}</label>
-                  <textarea className="field min-h-20 resize-none arabic" value={descriptionAr} onChange={e => setDescriptionAr(e.target.value)} dir="rtl" />
-                </div>
-                
+              <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3.5 fade-up">
+                <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-primary" />
+                  <span>{t('Additional Specifications', 'مواصفات إضافية')}</span>
+                </span>
+
                 {type === 'PRODUCT' && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-semibold">{t('SKU', 'رمز التخزين (SKU)')}</label>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                        <Tag size={13} className="text-muted-foreground" />
+                        <span>{t('SKU (Stock Keeping Unit)', 'رمز الصنف المخزني (SKU)')}</span>
+                      </label>
                       <input 
-                        className={`field ${errors.sku ? 'border-red-500 bg-red-500/5' : ''}`} 
+                        className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-mono font-semibold" 
                         value={sku} 
-                        onChange={e => { setSku(e.target.value); if (errors.sku) setErrors(prev => ({ ...prev, sku: '' })); }} 
-                        placeholder="e.g. ITEM-001"
+                        onChange={e => setSku(e.target.value)} 
+                        placeholder="e.g. PRD-9001"
                       />
-                      {errors.sku && <p className="text-xs font-medium text-red-500 flex items-center gap-1">{errors.sku}</p>}
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-semibold">{t('Barcode', 'الباركود')}</label>
-                      <input className="field" value={barcode} onChange={e => setBarcode(e.target.value)} />
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                        <Barcode size={13} className="text-muted-foreground" />
+                        <span>{t('Barcode / GTIN', 'الباركود الدولي')}</span>
+                      </label>
+                      <input 
+                        className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-mono font-semibold" 
+                        value={barcode} 
+                        onChange={e => setBarcode(e.target.value)} 
+                        placeholder="6281000123456"
+                      />
                     </div>
                   </div>
                 )}
+
+                {/* Inventory Toggle */}
+                {type === 'PRODUCT' && (
+                  <label className="flex items-center gap-2 cursor-pointer select-none py-1">
+                    <input 
+                      type="checkbox" 
+                      className="h-4 w-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer" 
+                      checked={trackInventory} 
+                      onChange={e => setTrackInventory(e.target.checked)} 
+                    />
+                    <span className="text-xs font-semibold text-foreground">{t('Track Inventory Balance for this product', 'تتبع رصيد المخزون لهذا المنتج')}</span>
+                  </label>
+                )}
+
+                {/* Descriptions */}
+                <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Description (English)', 'الوصف (إنجليزي)')}</label>
+                    <textarea 
+                      className="w-full rounded-lg border border-border bg-background p-2.5 text-xs font-medium min-h-20 resize-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20" 
+                      value={descriptionEn} 
+                      onChange={e => setDescriptionEn(e.target.value)} 
+                      placeholder="Detailed item description shown on invoices..."
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Description (Arabic)', 'الوصف (عربي)')}</label>
+                    <textarea 
+                      className="w-full rounded-lg border border-border bg-background p-2.5 text-xs font-medium arabic min-h-20 resize-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20" 
+                      value={descriptionAr} 
+                      onChange={e => setDescriptionAr(e.target.value)} 
+                      dir="rtl"
+                      placeholder="وصف تفصيلي يظهر في الفواتير..."
+                    />
+                  </div>
+                </div>
               </div>
             )}
           </form>
         </div>
 
-        <div className="p-6 border-t border-border bg-card/50 flex gap-3 mt-auto">
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} className="flex-1">
-            {t('Cancel', 'إلغاء')}
-          </Button>
-          <Button type="submit" form="item-form" variant="primary" className="flex-1" disabled={createItem.isPending || updateItem.isPending}>
-            {(createItem.isPending || updateItem.isPending) ? t('Saving...', 'جاري الحفظ...') : t('Save', 'حفظ')}
-          </Button>
+        {/* Sticky Action Footer */}
+        <div className="p-4 px-6 border-t border-border bg-card/60 flex items-center justify-between gap-3 mt-auto">
+          <div className="text-xs text-muted-foreground hidden sm:block">
+            <span className="text-destructive">*</span> {t('indicates required fields', 'تشير إلى حقول إلزامية')}
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto rtl:sm:mr-auto rtl:sm:ml-0">
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm"
+              onClick={() => onOpenChange(false)} 
+              className="h-9 px-4 rounded-lg text-xs font-semibold cursor-pointer flex-1 sm:flex-initial"
+            >
+              {t('Cancel', 'إلغاء')}
+            </Button>
+            <Button 
+              type="submit" 
+              form="catalog-form" 
+              size="sm"
+              className="h-9 px-5 rounded-lg btn-primary shadow-xs text-xs font-semibold cursor-pointer flex-1 sm:flex-initial flex items-center justify-center gap-1.5" 
+              disabled={isSaving}
+            >
+              {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{isSaving ? t('Saving...', 'جاري الحفظ...') : (mode === 'edit' ? t('Save Changes', 'حفظ التعديلات') : t('Save Item', 'حفظ الصنف'))}</span>
+            </Button>
+          </div>
         </div>
       </SheetContent>
     </Sheet>

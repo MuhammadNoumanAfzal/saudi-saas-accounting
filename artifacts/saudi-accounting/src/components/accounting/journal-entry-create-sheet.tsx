@@ -196,7 +196,7 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl p-0 flex flex-col bg-background">
+      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-3xl md:max-w-4xl lg:max-w-5xl p-0 flex flex-col bg-background">
         <SheetHeader className="p-6 border-b border-border bg-card/50">
           <SheetTitle className="text-xl font-bold flex items-center gap-2">
             <FileSpreadsheet className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />

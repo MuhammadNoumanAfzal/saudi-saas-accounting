@@ -5,12 +5,14 @@ import { getErrorMessage } from '@/lib/form-errors';
 import { useCreateAccount } from '@workspace/api-client-react';
 import type { Account } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { customFetch } from '@workspace/api-client-react';
-import { getListAccountsQueryKey } from '@workspace/api-client-react';
+import { customFetch, getListAccountsQueryKey } from '@workspace/api-client-react';
 import { 
-  Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter 
+  Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription 
 } from '@/components/ui/sheet';
-import { Landmark, Save, ShieldCheck } from 'lucide-react';
+import { 
+  Landmark, ShieldCheck, AlertCircle, AlertTriangle, 
+  Layers, FileText, Loader2, CheckCircle2 
+} from 'lucide-react';
 
 interface AccountCreateSheetProps {
   open: boolean;
@@ -27,7 +29,7 @@ export function AccountCreateSheet({
   initialAccount,
   onSuccess,
 }: AccountCreateSheetProps) {
-  const { t } = useTranslation();
+  const { t, isRtl } = useTranslation();
   const queryClient = useQueryClient();
   const createMutation = useCreateAccount();
 
@@ -37,70 +39,117 @@ export function AccountCreateSheet({
   const [type, setType] = useState('EXPENSE');
   const [subtype, setSubtype] = useState('OPERATING_EXPENSE');
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isEditing = Boolean(initialAccount);
 
   useEffect(() => {
-    if (initialAccount) {
-      setCode(initialAccount.code || '');
-      setNameEnglish(initialAccount.nameEnglish || '');
-      setNameArabic(initialAccount.nameArabic || '');
-      setType(initialAccount.type || 'EXPENSE');
-      setSubtype(initialAccount.subtype || 'OPERATING_EXPENSE');
-    } else {
-      setCode('');
-      setNameEnglish('');
-      setNameArabic('');
-      setType('EXPENSE');
-      setSubtype('OPERATING_EXPENSE');
+    if (open) {
+      if (initialAccount) {
+        setCode(initialAccount.code || '');
+        setNameEnglish(initialAccount.nameEnglish || '');
+        setNameArabic(initialAccount.nameArabic || '');
+        setType(initialAccount.type || 'EXPENSE');
+        setSubtype(initialAccount.subtype || 'OPERATING_EXPENSE');
+      } else {
+        setCode('');
+        setNameEnglish('');
+        setNameArabic('');
+        setType('EXPENSE');
+        setSubtype('OPERATING_EXPENSE');
+      }
+      setErrors({});
     }
-    setErrorMsg('');
   }, [initialAccount, open]);
+
+  const validateField = (field: string, val: string) => {
+    const nextErrors = { ...errors };
+
+    if (field === 'code') {
+      if (!val.trim()) {
+        nextErrors.code = t('Account Code is required', 'رمز الحساب مطلوب');
+      } else if (!/^\d{3,8}$/.test(val.trim())) {
+        nextErrors.code = t('Must be 3 to 8 numeric digits (e.g. 50600)', 'يجب أن يكون من 3 إلى 8 أرقام (مثال: 50600)');
+      } else {
+        delete nextErrors.code;
+      }
+    }
+
+    if (field === 'nameArabic') {
+      if (!val.trim()) {
+        nextErrors.nameArabic = t('Arabic name is required', 'اسم الحساب بالعربية مطلوب');
+      } else if (val.trim().length < 2) {
+        nextErrors.nameArabic = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
+      } else {
+        delete nextErrors.nameArabic;
+      }
+    }
+
+    if (field === 'nameEnglish') {
+      if (!val.trim()) {
+        nextErrors.nameEnglish = t('English name is required', 'اسم الحساب بالإنجليزية مطلوب');
+      } else if (val.trim().length < 2) {
+        nextErrors.nameEnglish = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
+      } else {
+        delete nextErrors.nameEnglish;
+      }
+    }
+
+    setErrors(nextErrors);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
+    const newErrors: Record<string, string> = {};
 
-    if (!code || !nameEnglish || !nameArabic) {
-      setErrorMsg(t('All fields marked * are required', 'جميع الحقول المحددة بـ * مطلوبة'));
+    if (!isEditing && (!code.trim() || !/^\d{3,8}$/.test(code.trim()))) {
+      newErrors.code = t('Valid numeric code (3-8 digits) required', 'رمز الحساب يجب أن يتكون من 3-8 أرقام');
+    }
+    if (!nameArabic.trim()) {
+      newErrors.nameArabic = t('Arabic name is required', 'اسم الحساب بالعربية مطلوب');
+    }
+    if (!nameEnglish.trim()) {
+      newErrors.nameEnglish = t('English name is required', 'اسم الحساب بالإنجليزية مطلوب');
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
 
     setSubmitting(true);
-
     try {
       if (isEditing && initialAccount) {
-        await customFetch(`/api/organizations/${orgId}/accounting/accounts/${initialAccount.id}`, {
+        await customFetch(`/api/organizations/${orgId}/accounts/${initialAccount.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            nameEnglish,
-            nameArabic,
-            type,
+            nameEnglish: nameEnglish.trim(),
+            nameArabic: nameArabic.trim(),
             subtype,
           }),
         });
-        showAlert.toast(t('Account Updated Successfully!', 'تم تحديث الحساب بنجاح!'), 'success');
+        showAlert.toast(t('Account updated successfully!', 'تم تحديث الحساب بنجاح!'), 'success');
       } else {
         await createMutation.mutateAsync({
           organizationId: orgId,
           data: {
-            code,
-            nameEnglish,
-            nameArabic,
+            code: code.trim(),
+            nameEnglish: nameEnglish.trim(),
+            nameArabic: nameArabic.trim(),
             type: type as any,
             subtype,
           },
         });
-        showAlert.toast(t('Account Created Successfully!', 'تم إنشاء الحساب بنجاح!'), 'success');
+        showAlert.toast(t('Account created successfully!', 'تم إضافة الحساب بنجاح!'), 'success');
       }
 
-      queryClient.invalidateQueries({ queryKey: getListAccountsQueryKey(orgId) });
+      await queryClient.invalidateQueries({ queryKey: getListAccountsQueryKey(orgId) });
+      onOpenChange(false);
       onSuccess();
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(getErrorMessage(err, t('Failed to save account', 'تعذر حفظ الحساب')));
+      setErrors({ submit: getErrorMessage(err, t('Failed to save account', 'تعذر حفظ الحساب')) });
     } finally {
       setSubmitting(false);
     }
@@ -108,139 +157,211 @@ export function AccountCreateSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-md bg-card border-l border-border p-6 overflow-y-auto">
-        <SheetHeader className="pb-4 border-b border-border">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Landmark className="w-3.5 h-3.5 text-primary" />
-              <span>{t('SOCPA Standard', 'معيار المحاسبة السعودي')}</span>
-            </span>
+      {/* Wide modal container to avoid vertical scrolling */}
+      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl p-0 flex flex-col bg-background">
+        
+        {/* Clean Header with Icon Badge */}
+        <SheetHeader className="p-4 px-6 border-b border-border bg-card/60">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+              <Landmark className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <SheetTitle className="text-lg font-bold tracking-tight text-foreground">
+                  {isEditing ? t('Edit General Ledger Account', 'تعديل حساب دفتر الأستاذ') : t('New Chart of Accounts Entry', 'إضافة حساب جديد بالدليل')}
+                </SheetTitle>
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
+                  <ShieldCheck size={11} /> SOCPA Standard
+                </span>
+              </div>
+              <SheetDescription className="text-xs text-muted-foreground mt-0.5">
+                {t('Configure general ledger account under Saudi SOCPA standardized chart of accounts.', 'قم بإعداد حساب دفتر الأستاذ العام وفق الدليل المحاسبي السعودي المعتمد.')}
+              </SheetDescription>
+            </div>
           </div>
-          <SheetTitle className="text-xl font-black text-foreground">
-            {isEditing ? t('Edit Account', 'تعديل الحساب') : t('Create New Account', 'إضافة حساب جديد')}
-          </SheetTitle>
-          <SheetDescription className="text-xs text-muted-foreground">
-            {t('Configure general ledger account under Saudi SOCPA standardized chart of accounts.', 'قم بإعداد حساب دفتر الأستاذ العام وفق الدليل المحاسبي السعودي المعتمد.')}
-          </SheetDescription>
         </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          {errorMsg && (
-            <div className="p-3 bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 rounded-xl text-xs font-semibold">
-              {errorMsg}
+        {/* Scrollable Form Body with Organized 2-Column Grid */}
+        <div id="account-form-container" className="flex-1 overflow-y-auto p-5 md:p-6 space-y-4">
+          <form id="account-form" onSubmit={handleSubmit} className="space-y-4">
+            
+            {/* Submit-level Error Alert */}
+            {errors.submit && (
+              <div className="p-3 bg-destructive/10 text-destructive rounded-lg text-xs font-semibold border border-destructive/20 flex items-center gap-2">
+                <AlertCircle size={15} className="shrink-0" />
+                <span>{errors.submit}</span>
+              </div>
+            )}
+
+            {/* Validation Alert */}
+            {Object.keys(errors).length > 0 && !errors.submit && (
+              <div className="p-3 bg-destructive/10 text-destructive rounded-lg text-xs font-semibold border border-destructive/20 flex items-center gap-2">
+                <AlertTriangle size={15} className="shrink-0" />
+                <span>{t('Please correct highlighted fields below.', 'يرجى تصحيح الحقول المحددة أدناه.')}</span>
+              </div>
+            )}
+
+            {/* Section 1: Code & Classification */}
+            <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3.5">
+              <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-primary" />
+                <span>{t('Account Classification & Code', 'رمز وتصنيف الحساب')}</span>
+              </span>
+
+              <div className="grid sm:grid-cols-2 gap-3.5">
+                {/* Account Code */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Account Code', 'رمز الحساب')} <span className="text-destructive">*</span></span>
+                    <span className="text-[10px] text-muted-foreground font-normal">{t('Numeric (e.g. 50600)', 'أرقام (مثال: 50600)')}</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={code}
+                    onChange={(e) => { setCode(e.target.value); validateField('code', e.target.value); }}
+                    placeholder="e.g. 50600"
+                    disabled={isEditing}
+                    className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-mono font-semibold transition-colors focus:outline-none focus:ring-1 disabled:opacity-60 ${
+                      errors.code ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                    }`}
+                  />
+                  {errors.code && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.code}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Primary Category */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Primary Account Category', 'نوع الحساب الرئيسي')} <span className="text-destructive">*</span></span>
+                  </label>
+                  <select
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                    disabled={isEditing}
+                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer disabled:opacity-60"
+                  >
+                    <option value="ASSET">{t('ASSET (1xxxx - الأصول)', 'ASSET (1xxxx - الأصول)')}</option>
+                    <option value="LIABILITY">{t('LIABILITY (2xxxx - الخصوم والالتزامات)', 'LIABILITY (2xxxx - الخصوم والالتزامات)')}</option>
+                    <option value="EQUITY">{t('EQUITY (3xxxx - حقوق الملكية ورأس المال)', 'EQUITY (3xxxx - حقوق الملكية ورأس المال)')}</option>
+                    <option value="REVENUE">{t('REVENUE (4xxxx - الإيرادات والمبيعات)', 'REVENUE (4xxxx - الإيرادات والمبيعات)')}</option>
+                    <option value="EXPENSE">{t('EXPENSE (5xxxx - المصروفات التشغيلية)', 'EXPENSE (5xxxx - المصروفات التشغيلية)')}</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Subtype */}
+              <div className="space-y-1 pt-1">
+                <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                  <span>{t('SOCPA Accounting Subtype', 'التصنيف الفرعي في القوائم المالية')}</span>
+                </label>
+                <select
+                  value={subtype}
+                  onChange={(e) => setSubtype(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
+                >
+                  <option value="CASH_EQUIVALENT">{t('Cash & Bank Balances (نقدية وما في حكمها)', 'Cash & Bank Balances (نقدية وما في حكمها)')}</option>
+                  <option value="ACCOUNTS_RECEIVABLE">{t('Accounts Receivable (العملاء والذمم المدينة)', 'Accounts Receivable (العملاء والذمم المدينة)')}</option>
+                  <option value="INVENTORY">{t('Inventory & Stock (المخزون السلعي)', 'Inventory & Stock (المخزون السلعي)')}</option>
+                  <option value="FIXED_ASSET">{t('Property, Plant & Equipment (الأصول الثابتة)', 'Property, Plant & Equipment (الأصول الثابتة)')}</option>
+                  <option value="ACCOUNTS_PAYABLE">{t('Accounts Payable (الموردون والذمم الدائنة)', 'Accounts Payable (الموردون والذمم الدائنة)')}</option>
+                  <option value="VAT_OUTPUT">{t('ZATCA VAT Output Payable (ضريبة المخرجات المستحقة)', 'ZATCA VAT Output Payable (ضريبة المخرجات المستحقة)')}</option>
+                  <option value="VAT_INPUT">{t('ZATCA VAT Input Claimable (ضريبة المدخلات القابلة للاسترداد)', 'ZATCA VAT Input Claimable (ضريبة المدخلات القابلة للاسترداد)')}</option>
+                  <option value="OPERATING_REVENUE">{t('Operating Sales Revenue (إيرادات المبيعات والخدمات)', 'Operating Sales Revenue (إيرادات المبيعات والخدمات)')}</option>
+                  <option value="COST_OF_SALES">{t('Cost of Goods Sold (تكلفة المبيعات والبضاعة)', 'Cost of Goods Sold (تكلفة المبيعات والبضاعة)')}</option>
+                  <option value="OPERATING_EXPENSE">{t('General & Administrative Expense (مصروفات إدارية وتشغيلية)', 'General & Administrative Expense (مصروفات إدارية وتشغيلية)')}</option>
+                </select>
+              </div>
             </div>
-          )}
 
-          <div className="space-y-1">
-            <label className="text-xs font-extrabold text-foreground">
-              {t('Account Code *', 'رمز الحساب *')}
-            </label>
-            <input
-              type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="e.g. 50600"
-              disabled={isEditing}
-              required
-              className="field bg-background h-10 rounded-xl w-full text-xs font-mono font-bold disabled:opacity-60"
-            />
-          </div>
+            {/* Section 2: Bilingual Account Names */}
+            <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3.5">
+              <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-primary" />
+                <span>{t('Bilingual Account Names', 'مسميات الحساب ثنائية اللغة')}</span>
+              </span>
 
-          <div className="space-y-1">
-            <label className="text-xs font-extrabold text-foreground">
-              {t('Arabic Name *', 'اسم الحساب باللغة العربية *')}
-            </label>
-            <input
-              type="text"
-              value={nameArabic}
-              onChange={(e) => setNameArabic(e.target.value)}
-              placeholder="مثال: مصروفات تسويق إلكتروني"
-              required
-              className="field bg-background h-10 rounded-xl w-full text-xs font-semibold"
-            />
-          </div>
+              <div className="grid sm:grid-cols-2 gap-3.5">
+                {/* Arabic Name */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Arabic Account Name', 'اسم الحساب (عربي)')} <span className="text-destructive">*</span></span>
+                  </label>
+                  <input
+                    type="text"
+                    value={nameArabic}
+                    onChange={(e) => { setNameArabic(e.target.value); validateField('nameArabic', e.target.value); }}
+                    dir="rtl"
+                    placeholder="مثال: مصروفات تسويق وإعلانات"
+                    className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold arabic transition-colors focus:outline-none focus:ring-1 ${
+                      errors.nameArabic ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                    }`}
+                  />
+                  {errors.nameArabic && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.nameArabic}</span>
+                    </p>
+                  )}
+                </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-extrabold text-foreground">
-              {t('English Name *', 'اسم الحساب باللغة الإنجليزية *')}
-            </label>
-            <input
-              type="text"
-              value={nameEnglish}
-              onChange={(e) => setNameEnglish(e.target.value)}
-              placeholder="e.g. Digital Marketing Expense"
-              required
-              className="field bg-background h-10 rounded-xl w-full text-xs font-semibold"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs font-extrabold text-foreground">
-              {t('Account Category *', 'نوع الحساب الرئيسي *')}
-            </label>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              className="field bg-background h-10 rounded-xl w-full text-xs font-semibold cursor-pointer"
-            >
-              <option value="ASSET">{t('ASSET (أصول)', 'ASSET (أصول)')}</option>
-              <option value="LIABILITY">{t('LIABILITY (التزامات)', 'LIABILITY (التزامات)')}</option>
-              <option value="EQUITY">{t('EQUITY (حقوق ملكية)', 'EQUITY (حقوق ملكية)')}</option>
-              <option value="REVENUE">{t('REVENUE (إيرادات)', 'REVENUE (إيرادات)')}</option>
-              <option value="EXPENSE">{t('EXPENSE (مصروفات)', 'EXPENSE (مصروفات)')}</option>
-            </select>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs font-extrabold text-foreground">
-              {t('Subtype', 'التصنيف الفرعي')}
-            </label>
-            <select
-              value={subtype}
-              onChange={(e) => setSubtype(e.target.value)}
-              className="field bg-background h-10 rounded-xl w-full text-xs font-semibold cursor-pointer"
-            >
-              <option value="CURRENT_ASSET">CURRENT_ASSET</option>
-              <option value="NON_CURRENT_ASSET">NON_CURRENT_ASSET</option>
-              <option value="CURRENT_LIABILITY">CURRENT_LIABILITY</option>
-              <option value="LONG_TERM_LIABILITY">LONG_TERM_LIABILITY</option>
-              <option value="EQUITY_DIRECT">EQUITY_DIRECT</option>
-              <option value="OPERATING_REVENUE">OPERATING_REVENUE</option>
-              <option value="NON_OPERATING_REVENUE">NON_OPERATING_REVENUE</option>
-              <option value="OPERATING_EXPENSE">OPERATING_EXPENSE</option>
-              <option value="OTHER_EXPENSE">OTHER_EXPENSE</option>
-            </select>
-          </div>
-
-          <div className="pt-3 p-3 rounded-xl bg-muted/40 border border-border text-xs text-muted-foreground space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-foreground">
-              <ShieldCheck size={14} className="text-emerald-500" />
-              <span>{t('SOCPA Compliance Note', 'ملاحظة المعيار المحاسبي')}</span>
+                {/* English Name */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('English Account Name', 'اسم الحساب (إنجليزي)')} <span className="text-destructive">*</span></span>
+                  </label>
+                  <input
+                    type="text"
+                    value={nameEnglish}
+                    onChange={(e) => { setNameEnglish(e.target.value); validateField('nameEnglish', e.target.value); }}
+                    placeholder="e.g. Marketing & Advertising Expense"
+                    className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold transition-colors focus:outline-none focus:ring-1 ${
+                      errors.nameEnglish ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                    }`}
+                  />
+                  {errors.nameEnglish && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.nameEnglish}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
-            <p className="text-[11px] leading-relaxed">
-              {t('New accounts will be registered into the organization general ledger under standard SOCPA structure.', 'سيتم تسجيل الحساب الجديد في دفتر الأستاذ العام وفق الشجرة المعتمدة.')}
-            </p>
-          </div>
+          </form>
+        </div>
 
-          <SheetFooter className="pt-4 border-t border-border flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="rounded-xl text-xs font-bold px-4 cursor-pointer"
+        {/* Sticky Action Footer */}
+        <div className="p-4 px-6 border-t border-border bg-card/60 flex items-center justify-between gap-3 mt-auto">
+          <div className="text-xs text-muted-foreground hidden sm:block">
+            <span className="text-destructive">*</span> {t('indicates required fields', 'تشير إلى حقول إلزامية')}
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto rtl:sm:mr-auto rtl:sm:ml-0">
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm"
+              onClick={() => onOpenChange(false)} 
+              className="h-9 px-4 rounded-lg text-xs font-semibold cursor-pointer flex-1 sm:flex-initial"
             >
               {t('Cancel', 'إلغاء')}
             </Button>
-            <Button
-              type="submit"
+            <Button 
+              type="submit" 
+              form="account-form" 
+              size="sm"
+              className="h-9 px-5 rounded-lg btn-primary shadow-xs text-xs font-semibold cursor-pointer flex-1 sm:flex-initial flex items-center justify-center gap-1.5" 
               disabled={submitting}
-              className="btn-primary rounded-xl text-xs font-bold px-5 gap-1.5 cursor-pointer"
             >
-              <Save size={14} />
-              <span>{submitting ? t('Saving...', 'جاري الحفظ...') : t('Save Account', 'حفظ الحساب')}</span>
+              {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{submitting ? t('Saving...', 'جاري الحفظ...') : (isEditing ? t('Save Changes', 'حفظ التعديلات') : t('Create Account', 'إضافة الحساب'))}</span>
             </Button>
-          </SheetFooter>
-        </form>
+          </div>
+        </div>
       </SheetContent>
     </Sheet>
   );
