@@ -85,35 +85,34 @@ export function JournalEntryDetail({ entryId }: JournalEntryDetailProps) {
       </div>
 
       {/* Screen Top Bar */}
-      <div className="flex items-center justify-between gap-4 print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden bg-card/70 backdrop-blur-md p-4 rounded-2xl border border-border shadow-xs">
         <div className="flex items-center gap-3">
           <Button
             variant="secondary"
             onClick={() => setLocation('/accounting/journal-entries')}
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800"
+            className="gap-2 text-xs py-2 px-3 font-semibold cursor-pointer"
           >
-            {isRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+            {isRtl ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
+            <span>{t('Back to Entries', 'العودة للقيود')}</span>
           </Button>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 font-mono">{entry.entryNumber}</h1>
-              <span className="text-xs px-3 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <CheckCircle2 className="w-3.5 h-3.5 inline-block mr-1 rtl:ml-1 rtl:mr-0" />
-                {entry.status}
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {isRtl ? 'تاريخ الترحيل:' : 'Posting Date:'} {new Date((entry as any).postingDate || entry.entryDate).toLocaleDateString(isRtl ? 'ar-SA' : 'en-US')}
-            </p>
+          <span className="text-muted-foreground/40 font-light">|</span>
+          <div className="flex items-center gap-2">
+            <FileSpreadsheet size={18} className="text-primary" />
+            <span className="font-mono font-bold text-foreground text-sm">{entry.entryNumber}</span>
+            <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{entry.status}</span>
+            </span>
           </div>
         </div>
 
         <Button
           onClick={() => window.print()}
-          className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-xs"
+          variant="secondary"
+          className="text-xs py-2 px-4 gap-1.5 font-semibold cursor-pointer hover:bg-primary/10 hover:text-primary transition-colors"
         >
           <Printer className="w-4 h-4" />
-          {isRtl ? 'طباعة سند القيد (Print)' : 'Print Voucher'}
+          <span>{isRtl ? 'طباعة سند القيد (Print)' : 'Print Voucher'}</span>
         </Button>
       </div>
 

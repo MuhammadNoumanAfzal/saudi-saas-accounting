@@ -25,9 +25,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { 
-  ArrowLeft, ArrowRight, Building2, User, MoreVertical, Edit, Phone, Mail, MapPin, Power, Trash2,
+  ArrowLeft, ArrowRight, Building2, User, MoreVertical, MoreHorizontal, Edit, Phone, Mail, MapPin, Power, Trash2,
   TrendingUp, Clock, AlertCircle, Plus, Receipt, FileText, Info, CheckCircle2, ChevronDown, ChevronUp, ExternalLink,
-  LayoutDashboard, Users, FolderArchive, Wallet
+  LayoutDashboard, Users, FolderArchive, Wallet, ArrowLeftRight
 } from 'lucide-react';
 import { OverviewTab } from './tabs/overview-tab';
 import { ContactsTab } from './tabs/contacts-tab';
@@ -340,35 +340,41 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="h-8.5 w-8.5 p-0 rounded-lg border border-border bg-card hover:bg-muted text-foreground cursor-pointer shrink-0 flex items-center justify-center"
+                className="h-8.5 w-8.5 p-0 rounded-lg border border-border bg-card hover:bg-muted text-foreground cursor-pointer shrink-0 flex items-center justify-center shadow-xs"
+                title={t('More Options', 'خيارات إضافية')}
               >
-                <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                <MoreHorizontal className="w-4 h-4 text-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-48">
+            <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-52 p-1 rounded-xl shadow-md border border-border">
               {!isAlsoOpposite && (
-                <DropdownMenuItem onClick={handleAddOppositeRole}>
-                  {isCustomer ? t('Add as Supplier', 'إضافة كمورد') : t('Add as Customer', 'إضافة كعميل')}
+                <DropdownMenuItem onClick={handleAddOppositeRole} className="cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg">
+                  <ArrowLeftRight className="w-4 h-4 text-primary" />
+                  <span>{isCustomer ? t('Add as Supplier', 'إضافة كمورد') : t('Add as Customer', 'إضافة كعميل')}</span>
                 </DropdownMenuItem>
               )}
               {isAlsoOpposite && (
-                <DropdownMenuItem onClick={() => setLocation(`/finance/${isCustomer ? 'suppliers' : 'customers'}/${id}`)}>
-                  {isCustomer ? t('View Supplier Profile', 'عرض ملف المورد') : t('View Customer Profile', 'عرض ملف العميل')}
+                <DropdownMenuItem onClick={() => setLocation(`/finance/${isCustomer ? 'suppliers' : 'customers'}/${id}`)} className="cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg">
+                  <ExternalLink className="w-4 h-4 text-primary" />
+                  <span>{isCustomer ? t('View Supplier Profile', 'عرض ملف المورد') : t('View Customer Profile', 'عرض ملف العميل')}</span>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem 
                 onClick={handleToggleStatus}
                 disabled={updateStatus.isPending}
-                className={data.status === 'active' ? "text-muted-foreground" : "text-emerald-600 focus:text-emerald-600 focus:bg-emerald-500/10"}
+                className={`cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg ${
+                  data.status === 'active' ? "text-muted-foreground hover:text-foreground" : "text-emerald-600 focus:text-emerald-600 focus:bg-emerald-500/10"
+                }`}
               >
-                {data.status === 'active' ? t('Deactivate', 'إلغاء التنشيط') : t('Activate', 'تنشيط')}
+                <Power className="w-4 h-4" />
+                <span>{data.status === 'active' ? t('Deactivate', 'إلغاء التنشيط') : t('Activate', 'تنشيط')}</span>
               </DropdownMenuItem>
               <DropdownMenuItem 
                 onClick={handleDeleteParty}
-                className="text-destructive focus:text-destructive focus:bg-destructive/10 font-medium"
+                className="cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg text-destructive focus:text-destructive focus:bg-destructive/10"
               >
-                <Trash2 size={14} className="me-2" />
-                {t('Delete Record', 'حذف السجل')}
+                <Trash2 className="w-4 h-4" />
+                <span>{t('Delete Record', 'حذف السجل')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -423,8 +429,8 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
         </div>
       </div>
 
-      {/* Clean Tabs Navigation with Icons */}
-      <Tabs defaultValue="overview" className="w-full">
+      {/* Clean Tabs Navigation with proper bottom spacing */}
+      <Tabs defaultValue="overview" className="w-full space-y-3.5">
         <div className="bg-card border border-border p-1 rounded-xl shadow-xs overflow-x-auto">
           <TabsList className="bg-transparent h-9 p-0 space-x-1 rtl:space-x-reverse border-0 overflow-x-auto overflow-y-hidden flex-nowrap w-full justify-start rounded-none">
             <TabsTrigger 

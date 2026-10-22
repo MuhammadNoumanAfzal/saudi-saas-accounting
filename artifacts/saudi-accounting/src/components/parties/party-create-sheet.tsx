@@ -14,8 +14,10 @@ import {
 import { useDebounce } from '@/hooks/use-debounce';
 import { queryClient } from '@/lib/queryClient';
 import { getErrorMessage } from '@/lib/form-errors';
-import { X, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
-import * as z from 'zod';
+import { 
+  X, ChevronDown, ChevronUp, AlertTriangle, AlertCircle, CheckCircle2, 
+  Building2, User, Users, Mail, Phone, ShieldCheck, FileText, Loader2, MapPin
+} from 'lucide-react';
 
 export function PartyCreateSheet({ 
   open, 
@@ -140,6 +142,73 @@ export function PartyCreateSheet({
     }
   }, [open]);
 
+  // Live validator for specific fields
+  const validateField = (field: string, val: string) => {
+    const nextErrors = { ...errors };
+
+    if (field === 'nameEn') {
+      if (!val.trim()) {
+        nextErrors.nameEn = t('Business Name (English) is required', 'اسم المنشأة باللغة الإنجليزية مطلوب');
+      } else if (val.trim().length < 2) {
+        nextErrors.nameEn = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
+      } else {
+        delete nextErrors.nameEn;
+      }
+    }
+
+    if (field === 'nameAr') {
+      if (!val.trim()) {
+        nextErrors.nameAr = t('Business Name (Arabic) is required', 'اسم المنشأة باللغة العربية مطلوب');
+      } else if (val.trim().length < 2) {
+        nextErrors.nameAr = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
+      } else {
+        delete nextErrors.nameAr;
+      }
+    }
+
+    if (field === 'email') {
+      if (!val.trim()) {
+        nextErrors.email = t('Email address is required', 'البريد الإلكتروني مطلوب');
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim())) {
+        nextErrors.email = t('Enter a valid email address (e.g. name@domain.com)', 'أدخل بريد إلكتروني صالح (مثال: name@domain.com)');
+      } else {
+        delete nextErrors.email;
+      }
+    }
+
+    if (field === 'phone') {
+      if (!val.trim()) {
+        nextErrors.phone = t('Phone number is required', 'رقم الهاتف مطلوب');
+      } else if (val.trim().length < 7) {
+        nextErrors.phone = t('Phone must be at least 7 digits', 'رقم الهاتف يجب أن يتكون من 7 أرقام على الأقل');
+      } else {
+        delete nextErrors.phone;
+      }
+    }
+
+    if (field === 'vatNumber') {
+      const v = val.trim();
+      if (vatRegistered && !v) {
+        nextErrors.vatNumber = t('VAT number is required when VAT registered', 'الرقم الضريبي مطلوب');
+      } else if (v && !/^3\d{13}3$/.test(v)) {
+        nextErrors.vatNumber = t('Must be exactly 15 digits starting and ending with 3 (e.g. 310123456780003)', 'يجب أن يتكون من 15 رقماً يبدأ وينتهي بـ 3');
+      } else {
+        delete nextErrors.vatNumber;
+      }
+    }
+
+    if (field === 'crNumber') {
+      const c = val.trim();
+      if (c && !/^\d{10}$/.test(c)) {
+        nextErrors.crNumber = t('Saudi CR number must be exactly 10 digits', 'رقم السجل التجاري يجب أن يتكون من 10 أرقام بالضبط');
+      } else {
+        delete nextErrors.crNumber;
+      }
+    }
+
+    setErrors(nextErrors);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -154,13 +223,13 @@ export function PartyCreateSheet({
       if (!finalNameEn) {
         newErrors.nameEn = t('Business Name (English) is required', 'اسم المنشأة باللغة الإنجليزية مطلوب');
       } else if (finalNameEn.length < 2) {
-        newErrors.nameEn = t('Business Name (English) must be at least 2 characters', 'اسم المنشأة باللغة الإنجليزية يجب أن يكون حرفين على الأقل');
+        newErrors.nameEn = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
       }
 
       if (!finalNameAr) {
         newErrors.nameAr = t('Business Name (Arabic) is required', 'اسم المنشأة باللغة العربية مطلوب');
       } else if (finalNameAr.length < 2) {
-        newErrors.nameAr = t('Business Name (Arabic) must be at least 2 characters', 'اسم المنشأة باللغة العربية يجب أن يكون حرفين على الأقل');
+        newErrors.nameAr = t('At least 2 characters required', 'يجب إدخال حرفين على الأقل');
       }
     } else {
       if (!firstName.trim()) {
@@ -178,31 +247,31 @@ export function PartyCreateSheet({
       }
     }
 
-    // Email validation (mandatory)
+    // Email validation
     if (!trimmedEmail) {
       newErrors.email = t('Email address is required', 'البريد الإلكتروني مطلوب');
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      newErrors.email = t('Please enter a valid email address', 'يرجى أدخال بريد إلكتروني صحيح');
+      newErrors.email = t('Enter a valid email address (e.g. name@domain.com)', 'أدخل بريد إلكتروني صالح (مثال: name@domain.com)');
     }
 
-    // Phone validation (mandatory)
+    // Phone validation
     if (!trimmedPhone) {
       newErrors.phone = t('Phone number is required', 'رقم الهاتف مطلوب');
     } else if (trimmedPhone.length < 7) {
-      newErrors.phone = t('Phone number must be at least 7 digits', 'رقم الهاتف يجب أن يكون 7 أرقام على الأقل');
+      newErrors.phone = t('Phone must be at least 7 digits', 'رقم الهاتف يجب أن يتكون من 7 أرقام على الأقل');
     }
     
-    // VAT Number: If checked, must be trimmed and exactly 15 digits starting and ending with 3
+    // VAT Number
     if (vatRegistered) {
       const trimmedVat = vatNumber.trim();
       if (!trimmedVat) {
-        newErrors.vatNumber = t('VAT registration number is required when VAT registered', 'الرقم الضريبي مطلوب للمنشآت المسجلة ضريبياً');
+        newErrors.vatNumber = t('VAT number is required when VAT registered', 'الرقم الضريبي مطلوب');
       } else if (!/^3\d{13}3$/.test(trimmedVat)) {
         newErrors.vatNumber = t('ZATCA VAT number must be 15 digits starting and ending with 3 (e.g. 310123456780003)', 'الرقم الضريبي ZATCA يجب أن يتكون من 15 رقماً يبدأ وينتهي بـ 3');
       }
     }
 
-    // Commercial Registration (CR): If provided, must be 10 numeric digits
+    // Commercial Registration (CR)
     if (crNumber.trim()) {
       const trimmedCr = crNumber.trim();
       if (!/^\d{10}$/.test(trimmedCr)) {
@@ -252,31 +321,23 @@ export function PartyCreateSheet({
       organizationId: orgId,
       data: payload as any
     }, {
-      onSuccess: (data) => {
-        const queryKey = isCustomer ? getGetCustomersQueryKey(orgId) : getGetSuppliersQueryKey(orgId);
-        queryClient.invalidateQueries({ queryKey });
-        queryClient.setQueriesData({ queryKey: [isCustomer ? 'customers' : 'suppliers'] }, (oldData: any) => {
-          if (!oldData) return oldData;
-          const items = oldData.items || [];
-          return {
-            ...oldData,
-            items: [data, ...items.filter((i: any) => i.id !== data.id)],
-            summary: {
-              ...oldData.summary,
-              total: Math.max(1, items.length + 1),
-              active: Math.max(1, items.length + 1),
-            }
-          };
-        });
-
+      onSuccess: (res: any) => {
+        showAlert.success(
+          isCustomer ? t('Customer Created Successfully!', 'تم إنشاء العميل بنجاح!') : t('Supplier Created Successfully!', 'تم إنشاء المورد بنجاح!'),
+          isCustomer ? t('Customer directory record is active and ready for invoices.', 'سجل العميل نشط وجاهز للفواتير.') : t('Supplier directory record is active and ready for bills.', 'سجل المورد نشط وجاهز لفواتير المشتريات.')
+        );
+        
+        if (isCustomer) {
+          queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey(orgId) });
+        } else {
+          queryClient.invalidateQueries({ queryKey: getGetSuppliersQueryKey(orgId) });
+        }
         queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey(orgId) });
 
-        showAlert.toast(
-          isCustomer ? t('Customer Created Successfully!', 'تم إضافة العميل بنجاح!') : t('Supplier Created Successfully!', 'تم إضافة المورد بنجاح!'),
-          'success'
-        );
         onOpenChange(false);
-        onSuccess(data.id);
+        if (onSuccess && res?.id) {
+          onSuccess(res.id);
+        }
       },
       onError: (err: any) => {
         setErrors({ submit: getErrorMessage(err, t('Something went wrong', 'حدث خطأ ما')) });
@@ -286,266 +347,437 @@ export function PartyCreateSheet({
     });
   };
 
+  const isSaving = createCustomer.isPending || createSupplier.isPending;
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-md md:max-w-lg p-0 flex flex-col bg-background">
-        <SheetHeader className="p-6 border-b border-border bg-card/50">
-          <SheetTitle className="text-xl font-bold">
-            {isCustomer ? t('New Customer', 'عميل جديد') : t('New Supplier', 'مورد جديد')}
-          </SheetTitle>
-          <SheetDescription>
-            {isCustomer 
-              ? t('Create a new customer profile.', 'إنشاء ملف عميل جديد.') 
-              : t('Create a new supplier profile.', 'إنشاء ملف مورد جديد.')}
-          </SheetDescription>
+      {/* Increased width to sm:max-w-2xl md:max-w-3xl lg:max-w-4xl so no excessive vertical scrolling happens */}
+      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl p-0 flex flex-col bg-background">
+        
+        {/* Clean Header with Icon Badge */}
+        <SheetHeader className="p-4 px-6 border-b border-border bg-card/60">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+              {isCustomer ? <Users className="w-5 h-5" /> : <Building2 className="w-5 h-5" />}
+            </div>
+            <div>
+              <SheetTitle className="text-lg font-bold tracking-tight text-foreground">
+                {isCustomer ? t('New Customer', 'عميل جديد') : t('New Supplier', 'مورد جديد')}
+              </SheetTitle>
+              <SheetDescription className="text-xs text-muted-foreground mt-0.5">
+                {isCustomer 
+                  ? t('Create a new customer profile with ZATCA tax and contact details.', 'إنشاء ملف عميل جديد مع البيانات الضريبية والاتصال.') 
+                  : t('Create a new supplier profile with tax and vendor billing details.', 'إنشاء ملف مورد جديد مع البيانات الضريبية ومعلومات السداد.')}
+              </SheetDescription>
+            </div>
+          </div>
         </SheetHeader>
 
-        <div id="party-form-container" className="flex-1 overflow-y-auto p-6 scrollbar-hide">
-          <form id="party-form" onSubmit={handleSubmit} className="space-y-5">
+        {/* Scrollable Form Body with Organized 2-Column Grid */}
+        <div id="party-form-container" className="flex-1 overflow-y-auto p-5 md:p-6 space-y-4">
+          <form id="party-form" onSubmit={handleSubmit} className="space-y-4">
+            
+            {/* Submit-level Error Alert */}
             {errors.submit && (
-              <div className="p-3 bg-red-500/10 text-red-500 dark:text-red-400 rounded-lg text-sm border border-red-500/20 font-medium">
-                {errors.submit}
+              <div className="p-3 bg-destructive/10 text-destructive rounded-lg text-xs font-semibold border border-destructive/20 flex items-center gap-2">
+                <AlertCircle size={15} className="shrink-0" />
+                <span>{errors.submit}</span>
               </div>
             )}
 
+            {/* Validation Summary Alert */}
             {Object.keys(errors).length > 0 && !errors.submit && (
-              <div className="p-3 bg-red-500/10 text-red-500 dark:text-red-400 rounded-lg text-sm border border-red-500/20 font-medium flex gap-2 items-center">
-                <AlertTriangle size={16} className="shrink-0" />
-                <span>{t('Please correct mandatory fields marked below.', 'يرجى تصحيح الحقول الإلزامية المحددة أدناه.')}</span>
+              <div className="p-3 bg-destructive/10 text-destructive rounded-lg text-xs font-semibold border border-destructive/20 flex items-center gap-2">
+                <AlertTriangle size={15} className="shrink-0" />
+                <span>{t('Please correct the highlighted fields below before saving.', 'يرجى تصحيح الحقول المحددة باللون الأحمر أدناه قبل الحفظ.')}</span>
               </div>
             )}
 
+            {/* Duplicate Warning Alert */}
             {duplicateWarning && (
-              <div className="p-3 bg-amber-500/10 text-amber-600 dark:text-amber-500 rounded-lg text-sm border border-amber-500/20 font-medium flex gap-2 items-start">
-                <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+              <div className="p-3 bg-amber-500/10 text-amber-700 dark:text-amber-400 rounded-lg text-xs font-semibold border border-amber-500/20 flex items-start gap-2">
+                <AlertTriangle size={15} className="shrink-0 mt-0.5 text-amber-600" />
                 <span>{duplicateWarning}</span>
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-muted-foreground uppercase">{t('Party Type', 'نوع الطرف')} <span className="text-red-500">*</span></label>
-              <div className="flex bg-muted/50 p-1 rounded-xl">
-                <button type="button" onClick={() => setType('organization')} className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-colors ${type === 'organization' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-                  {t('Organization', 'منشأة')}
-                </button>
-                <button type="button" onClick={() => setType('individual')} className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-colors ${type === 'individual' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-                  {t('Individual', 'فرد')}
-                </button>
-              </div>
-            </div>
-
-            {type === 'organization' ? (
-              <>
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Business Name (English)', 'اسم المنشأة (إنجليزي)')} <span className="text-red-500">*</span></label>
-                  <input 
-                    className={`field ${errors.nameEn ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                    value={nameEn} 
-                    onChange={e => { setNameEn(e.target.value); if (errors.nameEn) setErrors(prev => ({ ...prev, nameEn: '' })); }} 
-                    placeholder="e.g. Al-Riyadh Technology Co."
-                  />
-                  {errors.nameEn && <p className="text-xs font-medium text-red-500">{errors.nameEn}</p>}
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Business Name (Arabic)', 'اسم المنشأة (عربي)')} <span className="text-red-500">*</span></label>
-                  <input 
-                    className={`field arabic ${errors.nameAr ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                    value={nameAr} 
-                    onChange={e => { setNameAr(e.target.value); if (errors.nameAr) setErrors(prev => ({ ...prev, nameAr: '' })); }} 
-                    dir="rtl" 
-                    placeholder="مثال: شركة تقنية الرياض"
-                  />
-                  {errors.nameAr && <p className="text-xs font-medium text-red-500">{errors.nameAr}</p>}
-                </div>
-              </>
-            ) : (
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('First Name', 'الاسم الأول')} <span className="text-red-500">*</span></label>
-                  <input 
-                    className={`field ${errors.firstName ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                    value={firstName} 
-                    onChange={e => { setFirstName(e.target.value); if (errors.firstName) setErrors(prev => ({ ...prev, firstName: '' })); }} 
-                  />
-                  {errors.firstName && <p className="text-xs font-medium text-red-500">{errors.firstName}</p>}
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Last Name', 'اسم العائلة')} <span className="text-red-500">*</span></label>
-                  <input 
-                    className={`field ${errors.lastName ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                    value={lastName} 
-                    onChange={e => { setLastName(e.target.value); if (errors.lastName) setErrors(prev => ({ ...prev, lastName: '' })); }} 
-                  />
-                  {errors.lastName && <p className="text-xs font-medium text-red-500">{errors.lastName}</p>}
-                </div>
-                <div className="col-span-2 space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Arabic Name', 'الاسم بالعربي')} <span className="text-red-500">*</span></label>
-                  <input 
-                    className={`field arabic ${errors.arabicName ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                    value={arabicName} 
-                    onChange={e => { setArabicName(e.target.value); if (errors.arabicName) setErrors(prev => ({ ...prev, arabicName: '' })); }} 
-                    dir="rtl" 
-                  />
-                  {errors.arabicName && <p className="text-xs font-medium text-red-500">{errors.arabicName}</p>}
+            {/* Section 1: Entity Information */}
+            <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-primary" />
+                  <span>{t('Entity Type & Profile', 'نوع الكيان والبيانات الأساسية')}</span>
+                </span>
+                
+                {/* Segmented Party Type Control */}
+                <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+                  <button 
+                    type="button" 
+                    onClick={() => setType('organization')} 
+                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                      type === 'organization' ? 'bg-background shadow-xs text-foreground font-bold' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Building2 size={13} />
+                    <span>{t('Organization', 'منشأة')}</span>
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={() => setType('individual')} 
+                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                      type === 'individual' ? 'bg-background shadow-xs text-foreground font-bold' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <User size={13} />
+                    <span>{t('Individual', 'فرد')}</span>
+                  </button>
                 </div>
               </div>
-            )}
 
-            <div className="pt-2 border-t border-border">
-              <label className="flex items-center gap-2 mb-3 cursor-pointer">
-                <input type="checkbox" className="h-4 w-4 rounded border-border" checked={vatRegistered} onChange={e => setVatRegistered(e.target.checked)} />
-                <span className="text-sm font-semibold">{t('VAT Registered', 'مسجل في ضريبة القيمة المضافة')}</span>
-              </label>
-              
-              {vatRegistered && (
-                <div className="space-y-1.5 mb-4 fade-up">
-                  <label className="text-sm font-semibold">{t('VAT Registration Number', 'الرقم الضريبي')} <span className="text-red-500">*</span></label>
-                  <input 
-                    className={`field ${errors.vatNumber ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                    value={vatNumber} 
-                    onChange={e => { setVatNumber(e.target.value); if (errors.vatNumber) setErrors(prev => ({ ...prev, vatNumber: '' })); }} 
-                    placeholder="310123456780003" 
-                  />
-                  {errors.vatNumber ? (
-                    <p className="text-xs font-medium text-red-500">{errors.vatNumber}</p>
-                  ) : /^3\d{13}3$/.test(vatNumber.trim()) ? (
-                    <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">{t('Valid ZATCA 15-digit TIN format', 'صيغة الرقم الضريبي ZATCA صحيحة (15 رقم)')}</p>
-                  ) : null}
+              {type === 'organization' ? (
+                <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                  {/* Business Name (English) */}
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{t('Business Name (English)', 'اسم المنشأة (إنجليزي)')} <span className="text-destructive">*</span></span>
+                    </label>
+                    <input 
+                      className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold transition-colors focus:outline-none focus:ring-1 ${
+                        errors.nameEn ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                      }`} 
+                      value={nameEn} 
+                      onChange={e => { setNameEn(e.target.value); validateField('nameEn', e.target.value); }} 
+                      placeholder="e.g. Al-Riyadh Technology Co."
+                    />
+                    {errors.nameEn && (
+                      <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                        <AlertCircle size={12} />
+                        <span>{errors.nameEn}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Business Name (Arabic) */}
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{t('Business Name (Arabic)', 'اسم المنشأة (عربي)')} <span className="text-destructive">*</span></span>
+                    </label>
+                    <input 
+                      className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold arabic transition-colors focus:outline-none focus:ring-1 ${
+                        errors.nameAr ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                      }`} 
+                      value={nameAr} 
+                      onChange={e => { setNameAr(e.target.value); validateField('nameAr', e.target.value); }} 
+                      dir="rtl" 
+                      placeholder="مثال: شركة تقنية الرياض المحدودة"
+                    />
+                    {errors.nameAr && (
+                      <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                        <AlertCircle size={12} />
+                        <span>{errors.nameAr}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-3 gap-3 pt-1">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">
+                      {t('First Name', 'الاسم الأول')} <span className="text-destructive">*</span>
+                    </label>
+                    <input 
+                      className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold focus:outline-none focus:ring-1 ${
+                        errors.firstName ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                      }`} 
+                      value={firstName} 
+                      onChange={e => { setFirstName(e.target.value); if (errors.firstName) setErrors(prev => ({ ...prev, firstName: '' })); }} 
+                      placeholder="e.g. Abdullah"
+                    />
+                    {errors.firstName && <p className="text-[11px] font-medium text-destructive mt-0.5">{errors.firstName}</p>}
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">
+                      {t('Last Name', 'اسم العائلة')} <span className="text-destructive">*</span>
+                    </label>
+                    <input 
+                      className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold focus:outline-none focus:ring-1 ${
+                        errors.lastName ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                      }`} 
+                      value={lastName} 
+                      onChange={e => { setLastName(e.target.value); if (errors.lastName) setErrors(prev => ({ ...prev, lastName: '' })); }} 
+                      placeholder="e.g. Al-Otaibi"
+                    />
+                    {errors.lastName && <p className="text-[11px] font-medium text-destructive mt-0.5">{errors.lastName}</p>}
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">
+                      {t('Arabic Name', 'الاسم بالعربي')} <span className="text-destructive">*</span>
+                    </label>
+                    <input 
+                      className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-semibold arabic focus:outline-none focus:ring-1 ${
+                        errors.arabicName ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                      }`} 
+                      value={arabicName} 
+                      onChange={e => { setArabicName(e.target.value); if (errors.arabicName) setErrors(prev => ({ ...prev, arabicName: '' })); }} 
+                      dir="rtl" 
+                      placeholder="عبدالله العتيبي"
+                    />
+                    {errors.arabicName && <p className="text-[11px] font-medium text-destructive mt-0.5">{errors.arabicName}</p>}
+                  </div>
                 </div>
               )}
+            </div>
 
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Commercial Registration Number', 'رقم السجل التجاري (CR)')}</label>
-                <input 
-                  className={`field ${errors.crNumber ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                  value={crNumber} 
-                  onChange={e => { setCrNumber(e.target.value); if (errors.crNumber) setErrors(prev => ({ ...prev, crNumber: '' })); }} 
-                  placeholder="1010123456"
-                />
-                {errors.crNumber && <p className="text-xs font-medium text-red-500">{errors.crNumber}</p>}
+            {/* Section 2: Tax & Legal Compliance (ZATCA VAT & CR) in 2 columns */}
+            <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3">
+              <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                <span>{t('Tax & Commercial Registration', 'الضريبة والسجل التجاري')}</span>
+              </span>
+
+              <div className="grid sm:grid-cols-2 gap-3.5 items-start">
+                {/* VAT Registration Block */}
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 cursor-pointer select-none py-1">
+                    <input 
+                      type="checkbox" 
+                      className="h-4 w-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer" 
+                      checked={vatRegistered} 
+                      onChange={e => { 
+                        setVatRegistered(e.target.checked); 
+                        if (!e.target.checked) setErrors(prev => ({ ...prev, vatNumber: '' })); 
+                      }} 
+                    />
+                    <span className="text-xs font-semibold text-foreground">{t('VAT Registered Entity', 'منشأة مسجلة ضريبياً')}</span>
+                  </label>
+                  
+                  {vatRegistered ? (
+                    <div className="space-y-1 fade-up">
+                      <input 
+                        className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-mono font-semibold focus:outline-none focus:ring-1 ${
+                          errors.vatNumber ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                        }`} 
+                        value={vatNumber} 
+                        maxLength={15}
+                        onChange={e => { 
+                          setVatNumber(e.target.value); 
+                          validateField('vatNumber', e.target.value); 
+                        }} 
+                        placeholder="310123456780003" 
+                      />
+                      {errors.vatNumber ? (
+                        <p className="text-[11px] font-medium text-destructive flex items-center gap-1">
+                          <AlertCircle size={12} />
+                          <span>{errors.vatNumber}</span>
+                        </p>
+                      ) : /^3\d{13}3$/.test(vatNumber.trim()) ? (
+                        <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                          <CheckCircle2 size={12} />
+                          <span>{t('Valid ZATCA 15-digit TIN format', 'صيغة الرقم الضريبي 15 رقم صحيحة')}</span>
+                        </p>
+                      ) : (
+                        <p className="text-[10px] text-muted-foreground">{t('15 digits starting and ending with 3', '15 رقماً تبدأ وتنتهي بـ 3')}</p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-muted-foreground italic">{t('Check if customer is VAT-registered in KSA', 'حدد الخيار إذا كان العميل مسجلاً في ضريبة القيمة المضافة')}</p>
+                  )}
+                </div>
+
+                {/* Commercial Registration (CR) */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>{t('Commercial Registration (CR)', 'السجل التجاري')}</span>
+                    <span className="text-[10px] text-muted-foreground font-normal">{t('10 digits', '10 أرقام')}</span>
+                  </label>
+                  <input 
+                    className={`h-9 w-full rounded-lg border bg-background px-3 text-xs font-mono font-semibold focus:outline-none focus:ring-1 ${
+                      errors.crNumber ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                    }`} 
+                    value={crNumber} 
+                    maxLength={10}
+                    onChange={e => { setCrNumber(e.target.value); validateField('crNumber', e.target.value); }} 
+                    placeholder="1010123456"
+                  />
+                  {errors.crNumber ? (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.crNumber}</span>
+                    </p>
+                  ) : /^\d{10}$/.test(crNumber.trim()) ? (
+                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                      <CheckCircle2 size={12} />
+                      <span>{t('Valid 10-digit Saudi CR format', 'رقم السجل التجاري صالح (10 أرقام)')}</span>
+                    </p>
+                  ) : null}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border">
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Email', 'البريد الإلكتروني')} <span className="text-red-500">*</span></label>
-                <input 
-                  type="email" 
-                  className={`field ${errors.email ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                  value={email} 
-                  onChange={e => { setEmail(e.target.value); if (errors.email) setErrors(prev => ({ ...prev, email: '' })); }} 
-                  placeholder="name@domain.com"
-                />
-                {errors.email && <p className="text-xs font-medium text-red-500">{errors.email}</p>}
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Phone', 'رقم الهاتف')} <span className="text-red-500">*</span></label>
-                <input 
-                  type="tel" 
-                  className={`field ${errors.phone ? 'border-red-500 bg-red-500/5 focus:ring-red-500/20' : ''}`} 
-                  value={phone} 
-                  onChange={e => { setPhone(e.target.value); if (errors.phone) setErrors(prev => ({ ...prev, phone: '' })); }} 
-                  placeholder="0501234567"
-                />
-                {errors.phone && <p className="text-xs font-medium text-red-500">{errors.phone}</p>}
-              </div>
-              <div className="col-span-2 space-y-1.5">
-                <label className="text-sm font-semibold">{t('City', 'City')}</label>
-                <input className="field" value={city} onChange={e => setCity(e.target.value)} placeholder="Riyadh" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Building Number', 'Building Number')}</label>
-                <input className="field" value={buildingNumber} onChange={e => setBuildingNumber(e.target.value)} placeholder="1234" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Street', 'Street')}</label>
-                <input className="field" value={street} onChange={e => setStreet(e.target.value)} placeholder="King Fahd Road" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('District', 'District')}</label>
-                <input className="field" value={district} onChange={e => setDistrict(e.target.value)} placeholder="Al Olaya" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold">{t('Postal Code', 'Postal Code')}</label>
-                <input className="field" value={postalCode} onChange={e => setPostalCode(e.target.value)} placeholder="12211" />
+            {/* Section 3: Contact & Primary Location in 2-column grid */}
+            <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3">
+              <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-primary" />
+                <span>{t('Contact & Address', 'بيانات التواصل والعنوان')}</span>
+              </span>
+
+              <div className="grid sm:grid-cols-2 gap-3.5">
+                {/* Email */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground">
+                    {t('Email Address', 'البريد الإلكتروني')} <span className="text-destructive">*</span>
+                  </label>
+                  <div className="relative">
+                    <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground rtl:left-auto rtl:right-3 pointer-events-none" />
+                    <input 
+                      type="email" 
+                      className={`h-9 w-full rounded-lg border bg-background pl-8.5 pr-3 rtl:pl-3 rtl:pr-8.5 text-xs font-semibold focus:outline-none focus:ring-1 ${
+                        errors.email ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                      }`} 
+                      value={email} 
+                      onChange={e => { setEmail(e.target.value); validateField('email', e.target.value); }} 
+                      placeholder="billing@company.com"
+                    />
+                  </div>
+                  {errors.email && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.email}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Phone */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground">
+                    {t('Phone Number', 'رقم الهاتف')} <span className="text-destructive">*</span>
+                  </label>
+                  <div className="relative">
+                    <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground rtl:left-auto rtl:right-3 pointer-events-none" />
+                    <input 
+                      type="tel" 
+                      className={`h-9 w-full rounded-lg border bg-background pl-8.5 pr-3 rtl:pl-3 rtl:pr-8.5 text-xs font-mono font-semibold focus:outline-none focus:ring-1 ${
+                        errors.phone ? 'border-destructive bg-destructive/5 focus:ring-destructive/30' : 'border-border focus:border-primary focus:ring-primary/20'
+                      }`} 
+                      value={phone} 
+                      onChange={e => { setPhone(e.target.value); validateField('phone', e.target.value); }} 
+                      placeholder="0501234567"
+                    />
+                  </div>
+                  {errors.phone && (
+                    <p className="text-[11px] font-medium text-destructive flex items-center gap-1 mt-0.5">
+                      <AlertCircle size={12} />
+                      <span>{errors.phone}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* City & District */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground">{t('City', 'المدينة')}</label>
+                  <input 
+                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20" 
+                    value={city} 
+                    onChange={e => setCity(e.target.value)} 
+                    placeholder="Riyadh" 
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground">{t('District', 'الحي')}</label>
+                  <input 
+                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20" 
+                    value={district} 
+                    onChange={e => setDistrict(e.target.value)} 
+                    placeholder="Al Olaya" 
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="pt-2">
-              <button type="button" onClick={() => setShowMore(!showMore)} className="flex items-center gap-2 text-sm font-bold text-primary hover:underline">
-                {showMore ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                {t('More details', 'تفاصيل إضافية')}
+            {/* Section 4: Collapsible Additional Details (Terms & Address) */}
+            <div className="pt-1">
+              <button 
+                type="button" 
+                onClick={() => setShowMore(!showMore)} 
+                className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline cursor-pointer select-none py-1"
+              >
+                {showMore ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                <span>{showMore ? t('Hide additional details', 'إخفاء التفاصيل الإضافية') : t('+ Show additional business details (Address, Payment terms, Notes)', '+ عرض التفاصيل الإضافية (العنوان، شروط الدفع، الملاحظات)')}</span>
               </button>
             </div>
 
             {showMore && (
-              <div className="space-y-4 fade-up pt-2">
-                {type === 'organization' && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-semibold">{t('Legal Name (En)', 'الاسم القانوني (إنجليزي)')}</label>
-                      <input className="field" value={legalEn} onChange={e => setLegalEn(e.target.value)} />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-semibold">{t('Legal Name (Ar)', 'الاسم القانوني (عربي)')}</label>
-                      <input className="field arabic" value={legalAr} onChange={e => setLegalAr(e.target.value)} dir="rtl" />
-                    </div>
+              <div className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3.5 fade-up">
+                <span className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-primary" />
+                  <span>{t('Additional Business Details', 'تفاصيل إضافية')}</span>
+                </span>
+
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Street', 'الشارع')}</label>
+                    <input className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold" value={street} onChange={e => setStreet(e.target.value)} placeholder="King Fahd Rd" />
                   </div>
-                )}
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold">{t('Province / Region', 'Province / Region')}</label>
-                    <input className="field" value={province} onChange={e => setProvince(e.target.value)} placeholder="Riyadh" />
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Building Number', 'رقم المبنى')}</label>
+                    <input className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold font-mono" value={buildingNumber} onChange={e => setBuildingNumber(e.target.value)} placeholder="1234" />
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold">{t('Additional Number', 'Additional Number')}</label>
-                    <input className="field" value={additionalNumber} onChange={e => setAdditionalNumber(e.target.value)} placeholder="5678" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold">{t('Country', 'Country')}</label>
-                    <input className="field" value={country} onChange={e => setCountry(e.target.value)} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold">{t('Payment Terms', 'Payment Terms')}</label>
-                    <PartySelect value={paymentTerms} onChange={setPaymentTerms} label={t('Payment Terms','شروط الدفع')} options={['Due on receipt','Net 7','Net 15','Net 30','Net 60'].map(value=>({value,label:value}))}/>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold">{t('Credit Limit', 'Credit Limit')}</label>
-                    <input type="number" min="0" step="0.01" className="field" value={creditLimit} onChange={e => setCreditLimit(e.target.value)} placeholder="50000" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold">{t('Tax Treatment', 'Tax Treatment')}</label>
-                    <PartySelect value={taxTreatment} onChange={setTaxTreatment} label={t('Tax Treatment','المعاملة الضريبية')} options={[{value:'standard',label:'Standard rated'},{value:'zero_rated',label:'Zero rated'},{value:'exempt',label:'Exempt'},{value:'out_of_scope',label:'Out of scope'}]}/>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Postal Code', 'الرمز البريدي')}</label>
+                    <input className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold font-mono" value={postalCode} onChange={e => setPostalCode(e.target.value)} placeholder="12211" />
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Website', 'Website')}</label>
-                  <input className="field" value={website} onChange={e => setWebsite(e.target.value)} />
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Payment Terms', 'شروط الدفع')}</label>
+                    <PartySelect value={paymentTerms} onChange={setPaymentTerms} label={t('Payment Terms','شروط الدفع')} options={['Due on receipt','Net 7','Net 15','Net 30','Net 60'].map(value=>({value,label:value}))}/>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Credit Limit (SAR)', 'الحد الائتماني')}</label>
+                    <input type="number" min="0" step="0.01" className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-mono font-semibold" value={creditLimit} onChange={e => setCreditLimit(e.target.value)} placeholder="50000" />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground">{t('Website', 'الموقع الإلكتروني')}</label>
+                  <input className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold" value={website} onChange={e => setWebsite(e.target.value)} placeholder="https://company.sa" />
                 </div>
                 
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold">{t('Notes', 'ملاحظات')}</label>
-                  <textarea className="field min-h-24 resize-none" value={notes} onChange={e => setNotes(e.target.value)} />
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-foreground">{t('Notes & Special Instructions', 'ملاحظات وتعليمات خاصة')}</label>
+                  <textarea className="w-full rounded-lg border border-border bg-background p-2.5 text-xs font-medium min-h-20 resize-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('Internal remarks or account notes...', 'ملاحظات داخلية حول الحساب...')} />
                 </div>
               </div>
             )}
           </form>
         </div>
 
-        <div className="p-6 border-t border-border bg-card/50 flex flex-col gap-3 mt-auto">
-          {Object.keys(errors).length > 0 && (
-            <div className="p-2.5 bg-red-500/10 text-red-500 text-xs font-semibold rounded-lg flex items-center gap-1.5">
-              <span>⚠️ {Object.values(errors)[0]}</span>
-            </div>
-          )}
-          <div className="flex gap-3 w-full">
-            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} className="flex-1">
+        {/* Sticky Action Footer */}
+        <div className="p-4 px-6 border-t border-border bg-card/60 flex items-center justify-between gap-3 mt-auto">
+          <div className="text-xs text-muted-foreground hidden sm:block">
+            <span className="text-destructive">*</span> {t('indicates required fields', 'تشير إلى حقول إلزامية')}
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto rtl:sm:mr-auto rtl:sm:ml-0">
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm"
+              onClick={() => onOpenChange(false)} 
+              className="h-9 px-4 rounded-lg text-xs font-semibold cursor-pointer flex-1 sm:flex-initial"
+            >
               {t('Cancel', 'إلغاء')}
             </Button>
-            <Button type="submit" form="party-form" variant="primary" className="flex-1" disabled={createCustomer.isPending || createSupplier.isPending}>
-              {(createCustomer.isPending || createSupplier.isPending) ? t('Saving...', 'جاري الحفظ...') : t('Save', 'حفظ')}
+            <Button 
+              type="submit" 
+              form="party-form" 
+              size="sm"
+              className="h-9 px-5 rounded-lg btn-primary shadow-xs text-xs font-semibold cursor-pointer flex-1 sm:flex-initial flex items-center justify-center gap-1.5" 
+              disabled={isSaving}
+            >
+              {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{isSaving ? t('Saving...', 'جاري الحفظ...') : (isCustomer ? t('Save Customer', 'حفظ العميل') : t('Save Supplier', 'حفظ المورد'))}</span>
             </Button>
           </div>
         </div>
