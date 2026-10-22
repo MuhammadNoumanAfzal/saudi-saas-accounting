@@ -530,5 +530,50 @@ label[for*="checkbox"],
   border-radius: 0.85rem !important;
 }
 
+/* Print optimization styles for Saudi ERP documents */
+@page {
+  size: A4 portrait;
+  margin: 0; /* Zero margin suppresses browser header (title/date) and footer (localhost URL / page numbers) */
+}
+
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10pt !important;
+    line-height: 1.35 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    width: 100% !important;
+  }
+
+  header, nav, aside, .app-sidebar, .top-nav, button, .print-hidden {
+    display: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-document {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 12mm 15mm 10mm 15mm !important;
+    margin: 0 auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .print-break-inside-avoid,
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
 
 

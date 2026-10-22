@@ -302,223 +302,267 @@ export function BillDetail({ billId }: BillDetailProps) {
 
       {/* Main Printed Purchase Voucher Layout */}
       <DocumentApproval org={orgId} kind="BILL" id={billId} onPosted={()=>void refetch()}/>
-      <div className="print-document soft-card p-6 sm:p-10 bg-card border shadow-lg rounded-2xl space-y-8 print:shadow-none print:border-none print:p-0 print:m-0 print:space-y-6">
+      <div className="print-document bg-card border border-border shadow-md rounded-2xl p-6 sm:p-9 space-y-6 print:shadow-none print:border-none print:p-0 print:m-0 print:space-y-4 print:text-black print:min-h-[270mm] print:flex print:flex-col print:justify-between">
         
-        {/* Document Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start border-b border-border pb-6 gap-6 print:pb-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold print:hidden">
-                <ShoppingBag size={22} />
+        {/* Top Content Block */}
+        <div className="space-y-6 print:space-y-3.5 flex-1">
+          {/* Top Saudi Emerald Accent Line */}
+          <div className="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-700 rounded-t-xl mb-4 print:mb-2 print:h-1" />
+
+          {/* Document Header */}
+          <div className="flex flex-col sm:flex-row justify-between items-start pb-5 border-b border-border/80 gap-5 print:pb-3 print:border-slate-300">
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-extrabold text-xl flex items-center justify-center border border-emerald-500/20 shrink-0 shadow-2xs print:border-slate-300 print:text-emerald-800">
+                  <ShoppingBag size={24} />
+                </div>
+                <div>
+                  <span className="inline-block text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full print:border-slate-300 print:text-emerald-800 print:bg-slate-50">
+                    {t('OFFICIAL VENDOR PURCHASE BILL / فاتورة مشتريات', 'فاتورة مشتريات / OFFICIAL VENDOR PURCHASE BILL')}
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground font-mono mt-1 print:text-black">
+                    {bill.billNumber}
+                  </h1>
+                </div>
               </div>
-              <div>
-                <span className="eyebrow block text-[10px] tracking-widest text-primary font-bold">
-                  {t('OFFICIAL VENDOR PURCHASE BILL / فاتورة مشتريات', 'فاتورة مشتريات / OFFICIAL VENDOR PURCHASE BILL')}
+              <div className="flex items-center gap-2 text-xs text-muted-foreground pt-0.5 print:hidden">
+                <span className="font-medium text-[11px]">{t('Status:', 'الحالة:')}</span>
+                {getStatusBadge(bill.status)}
+              </div>
+              <div className="hidden print:block text-[10px] text-slate-600 font-mono">
+                <div>Bill Date: {new Date(bill.issueDate).toLocaleDateString()}</div>
+                {bill.dueDate && <div>Due Date: {new Date(bill.dueDate).toLocaleDateString()}</div>}
+              </div>
+            </div>
+
+            <div className="text-left sm:text-right space-y-0.5">
+              <div className="text-lg sm:text-xl font-black text-foreground tracking-tight print:text-black">
+                {companyNameEn}
+              </div>
+              {companyNameAr && (
+                <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400 arabic print:text-slate-800">
+                  {companyNameAr}
+                </div>
+              )}
+              <div className="text-[11px] text-muted-foreground pt-1 space-y-0.5 font-mono print:text-slate-700">
+                <div>
+                  <span className="font-semibold text-foreground print:text-black">{t('Buyer TRN:', 'الرقم الضريبي للمنشأة:')}</span> {vatNumber}
+                </div>
+                <div>
+                  <span className="font-semibold text-foreground print:text-black">{t('CR No:', 'السجل التجاري:')}</span> {crNumber}
+                </div>
+                {org?.city && (
+                  <div className="text-[10px] text-muted-foreground print:text-slate-600">
+                    {org.city}, Saudi Arabia
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Structured Supplier & Schedule Panel */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/40 dark:bg-muted/20 p-4 sm:p-5 rounded-xl border border-border/70 print:bg-slate-50 print:border-slate-300 print:p-3">
+            
+            {/* Supplier Details */}
+            <div className="space-y-2">
+              <h3 className="text-xs uppercase font-extrabold text-primary tracking-wider flex items-center gap-1.5 print:text-slate-900">
+                <Building2 size={15} />
+                <span>{t('SUPPLIER / VENDOR DETAILS', 'بيانات المورد')}</span>
+              </h3>
+              <div className="font-black text-foreground text-base tracking-tight print:text-black">
+                {bill.supplierName || t('Saudi Technical Solutions', 'الحلول التقنية السعودية')}
+              </div>
+              <div className="text-xs text-muted-foreground space-y-1 print:text-slate-700">
+                {bill.supplierVatNumber && (
+                  <div className="flex items-center gap-1.5">
+                    <Hash size={13} className="shrink-0 text-muted-foreground print:text-slate-500" />
+                    <span>Supplier TRN: <strong className="text-foreground print:text-black font-mono">{bill.supplierVatNumber}</strong></span>
+                  </div>
+                )}
+                {bill.supplierBillNumber && (
+                  <div className="flex items-center gap-1.5">
+                    <FileText size={13} className="shrink-0 text-muted-foreground print:text-slate-500" />
+                    <span>Vendor Bill Ref: <strong className="text-foreground print:text-black font-mono">{bill.supplierBillNumber}</strong></span>
+                  </div>
+                )}
+                <div className="flex items-center gap-1.5">
+                  <MapPin size={13} className="shrink-0 text-muted-foreground print:text-slate-500" />
+                  <span>Saudi Arabia</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Dates & Accounting Classification */}
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-card p-3 rounded-lg border border-border/60 shadow-2xs print:bg-white print:border-slate-300">
+                <span className="text-muted-foreground block mb-1 font-semibold flex items-center gap-1 text-[11px] print:text-slate-600">
+                  <Calendar size={12} className="text-primary print:text-slate-700" />
+                  <span>{t('Bill Date', 'تاريخ الفاتورة')}</span>
                 </span>
-                <h1 className="text-3xl font-black tracking-tight text-foreground font-mono mt-0.5">
-                  {bill.billNumber}
-                </h1>
+                <span className="font-bold text-foreground text-xs sm:text-sm font-mono print:text-black">
+                  {new Date(bill.issueDate).toLocaleDateString()}
+                </span>
               </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-              <span>{t('Status:', 'الحالة:')}</span>
-              {getStatusBadge(bill.status)}
+
+              <div className="bg-card p-3 rounded-lg border border-border/60 shadow-2xs print:bg-white print:border-slate-300">
+                <span className="text-muted-foreground block mb-1 font-semibold flex items-center gap-1 text-[11px] print:text-slate-600">
+                  <Clock size={12} className="text-amber-500 print:text-slate-700" />
+                  <span>{t('Due Date', 'تاريخ الاستحقاق')}</span>
+                </span>
+                <span className="font-bold text-foreground text-xs sm:text-sm font-mono print:text-black">
+                  {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : t('Immediate', 'فوري')}
+                </span>
+              </div>
+
+              <div className="col-span-2 bg-card p-3 rounded-lg border border-border/60 shadow-2xs print:bg-white print:border-slate-300">
+                <span className="text-muted-foreground block mb-1 font-semibold flex items-center gap-1 text-[11px] print:text-slate-600">
+                  <CreditCard size={12} className="text-primary print:text-slate-700" />
+                  <span>{t('Accounting Classification', 'التصنيف المحاسبي')}</span>
+                </span>
+                <span className="font-medium text-foreground text-xs print:text-black">
+                  {t('Accounts Payable · Recoverable Input VAT recorded in General Ledger', 'حسابات الموردين · ضريبة مدخلات مستردة في دفتر الأستاذ')}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="text-left sm:text-right space-y-1">
-            <div className="text-xl font-extrabold text-foreground tracking-tight">
-              {companyNameEn}
-            </div>
-            {companyNameAr && (
-              <div className="text-sm font-semibold text-primary arabic">
-                {companyNameAr}
-              </div>
-            )}
-            <div className="text-xs text-muted-foreground pt-1 space-y-0.5 font-mono">
-              <div>
-                <span className="font-semibold text-foreground">{t('Buyer TRN:', 'الرقم الضريبي للمنشأة:')}</span> {vatNumber}
-              </div>
-              <div>
-                <span className="font-semibold text-foreground">{t('CR No:', 'السجل التجاري:')}</span> {crNumber}
-              </div>
-              {org?.city && (
-                <div className="text-[11px] text-muted-foreground">
-                  {org.city}, Saudi Arabia
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+          {/* Line Items Table */}
+          <div className="space-y-2.5 pt-1">
+            <h3 className="text-xs uppercase font-extrabold text-foreground tracking-wider flex items-center gap-1.5 print:text-black">
+              <FileText size={14} className="text-primary print:text-slate-700" />
+              <span>{t('ITEMS & SERVICES BREAKDOWN / المنتجات والخدمات', 'تفاصيل المنتجات والخدمات')}</span>
+            </h3>
 
-        {/* Supplier Details & Metadata Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-muted/40 p-5 rounded-xl border border-border/80 print:bg-slate-50 print:border-slate-300">
-          
-          {/* Supplier Details */}
-          <div className="space-y-2">
-            <h4 className="text-xs uppercase font-bold text-primary tracking-wider flex items-center gap-1.5">
-              <Building2 size={15} />
-              {t('SUPPLIER / VENDOR DETAILS', 'بيانات المورد')}
-            </h4>
-            <div className="font-extrabold text-foreground text-lg tracking-tight">
-              {bill.supplierName || t('Saudi Technical Solutions', 'الحلول التقنية السعودية')}
-            </div>
-            <div className="text-xs text-muted-foreground space-y-1">
-              {bill.supplierVatNumber && (
-                <div className="flex items-center gap-1.5">
-                  <Hash size={13} className="text-muted-foreground shrink-0" />
-                  <span>
-                    {t('Supplier VAT No:', 'الرقم الضريبي للمورد:')} <span className="font-mono font-bold text-foreground">{bill.supplierVatNumber}</span>
-                  </span>
-                </div>
-              )}
-              {bill.supplierBillNumber && (
-                <div className="flex items-center gap-1.5">
-                  <FileText size={13} className="text-muted-foreground shrink-0" />
-                  <span>
-                    {t('Vendor Bill Ref #:', 'رقم مرجع الفاتورة الأصلي:')} <span className="font-mono font-bold text-foreground">{bill.supplierBillNumber}</span>
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Dates Breakdown */}
-          <div className="grid grid-cols-2 gap-4 text-xs">
-            <div className="bg-background/80 p-3 rounded-lg border border-border/60 print:bg-white print:border-slate-200">
-              <span className="text-muted-foreground block mb-1 font-semibold flex items-center gap-1">
-                <Calendar size={13} className="text-primary" />
-                {t('Bill Date', 'تاريخ الفاتورة')}
-              </span>
-              <span className="font-bold text-foreground text-sm font-mono">
-                {new Date(bill.issueDate).toLocaleDateString()}
-              </span>
-            </div>
-
-            <div className="bg-background/80 p-3 rounded-lg border border-border/60 print:bg-white print:border-slate-200">
-              <span className="text-muted-foreground block mb-1 font-semibold flex items-center gap-1">
-                <Calendar size={13} className="text-amber-500" />
-                {t('Due Date', 'تاريخ الاستحقاق')}
-              </span>
-              <span className="font-bold text-foreground text-sm font-mono">
-                {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : '-'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Line Items Table */}
-        <div className="space-y-3">
-          <h4 className="text-xs uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1.5">
-            <FileText size={15} />
-            {t('ITEMS & SERVICES SUMMARY / بنود الفاتورة', 'تفاصيل بنود فاتورة الشراء')}
-          </h4>
-          
-          <div className="overflow-x-auto border border-border rounded-xl print:border-slate-300">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead className="bg-muted/60 border-b border-border text-xs font-bold text-muted-foreground uppercase tracking-wider print:bg-slate-100">
-                <tr>
-                  <th className="p-3.5 w-12 text-center border-r border-border/40">#</th>
-                  <th className="p-3.5 border-r border-border/40">{t('Description', 'الوصف')}</th>
-                  <th className="p-3.5 text-right w-20 border-r border-border/40">{t('Qty', 'الكمية')}</th>
-                  <th className="p-3.5 text-right w-28 border-r border-border/40">{t('Unit Price', 'السعر')}</th>
-                  <th className="p-3.5 text-right w-24 border-r border-border/40">{t('Input VAT (15%)', 'ضريبة المدخلات')}</th>
-                  <th className="p-3.5 text-right w-36">{t('Line Total', 'الإجمالي')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60 print:divide-slate-200">
-                {bill.items?.map((item, idx: number) => (
-                  <tr key={item.id || idx} className="hover:bg-muted/30 transition-colors">
-                    <td className="p-3.5 text-center text-muted-foreground font-mono text-xs border-r border-border/30">{idx + 1}</td>
-                    <td className="p-3.5 font-medium border-r border-border/30">
-                      <div className="text-foreground font-semibold">
-                        {isRtl && item.descriptionAr ? item.descriptionAr : item.description}
-                      </div>
-                      {item.itemCode && (
-                        <div className="text-xs text-muted-foreground font-mono mt-0.5">{item.itemCode}</div>
-                      )}
-                    </td>
-                    <td className="p-3.5 text-right font-mono text-foreground border-r border-border/30">
-                      {Number(item.quantity).toFixed(2)}
-                    </td>
-                    <td className="p-3.5 text-right font-mono text-foreground border-r border-border/30">
-                      {Number(item.unitPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                    <td className="p-3.5 text-right font-mono text-primary font-semibold border-r border-border/30">
-                      {Number(item.taxAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                    <td className="p-3.5 text-right font-mono font-bold text-foreground">
-                      {Number(item.lineTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs font-sans text-muted-foreground">SAR</span>
-                    </td>
+            <div className="overflow-x-auto border border-border rounded-xl shadow-2xs print:border-slate-300">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-muted/70 border-b border-border text-[11px] font-bold text-muted-foreground uppercase tracking-wider print:bg-slate-100 print:text-black">
+                  <tr>
+                    <th className="p-3 w-10 text-center">#</th>
+                    <th className="p-3">{t('Description', 'الوصف')}</th>
+                    <th className="p-3 text-right w-16">{t('Qty', 'الكمية')}</th>
+                    <th className="p-3 text-right w-24">{t('Unit Price', 'السعر')}</th>
+                    <th className="p-3 text-right w-24">{t('Input VAT (15%)', 'ضريبة المدخلات')}</th>
+                    <th className="p-3 text-right w-28">{t('Line Total', 'الإجمالي')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border/60 print:divide-slate-200">
+                  {bill.items?.map((item, idx: number) => (
+                    <tr key={item.id || idx} className="hover:bg-muted/20 transition-colors">
+                      <td className="p-3 text-center text-muted-foreground font-mono">{idx + 1}</td>
+                      <td className="p-3">
+                        <div className="text-foreground font-bold text-xs print:text-black">
+                          {isRtl && item.descriptionAr ? item.descriptionAr : item.description}
+                        </div>
+                        {item.itemCode && (
+                          <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-muted/70 text-muted-foreground border border-border/40 mt-0.5 print:bg-slate-100 print:border-slate-300 print:text-slate-700">
+                            {item.itemCode}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3 text-right font-mono text-foreground font-medium print:text-black">
+                        {Number(item.quantity).toFixed(2)}
+                      </td>
+                      <td className="p-3 text-right font-mono text-foreground font-medium print:text-black">
+                        {Number(item.unitPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                      <td className="p-3 text-right font-mono text-primary font-semibold print:text-slate-700">
+                        {Number(item.taxAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                      <td className="p-3 text-right font-mono font-bold text-foreground print:text-black">
+                        {Number(item.lineTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
+                        <span className="text-[10px] font-sans text-muted-foreground">SAR</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        {/* Totals & Notes Summary Grid */}
-        <div className="flex flex-col md:flex-row justify-between items-start gap-8 border-t border-border pt-6 print:pt-4 print:avoid-break">
-          
-          {/* Notes Box */}
-          <div className="w-full md:w-1/2 space-y-4">
-            {bill.notes && (
-              <div className="space-y-1.5">
-                <h5 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('Notes', 'ملاحظات')}</h5>
-                <p className="text-xs text-muted-foreground bg-muted/30 p-3.5 rounded-xl border border-border/60 whitespace-pre-wrap leading-relaxed print:bg-slate-50 print:border-slate-200">
-                  {bill.notes}
-                </p>
+          {/* Totals & Notes Section */}
+          <div className="pt-2 flex flex-col md:flex-row justify-between items-start gap-5 border-t border-border/80 print:border-slate-300 print-avoid-break">
+            
+            {/* Notes on Left */}
+            <div className="w-full md:w-1/2 space-y-3 text-xs">
+              {bill.notes && (
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                    {t('Notes:', 'ملاحظات:')}
+                  </span>
+                  <p className="text-muted-foreground leading-relaxed bg-muted/30 p-3 rounded-lg border border-border/60 whitespace-pre-wrap print:bg-slate-50 print:text-slate-700">
+                    {bill.notes}
+                  </p>
+                </div>
+              )}
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-1 print:text-slate-600">
+                <ShieldCheck size={14} className="text-primary shrink-0 print:text-slate-700" />
+                <span>{t('Recoverable Input VAT recorded under Saudi ZATCA Tax Regulations.', 'ضريبة المدخلات مقيدة ومستردة وفق نظام هيئة الزكاة والضريبة والجمارك.')}</span>
               </div>
-            )}
-
-            <div className="pt-2 flex items-center gap-2 text-[11px] text-muted-foreground/80">
-              <ShieldCheck size={14} className="text-primary shrink-0" />
-              <span>{t('Recoverable Input VAT recorded under Saudi ZATCA Tax Regulations.', 'ضريبة المدخلات مقيدة ومستردة وفق نظام هيئة الزكاة والضريبة والجمارك.')}</span>
-            </div>
-          </div>
-
-          {/* Financial Calculation Summary Card */}
-          <div className="w-full md:w-80 bg-muted/40 p-5 rounded-2xl border border-border/80 space-y-3 print:bg-slate-50 print:border-slate-300">
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>{t('Subtotal (Net)', 'المجموع الفرعي (صافي البنود)')}</span>
-              <span className="font-mono font-semibold text-foreground">
-                {Number(bill.subtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
-              </span>
             </div>
 
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>{t('Recoverable Input VAT (15%)', 'ضريبة المدخلات المستردة (15%)')}</span>
-              <span className="font-mono font-semibold text-primary">
-                {Number(bill.taxAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
-              </span>
-            </div>
-
-            <div className="border-t border-border/80 pt-3 flex justify-between items-baseline">
-              <span className="text-sm font-extrabold text-foreground">{t('Total Amount Due', 'المبلغ الإجمالي المستحق')}</span>
-              <div className="text-right">
-                <span className="font-mono text-xl font-black text-primary block">
-                  {Number(bill.totalAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            {/* Clean Financial Breakdown on Right */}
+            <div className="w-full md:w-80 bg-muted/40 dark:bg-muted/20 p-4 sm:p-5 rounded-xl border border-border/80 space-y-2.5 print:bg-slate-50 print:border-slate-300">
+              <div className="flex justify-between text-xs text-muted-foreground print:text-slate-600">
+                <span>{t('Subtotal (Net)', 'المجموع الفرعي (صافي البنود)')}</span>
+                <span className="font-mono font-bold text-foreground print:text-black">
+                  {Number(bill.subtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
                 </span>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">SAR (ر.س)</span>
+              </div>
+
+              <div className="flex justify-between text-xs text-muted-foreground print:text-slate-600">
+                <span>{t('Recoverable Input VAT (15%)', 'ضريبة المدخلات المستردة (15%)')}</span>
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 print:text-black">
+                  {Number(bill.taxAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
+                </span>
+              </div>
+
+              <div className="border-t border-border/80 pt-3 flex justify-between items-baseline print:border-slate-300">
+                <span className="text-xs font-black text-foreground uppercase tracking-wider print:text-black">{t('Total Amount Due', 'المبلغ الإجمالي المستحق')}</span>
+                <div className="text-right">
+                  <span className="font-mono text-2xl font-black text-emerald-600 dark:text-emerald-400 block leading-none print:text-black">
+                    {Number(bill.totalAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  </span>
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase print:text-slate-600">SAR (ر.س)</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Printable Authorized Signature Box & Verification Footnote */}
-        <div className="hidden print:flex justify-between items-end border-t border-slate-300 pt-8 mt-12 print-avoid-break">
-          <div className="text-xs text-slate-500 space-y-1">
-            <div className="font-bold text-slate-800">{companyNameEn}</div>
-            <div>Vendor Purchase Voucher & Input VAT Ledger Entry</div>
-            <div className="text-[10px]">SOCPA General Ledger Compliant</div>
+        {/* Printable Authorized Signature Box & Verification Footnote (Docked at page base) */}
+        <div className="hidden print:block border-t border-slate-300 pt-4 mt-auto print-avoid-break">
+          <div className="flex justify-between items-end">
+            <div className="text-[11px] text-slate-600 space-y-1">
+              <div className="font-bold text-slate-900 text-xs">{companyNameEn}</div>
+              <div>Vendor Purchase Voucher & Input VAT Ledger Entry</div>
+              <div className="text-[10px] text-slate-500">
+                SOCPA General Ledger Compliant · Recorded in Accounts Payable
+              </div>
+            </div>
+
+            <div className="flex items-end gap-6">
+              {/* Official Stamp Box */}
+              <div className="h-16 w-24 rounded-lg border border-dashed border-slate-300 flex flex-col items-center justify-center text-[9px] text-slate-400 font-bold uppercase text-center p-1">
+                <span>Official Stamp</span>
+                <span className="arabic text-[8px]">الختم الرسمي</span>
+              </div>
+
+              {/* Signature Line */}
+              <div className="text-center w-48 space-y-5">
+                <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  Approval & Stamp
+                </div>
+                <div className="border-b border-dashed border-slate-400 w-full"></div>
+                <div className="text-[10px] text-slate-400">Date: ____ / ____ / 2026</div>
+              </div>
+            </div>
           </div>
 
-          <div className="text-center w-56 space-y-12">
-            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Approval & Stamp
-            </div>
-            <div className="border-b border-dashed border-slate-400 w-full"></div>
-            <div className="text-[10px] text-slate-400">Date: ____ / ____ / 2026</div>
+          {/* Bottom Official Document Footer Line */}
+          <div className="flex justify-between items-center border-t border-slate-200 mt-3 pt-1.5 text-[8.5px] text-slate-400 font-mono">
+            <div>BILL REF: {bill.billNumber} · ORG: {companyNameEn}</div>
+            <div>VERIFIED BY KHANBAS NEXUS ERP · ACCOUNTS PAYABLE ENTRY</div>
+            <div>PAGE 1 OF 1</div>
           </div>
         </div>
 
