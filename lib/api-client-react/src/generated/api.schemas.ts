@@ -1333,6 +1333,8 @@ export const PurchaseBillStatusUpdateInputStatus = {
 } as const;
 
 export interface PurchaseBillStatusUpdateInput {
+  /** Total posted supplier payments for this bill */
+  amountPaid?: string;
   status: PurchaseBillStatusUpdateInputStatus;
 }
 

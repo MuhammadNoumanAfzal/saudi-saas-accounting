@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { sessionFailure } from '../lib/sessionFailure';
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   AuditLog,
@@ -268,10 +269,8 @@ router.get("/me", async (req, res): Promise<void> => {
     );
   } catch (error) {
     console.error("Failed to build current session", error);
-    res.status(500).json({
-      error: "Failed to load current session",
-      message: error instanceof Error ? error.message : String(error),
-    });
+    const failure=sessionFailure(error);
+    res.status(failure.status).json({error:failure.error,code:failure.code});
   }
 });
 

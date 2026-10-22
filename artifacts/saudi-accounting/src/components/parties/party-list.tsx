@@ -1,3 +1,4 @@
+import { PartySelect } from './party-select';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useTranslation, Button } from '@/lib/utils';
@@ -57,9 +58,10 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
   const { data: customerData, isLoading: custLoading, refetch: refetchCust } = useGetCustomers(orgId, queryParams as any, {
     query: {
       enabled: Boolean(orgId) && isCustomer,
-      staleTime: 10 * 60 * 1000,
+      staleTime: 0,
+      refetchOnMount: 'always',
       gcTime: 30 * 60 * 1000,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
       queryKey: getGetCustomersQueryKey(orgId, queryParams as any)
     }
   });
@@ -67,9 +69,10 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
   const { data: supplierData, isLoading: suppLoading, refetch: refetchSupp } = useGetSuppliers(orgId, queryParams as any, {
     query: {
       enabled: Boolean(orgId) && !isCustomer,
-      staleTime: 10 * 60 * 1000,
+      staleTime: 0,
+      refetchOnMount: 'always',
       gcTime: 30 * 60 * 1000,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
       queryKey: getGetSuppliersQueryKey(orgId, queryParams as any)
     }
   });
@@ -77,10 +80,10 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
   // Fetch invoices or purchase bills to compute dynamic party balances
   const listParams = { pageSize: 500 } as any;
   const { data: invoicesData } = useListInvoices(orgId, listParams, {
-    query: { enabled: Boolean(orgId) && isCustomer, queryKey: getListInvoicesQueryKey(orgId, listParams) }
+    query: { staleTime:0, refetchOnMount:'always', refetchOnWindowFocus:true, enabled: Boolean(orgId) && isCustomer, queryKey: getListInvoicesQueryKey(orgId, listParams) }
   });
   const { data: billsData } = useListPurchaseBills(orgId, listParams, {
-    query: { enabled: Boolean(orgId) && !isCustomer, queryKey: getListPurchaseBillsQueryKey(orgId, listParams) }
+    query: { staleTime:0, refetchOnMount:'always', refetchOnWindowFocus:true, enabled: Boolean(orgId) && !isCustomer, queryKey: getListPurchaseBillsQueryKey(orgId, listParams) }
   });
 
   const data = isCustomer ? customerData : supplierData;
@@ -107,36 +110,34 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
       const partyInvoices = (invoicesData?.items || []).filter((inv: any) => {
         const invCustId = String(inv.customerId || inv.customer?.id || '').toLowerCase();
         const invCustName = (inv.customerName || inv.customer?.displayName || '').toLowerCase().trim();
-        return (invCustId && invCustId === itemId) || (invCustName && itemName && (invCustName.includes(itemName) || itemName.includes(invCustName)));
+        return invCustId === itemId;
       });
 
       const unpaid = partyInvoices.reduce((sum: number, inv: any) => {
-        if (inv.status === 'PAID' || inv.status === 'CANCELLED') return sum;
+        if (['PAID','CANCELLED','DRAFT'].includes(inv.status)) return sum;
         const paid = parseFloat(inv.amountPaid || inv.paidAmount || '0') || 0;
         const total = parseFloat(inv.totalAmount || '0') || 0;
         return sum + Math.max(0, total - paid);
       }, 0);
 
-      if (unpaid > 0) return unpaid;
-      return partyInvoices.reduce((sum: number, inv: any) => sum + (parseFloat(inv.totalAmount || '0') || 0), 0);
+      return unpaid;
     } else {
       const itemId = String(item.id || item.partyId || '').toLowerCase();
       const itemName = (item.displayName || item.businessNameEnglish || '').toLowerCase().trim();
       const partyBills = (billsData?.items || []).filter((b: any) => {
         const suppId = String(b.supplierId || b.supplier?.id || '').toLowerCase();
         const suppName = (b.supplierName || b.supplier?.displayName || '').toLowerCase().trim();
-        return (suppId && suppId === itemId) || (suppName && itemName && (suppName.includes(itemName) || itemName.includes(suppName)));
+        return suppId === itemId;
       });
 
       const unpaid = partyBills.reduce((sum: number, b: any) => {
-        if (b.status === 'PAID' || b.status === 'CANCELLED') return sum;
+        if (['PAID','CANCELLED','DRAFT'].includes(b.status)) return sum;
         const paid = parseFloat(b.amountPaid || b.paidAmount || '0') || 0;
         const total = parseFloat(b.totalAmount || '0') || 0;
         return sum + Math.max(0, total - paid);
       }, 0);
 
-      if (unpaid > 0) return unpaid;
-      return partyBills.reduce((sum: number, b: any) => sum + (parseFloat(b.totalAmount || '0') || 0), 0);
+      return unpaid;
     }
   };
 
@@ -346,11 +347,7 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
             />
           </div>
           <div className="flex gap-2">
-            <select className="field bg-background h-10 w-full sm:w-44 rounded-xl text-xs font-semibold cursor-pointer" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
-              <option value="">{t('All Statuses', 'جميع الحالات')}</option>
-              <option value="active">{t('Active', 'نشط')}</option>
-              <option value="inactive">{t('Inactive', 'غير نشط')}</option>
-            </select>
+            <PartySelect value={status} onChange={value=>{setStatus(value);setPage(1);}} label={t('Profile status','حالة الملف')} className="w-full sm:w-44" options={[{value:'',label:t('All Statuses','جميع الحالات')},{value:'active',label:t('Active','نشط')},{value:'inactive',label:t('Inactive','غير نشط')}]}/>
           </div>
         </div>
 
@@ -504,12 +501,13 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
                       </div>
                     </div>
 
+                    <p className="text-xs text-muted-foreground">{t('City','المدينة')}: {item.city || '—'}</p>
                     <div className="flex justify-between items-center text-xs text-muted-foreground pt-2.5 border-t border-border/60">
                       <div className="font-semibold text-foreground truncate max-w-[65%]">
                         {item.primaryPhone || item.primaryEmail || '-'}
                       </div>
                       <div className="font-mono font-black text-foreground text-sm tracking-tight text-right">
-                        SAR 0.00
+                        SAR {getPartyBalance(item).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
                     </div>
                   </div>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
+import {PaymentDialog} from '@/components/accounting/payment-dialog';
 import { useLocation } from 'wouter';
 import { useTranslation, Button } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
@@ -17,13 +18,6 @@ import { PlatformLoader } from '@/components/ui/platform-loader';
 import { 
   ArrowLeft, ArrowRight, Building2, Calendar, FileText, CheckCircle2, Clock, Trash2, Printer, ShieldCheck, ShoppingBag, MapPin, Hash, XCircle, Pencil, CreditCard
 } from 'lucide-react';
-type PaymentBankAccount = {
-  id: string;
-  accountCode: string;
-  name: string;
-  accountType?: string | null;
-  balance?: string | number | null;
-};
 import { BillCreateSheet } from './bill-create-sheet';
 import { DocumentApproval } from '@/components/accounting/approval-panel';
 
@@ -53,22 +47,7 @@ export function BillDetail({ billId }: BillDetailProps) {
   const isLoading = queryLoading && !bill;
 
   const updateStatusMutation = useUpdatePurchaseBillStatus();
-  useEffect(() => {
-    const loadPaymentAccounts = async () => {
-      if (!orgId) return;
-      try {
-        const data = await customFetch<{ accounts: PaymentBankAccount[] }>(`/api/organizations/${orgId}/banking/accounts`, { responseType: 'json' });
-        const activeAccounts = (data?.accounts || []).filter((account) => String((account as any).status || 'ACTIVE') === 'ACTIVE');
-        setPaymentAccounts(activeAccounts);
-        if (activeAccounts.length && !activeAccounts.some((account) => account.accountCode === paymentAccountCode)) {
-          setPaymentAccountCode(activeAccounts[0].accountCode);
-        }
-      } catch {
-        setPaymentAccounts([]);
-      }
-    };
-    void loadPaymentAccounts();
-  }, [orgId]);
+
   const deleteMutation = useDeletePurchaseBill();
 
   const [updating, setUpdating] = useState(false);
@@ -79,7 +58,8 @@ export function BillDetail({ billId }: BillDetailProps) {
   const [paymentAttempt, setPaymentAttempt] = useState<{payload:string;key:string}|null>(null);
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [paymentAccountCode, setPaymentAccountCode] = useState('10200');
-  const [paymentAccounts, setPaymentAccounts] = useState<PaymentBankAccount[]>([]);
+  const [paymentError,setPaymentError]=useState('');
+  const paymentBusy=useRef(false);
 
   if (isLoading) {
     return (
@@ -149,11 +129,14 @@ export function BillDetail({ billId }: BillDetailProps) {
 
   const handleRecordSupplierPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if(paymentBusy.current)return;
+    setPaymentError('');
     const amount = Number(paymentAmount);
     if (!amount || amount <= 0) {
       showAlert.error(t('Invalid amount', 'مبلغ غير صحيح'), t('Enter a payment amount greater than zero.', 'أدخل مبلغ سداد أكبر من صفر.'));
       return;
     }
+    paymentBusy.current=true;
     try {
       setUpdating(true);
       const payload=JSON.stringify({amount:paymentAmount,referenceNumber:paymentReference||undefined,paymentDate:paymentDate?new Date(paymentDate).toISOString():undefined,accountCode:paymentAccountCode});
@@ -173,8 +156,9 @@ export function BillDetail({ billId }: BillDetailProps) {
       queryClient.invalidateQueries({ queryKey: getListPurchaseBillsQueryKey(orgId) });
       showAlert.success(t('Payment recorded', 'تم تسجيل السداد'), t('Supplier payment was posted to the ledger.', 'تم ترحيل سداد المورد إلى دفتر الأستاذ.'));
     } catch (err: any) {
-      showAlert.error(t('Payment failed', 'فشل السداد'), getErrorMessage(err, t('Could not record payment.', 'تعذر تسجيل السداد.')));
+      setPaymentError(getErrorMessage(err,'Could not record payment. Please retry.'));
     } finally {
+      paymentBusy.current=false;
       setUpdating(false);
     }
   };
@@ -273,7 +257,7 @@ export function BillDetail({ billId }: BillDetailProps) {
               variant="secondary"
               onClick={() => {
                 setPaymentAmount(bill.totalAmount || '');
-                setPaymentOpen(true);
+                setPaymentError(''); setPaymentOpen(true);
               }}
               disabled={updating}
               className="gap-2 text-xs py-2 px-4 font-semibold hover:bg-primary/10 hover:text-primary transition-colors"
@@ -549,23 +533,7 @@ export function BillDetail({ billId }: BillDetailProps) {
           queryClient.invalidateQueries({ queryKey: getListPurchaseBillsQueryKey(orgId) });
           setEditOpen(false);
         }}
-      />      {paymentOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4 print:hidden">
-          <form onSubmit={handleRecordSupplierPayment} className="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 space-y-4">
-            <div><h3 className="text-lg font-bold">{t('Record Supplier Payment', 'تسجيل دفع للمورد')}</h3><p className="text-sm text-muted-foreground">{bill.billNumber}</p></div>
-            <label className="block text-sm font-semibold">{t('Amount', 'المبلغ')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" type="number" step="0.01" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} /></label>
-            <label className="block text-sm font-semibold">{t('Reference', 'المرجع')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} /></label>
-            <label className="block text-sm font-semibold">{t('Paid Into / From Account', 'Paid Into / From Account')}
-              <select className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3 cursor-pointer" value={paymentAccountCode} onChange={(e) => setPaymentAccountCode(e.target.value)}>
-                {paymentAccounts.length ? paymentAccounts.map((account) => (
-                  <option key={account.id} value={account.accountCode}>{account.accountCode} - {account.name}</option>
-                )) : <option value="10200">10200 - Bank Accounts</option>}
-              </select>
-            </label>            <label className="block text-sm font-semibold">{t('Payment Date', 'تاريخ السداد')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} /></label>
-            <div className="flex justify-end gap-2 pt-2"><Button type="button" variant="secondary" onClick={() => setPaymentOpen(false)}>{t('Cancel', 'إلغاء')}</Button><Button type="submit" disabled={updating}>{t('Post Payment', 'ترحيل السداد')}</Button></div>
-          </form>
-        </div>
-      )}
+      />      <PaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} org={orgId} branch={session?.preferences?.currentBranchId||''} direction="payment" document={bill.billNumber} currency={bill.currency||'SAR'} amount={paymentAmount} onAmount={setPaymentAmount} reference={paymentReference} onReference={setPaymentReference} date={paymentDate} onDate={setPaymentDate} account={paymentAccountCode} onAccount={setPaymentAccountCode} busy={updating} error={paymentError} onSubmit={handleRecordSupplierPayment}/>
     </div>
   );
 }

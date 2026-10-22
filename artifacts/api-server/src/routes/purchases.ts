@@ -209,6 +209,12 @@ router.get("/organizations/:organizationId/purchase-bills", async (req, res) => 
     ]);
 
     const total = Number(totalCountResult[0]?.count || 0);
+    const payments=bills.length?await db.execute(sql`select j.source_document_id,sum(l.debit-l.credit)::text as paid
+      from journal_entries j join journal_entry_lines l on l.journal_entry_id=j.id
+      join accounts a on a.id=l.account_id and a.organization_id=j.organization_id and a.code='20100'
+      where j.organization_id=${orgId}::uuid and j.status='POSTED' and j.source_document_type='SUPPLIER_PAYMENT'
+      and j.source_document_id in (${sql.join(bills.map(b=>sql`${b.id}::uuid`),sql`,`)}) group by j.source_document_id`):{rows:[]};
+    const paidByBill=new Map(payments.rows.map(row=>[String(row.source_document_id),String(row.paid)]));
 
     const formattedBills = bills.map((b) => ({
       id: b.id,
@@ -225,6 +231,7 @@ router.get("/organizations/:organizationId/purchase-bills", async (req, res) => 
       discountAmount: b.discountAmount,
       taxAmount: b.taxAmount,
       totalAmount: b.totalAmount,
+      amountPaid: paidByBill.get(b.id)||'0.00',
       status: b.status,
       notes: b.notes,
       items: [],

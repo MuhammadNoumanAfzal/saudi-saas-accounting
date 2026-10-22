@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
+import {PaymentDialog} from '@/components/accounting/payment-dialog';
 import { useLocation } from 'wouter';
 import { useTranslation, Button } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
@@ -32,14 +33,6 @@ import {
   MapPin,
   Hash
 } from 'lucide-react';
-type PaymentBankAccount = {
-  id: string;
-  accountCode: string;
-  name: string;
-  accountType?: string | null;
-  balance?: string | number | null;
-};
-
 type LinkedDocument = { id: string; invoiceNumber: string; invoiceType: string; status: string;
   totalAmount: string; issueDate: string; adjustmentReason?: string | null };
 
@@ -64,7 +57,8 @@ export function InvoiceDetail({ id }: { id: string }) {
   const [paymentAttempt, setPaymentAttempt] = useState<{payload:string;key:string}|null>(null);
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [paymentAccountCode, setPaymentAccountCode] = useState('10200');
-  const [paymentAccounts, setPaymentAccounts] = useState<PaymentBankAccount[]>([]);
+  const [paymentError,setPaymentError]=useState('');
+  const paymentBusy=useRef(false);
   const [noteType, setNoteType] = useState<'CREDIT_NOTE' | 'DEBIT_NOTE' | null>(null);
   const [noteReason, setNoteReason] = useState('');
   const [notePercentage, setNotePercentage] = useState('100');
@@ -105,22 +99,7 @@ export function InvoiceDetail({ id }: { id: string }) {
   };
 
   const { mutateAsync: updateStatus } = useUpdateInvoiceStatus();
-  useEffect(() => {
-    const loadPaymentAccounts = async () => {
-      if (!orgId) return;
-      try {
-        const data = await customFetch<{ accounts: PaymentBankAccount[] }>(`/api/organizations/${orgId}/banking/accounts`, { responseType: 'json' });
-        const activeAccounts = (data?.accounts || []).filter((account) => String((account as any).status || 'ACTIVE') === 'ACTIVE');
-        setPaymentAccounts(activeAccounts);
-        if (activeAccounts.length && !activeAccounts.some((account) => account.accountCode === paymentAccountCode)) {
-          setPaymentAccountCode(activeAccounts[0].accountCode);
-        }
-      } catch {
-        setPaymentAccounts([]);
-      }
-    };
-    void loadPaymentAccounts();
-  }, [orgId]);
+
 
   const handleStatusChange = async (newStatus: string) => {
     const isPaid = newStatus === 'PAID';
@@ -171,11 +150,14 @@ export function InvoiceDetail({ id }: { id: string }) {
 
   const handleRecordPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if(paymentBusy.current)return;
+    setPaymentError('');
     const amount = Number(paymentAmount);
     if (!amount || amount <= 0) {
       showAlert.error(t('Invalid amount', 'مبلغ غير صحيح'), t('Enter a payment amount greater than zero.', 'أدخل مبلغ سداد أكبر من صفر.'));
       return;
     }
+    paymentBusy.current=true;
     try {
       setUpdatingStatus(true);
       const payload=JSON.stringify({amount:paymentAmount,referenceNumber:paymentReference||undefined,paymentDate:paymentDate?new Date(paymentDate).toISOString():undefined,accountCode:paymentAccountCode});
@@ -195,8 +177,9 @@ export function InvoiceDetail({ id }: { id: string }) {
       queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
       showAlert.success(t('Payment recorded', 'تم تسجيل السداد'), t('Invoice payment was posted to the ledger.', 'تم ترحيل سداد الفاتورة إلى دفتر الأستاذ.'));
     } catch (err: any) {
-      showAlert.error(t('Payment failed', 'فشل السداد'), getErrorMessage(err, t('Could not record payment.', 'تعذر تسجيل السداد.')));
+      setPaymentError(getErrorMessage(err,'Could not record payment. Please retry.'));
     } finally {
+      paymentBusy.current=false;
       setUpdatingStatus(false);
     }
   };
@@ -438,7 +421,7 @@ export function InvoiceDetail({ id }: { id: string }) {
             <Button
               variant="primary"
               disabled={updatingStatus}
-              onClick={() => { setPaymentAmount(String(linkedInvoice?.outstandingAmount ?? invoice.totalAmount ?? '')); setPaymentOpen(true); }}
+              onClick={() => { setPaymentAmount(String(linkedInvoice?.outstandingAmount ?? invoice.totalAmount ?? '')); setPaymentError(''); setPaymentOpen(true); }}
               className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs py-2 px-4 font-bold shadow-md cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
             >
               <CheckCircle2 size={16} />
@@ -747,23 +730,7 @@ export function InvoiceDetail({ id }: { id: string }) {
           </form>
         </div>
       )}
-      {paymentOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4 print:hidden">
-          <form onSubmit={handleRecordPayment} className="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 space-y-4">
-            <div><h3 className="text-lg font-bold">{t('Record Customer Receipt', 'تسجيل قبض من العميل')}</h3><p className="text-sm text-muted-foreground">{invoice.invoiceNumber}</p></div>
-            <label className="block text-sm font-semibold">{t('Amount', 'المبلغ')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" type="number" step="0.01" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} /></label>
-            <label className="block text-sm font-semibold">{t('Reference', 'المرجع')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} /></label>
-            <label className="block text-sm font-semibold">{t('Paid Into / From Account', 'Paid Into / From Account')}
-              <select className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3 cursor-pointer" value={paymentAccountCode} onChange={(e) => setPaymentAccountCode(e.target.value)}>
-                {paymentAccounts.length ? paymentAccounts.map((account) => (
-                  <option key={account.id} value={account.accountCode}>{account.accountCode} - {account.name}</option>
-                )) : <option value="10200">10200 - Bank Accounts</option>}
-              </select>
-            </label>            <label className="block text-sm font-semibold">{t('Payment Date', 'تاريخ السداد')}<input className="mt-1 w-full h-10 rounded-lg border border-border bg-background px-3" type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} /></label>
-            <div className="flex justify-end gap-2 pt-2"><Button type="button" variant="secondary" onClick={() => setPaymentOpen(false)}>{t('Cancel', 'إلغاء')}</Button><Button type="submit" disabled={updatingStatus}>{t('Post Payment', 'ترحيل السداد')}</Button></div>
-          </form>
-        </div>
-      )}
+      <PaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} org={orgId} branch={session?.preferences?.currentBranchId||''} direction="receipt" document={invoice.invoiceNumber} currency={invoice.currency||'SAR'} amount={paymentAmount} onAmount={setPaymentAmount} reference={paymentReference} onReference={setPaymentReference} date={paymentDate} onDate={setPaymentDate} account={paymentAccountCode} onAccount={setPaymentAccountCode} busy={updatingStatus} error={paymentError} onSubmit={handleRecordPayment}/>
     </div>
   );
 }

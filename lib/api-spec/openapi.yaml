@@ -2440,6 +2440,7 @@ components:
       type: object
       required: [status]
       properties:
+        amountPaid: { type: string, description: Total posted supplier payments for this bill }
         status: { type: string, enum: [DRAFT, RECEIVED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED] }
     PurchaseBill:
       type: object

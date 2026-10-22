@@ -223,7 +223,7 @@ function SessionGuard({ children }: { children: React.ReactNode }) {
     const title = isUnauthorized ? 'Authentication needs one setting change' : 'Session setup failed';
     const message = isUnauthorized
       ? 'Your account was created, but Clerk is still requiring its own organization setup before it issues an app token. KHANBAS uses its own organization and invitation system, so enable Personal Accounts or make Clerk Organizations optional in the Clerk Dashboard, then sign in again.'
-      : rawMessage;
+      : 'Your workspace could not be loaded. The server or database may be unavailable. Please try again after the connection is restored.';
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-6 text-center">
         <div className="max-w-lg rounded-2xl border border-border bg-white p-8 shadow-xl">

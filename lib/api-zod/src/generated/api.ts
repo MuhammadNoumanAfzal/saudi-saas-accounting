@@ -3385,6 +3385,7 @@ export const UpdatePurchaseBillStatusParams = zod.object({
 })
 
 export const UpdatePurchaseBillStatusBody = zod.object({
+  "amountPaid": zod.string().optional().describe('Total posted supplier payments for this bill'),
   "status": zod.enum(['DRAFT', 'RECEIVED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED'])
 })
 

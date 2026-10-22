@@ -1,3 +1,4 @@
+import {AccountTypeSelect} from './account-type-select';
 import { useState } from 'react';
 import { useTranslation, Button } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
@@ -46,9 +47,10 @@ export function AccountsList() {
   const { data, isLoading, refetch } = useListAccounts(orgId, queryParams as any, {
     query: {
       enabled: Boolean(orgId),
-      staleTime: 10 * 60 * 1000,
+      staleTime: 0,
+      refetchOnMount: 'always',
       gcTime: 30 * 60 * 1000,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
       queryKey: getListAccountsQueryKey(orgId, queryParams as any),
     },
   });
@@ -197,18 +199,7 @@ export function AccountsList() {
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
             <Filter size={15} className="text-muted-foreground shrink-0" />
-            <select 
-              className="field bg-background h-10 w-full sm:w-52 rounded-xl text-xs font-semibold cursor-pointer" 
-              value={typeFilter} 
-              onChange={e => setTypeFilter(e.target.value)}
-            >
-              <option value="">{t('All Account Types', 'جميع أنواع الحسابات')}</option>
-              <option value="ASSET">{t('Assets (أصول)', 'Assets (أصول)')}</option>
-              <option value="LIABILITY">{t('Liabilities (التزامات)', 'Liabilities (التزامات)')}</option>
-              <option value="EQUITY">{t('Equity (حقوق ملكية)', 'Equity (حقوق ملكية)')}</option>
-              <option value="REVENUE">{t('Revenue (إيرادات)', 'Revenue (إيرادات)')}</option>
-              <option value="EXPENSE">{t('Expenses (مصروفات)', 'Expenses (مصروفات)')}</option>
-            </select>
+            <AccountTypeSelect value={typeFilter} onChange={setTypeFilter}/>
           </div>
         </div>
 

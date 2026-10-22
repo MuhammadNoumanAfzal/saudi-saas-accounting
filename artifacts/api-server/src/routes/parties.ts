@@ -1,3 +1,4 @@
+import {partyListCity} from '../lib/partyListCity';
 import { Router } from "express";
 import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
 import {
@@ -143,9 +144,9 @@ async function list(req: any, res: any, role: string) {
   )`);
   const page = Math.max(1, Number(req.query.page || 1)), pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize || 25)));
   const sort: any = ({ name: businessPartiesTable.displayName, number: partyRolesTable.partyNumber, created: businessPartiesTable.createdAt, updated: businessPartiesTable.updatedAt } as any)[req.query.sort || "name"] || businessPartiesTable.displayName;
-  const rows = await db.select({ party: businessPartiesTable, role: partyRolesTable }).from(businessPartiesTable).innerJoin(partyRolesTable, eq(partyRolesTable.partyId, businessPartiesTable.id)).where(and(...conditions)).orderBy(asc(sort)).limit(pageSize).offset((page - 1) * pageSize);
+  const rows = await db.select({ party: businessPartiesTable, role: partyRolesTable, city: partyListCity }).from(businessPartiesTable).innerJoin(partyRolesTable, eq(partyRolesTable.partyId, businessPartiesTable.id)).where(and(...conditions)).orderBy(asc(sort)).limit(pageSize).offset((page - 1) * pageSize);
   const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(businessPartiesTable).innerJoin(partyRolesTable, eq(partyRolesTable.partyId, businessPartiesTable.id)).where(and(...conditions));
-  res.json({ items: rows.map(x => ({ ...x.party, roles: [x.role] })), page, pageSize, total: Number(count), summary: { total: Number(count), active: rows.filter(x => x.party.status === "active").length, withBalance: 0 } });
+  res.json({ items: rows.map(x => ({ ...x.party, city: x.city, roles: [x.role] })), page, pageSize, total: Number(count), summary: { total: Number(count), active: rows.filter(x => x.party.status === "active").length, withBalance: 0 } });
 }
 router.get(
   "/organizations/:organizationId/:role/export",

@@ -1,3 +1,4 @@
+import {QuotationShare} from './quotation-share';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useTranslation, Button } from '@/lib/utils';
@@ -217,17 +218,7 @@ export function QuotationDetail({ id }: { id: string }) {
             {t('Print / Save PDF', 'طباعة / حفظ PDF')}
           </Button>
 
-          {quotation.status === 'DRAFT' && (
-            <Button
-              variant="primary"
-              disabled={updatingStatus}
-              onClick={() => handleStatusChange('SENT')}
-              className="gap-2 text-xs py-2 px-4 font-bold shadow-md hover:shadow-lg transition-all"
-            >
-              <Send size={16} />
-              {t('Mark as Sent', 'تحديد كمرسل')}
-            </Button>
-          )}
+          <QuotationShare org={orgId} quotation={quotation} busy={updatingStatus} onMarkSent={()=>handleStatusChange('SENT')}/>
 
           {quotation.status === 'SENT' && (
             <>

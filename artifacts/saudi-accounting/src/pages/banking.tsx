@@ -1,3 +1,6 @@
+import {AccountName} from '@/components/accounting/account-name';
+import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from '@/components/ui/sheet';
+import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from '@/components/ui/select';
 ﻿import { useEffect, useMemo, useState } from 'react';
 import { customFetch, useGetCurrentSession } from '@workspace/api-client-react';
 import { useRef } from 'react';
@@ -288,38 +291,35 @@ export function BankingPage() {
         </div>
       </div>
 
-      {formOpen && (
-        <form onSubmit={submitAccount} className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
-          <label className="block md:col-span-1 text-xs font-bold text-muted-foreground uppercase">Code
+      <Sheet open={formOpen} onOpenChange={value=>{if(!saving)setFormOpen(value);}}><SheetContent className="w-full overflow-y-auto bg-card p-6 sm:max-w-md"><SheetHeader className="mb-6 border-b border-border pb-4"><SheetTitle>{form.id?'Edit bank / cash account':'New bank / cash account'}</SheetTitle><SheetDescription>Set the account name, ledger code and currency used for payments.</SheetDescription></SheetHeader>
+        <form onSubmit={submitAccount} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <label className="block sm:col-span-1 text-xs font-bold text-muted-foreground uppercase">Code
             <input value={form.accountCode} onChange={(event) => setForm({ ...form, accountCode: event.target.value })} disabled={Boolean(form.id)} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-mono disabled:opacity-60" placeholder="10201" />
           </label>
-          <label className="block md:col-span-2 text-xs font-bold text-muted-foreground uppercase">Name
+          <label className="block sm:col-span-2 text-xs font-bold text-muted-foreground uppercase">Name
             <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3" placeholder="Riyadh Bank Current Account" />
           </label>
           <label className="block text-xs font-bold text-muted-foreground uppercase">Type
-            <select value={form.accountType} onChange={(event) => setForm({ ...form, accountType: event.target.value as 'BANK' | 'CASH' })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 cursor-pointer">
-              <option value="BANK">Bank</option>
-              <option value="CASH">Cash</option>
-            </select>
+            <Select value={form.accountType} onValueChange={value=>setForm({...form,accountType:value as 'BANK'|'CASH'})}><SelectTrigger aria-label="Account type" className="mt-1 h-10 rounded-xl"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="BANK">Bank</SelectItem><SelectItem value="CASH">Cash</SelectItem></SelectContent></Select>
           </label>
           <label className="block text-xs font-bold text-muted-foreground uppercase">Currency
-            <select aria-label="Bank account currency" value={form.currency} onChange={e=>setForm({...form,currency:e.target.value})} className="mt-1 w-full h-10 rounded-md border border-border bg-background px-3 cursor-pointer">{['SAR','USD','EUR','GBP','AED'].map(currency=><option key={currency}>{currency}</option>)}</select>
+            <Select value={form.currency} onValueChange={currency=>setForm({...form,currency})}><SelectTrigger aria-label="Account currency" className="mt-1 h-10 rounded-xl"><SelectValue/></SelectTrigger><SelectContent>{['SAR','USD','EUR','GBP','AED'].map(currency=><SelectItem key={currency} value={currency}>{currency}</SelectItem>)}</SelectContent></Select>
           </label>
           <label className="block text-xs font-bold text-muted-foreground uppercase">Bank
             <input value={form.bankName} onChange={(event) => setForm({ ...form, bankName: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3" />
           </label>
-          <div className="flex gap-2">
+          <div className="order-last flex justify-end gap-2 border-t border-border pt-4 sm:col-span-2">
             <Button type="submit" disabled={saving} className="h-10 px-4 rounded-xl cursor-pointer disabled:cursor-not-allowed">{saving ? 'Saving...' : 'Save'}</Button>
-            <Button type="button" variant="secondary" onClick={() => setFormOpen(false)} className="h-10 px-4 rounded-xl cursor-pointer">Cancel</Button>
+            <Button type="button" variant="secondary" disabled={saving} onClick={() => setFormOpen(false)} className="h-10 px-4 rounded-xl cursor-pointer">Cancel</Button>
           </div>
-          <label className="block md:col-span-3 text-xs font-bold text-muted-foreground uppercase">IBAN
+          <label className="block sm:col-span-2 text-xs font-bold text-muted-foreground uppercase">IBAN
             <input value={form.iban} onChange={(event) => setForm({ ...form, iban: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-mono" />
           </label>
-          <label className="block md:col-span-3 text-xs font-bold text-muted-foreground uppercase">Account Number
+          <label className="block sm:col-span-2 text-xs font-bold text-muted-foreground uppercase">Account Number
             <input value={form.accountNumber} onChange={(event) => setForm({ ...form, accountNumber: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-mono" />
           </label>
         </form>
-      )}
+      </SheetContent></Sheet>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {accounts.map((account) => (
@@ -328,8 +328,8 @@ export function BankingPage() {
               <div className="p-2 rounded-xl bg-primary/10 text-primary"><Building2 size={18} /></div>
               <span className="font-mono text-[11px] font-bold text-muted-foreground">{account.accountCode}</span>
             </div>
-            <h2 className="mt-4 text-sm font-extrabold text-foreground">{account.name}</h2>
-            <div className="mt-2 text-2xl font-black text-foreground">SAR {money(account.balance)}</div><p className="text-xs text-muted-foreground">Account currency: {account.currency || 'SAR'}</p>
+            <div className="mt-4"><AccountName english={account.name}/></div>
+            <div className="mt-2 text-2xl font-black text-foreground">{account.currency||'SAR'} {money(account.balance)}</div><p className="text-xs text-muted-foreground">Account currency: {account.currency || 'SAR'}</p>
             <div className="mt-3 flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold text-muted-foreground uppercase">{account.accountType || 'BANK'} · {account.status || 'ACTIVE'}</p>
               <span className="flex gap-1">

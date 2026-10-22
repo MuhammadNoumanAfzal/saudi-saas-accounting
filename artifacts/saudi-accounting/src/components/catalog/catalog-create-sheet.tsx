@@ -14,7 +14,7 @@ import {
   TaxCategory,
   CatalogItem
 } from '@workspace/api-client-react';
-import { queryClient } from '@/lib/queryClient';
+import { useQueryClient } from '@tanstack/react-query';
 import { getErrorMessage } from '@/lib/form-errors';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -34,6 +34,7 @@ export function CatalogCreateSheet({
   initialData?: CatalogItem;
 }) {
   const { t, isRtl } = useTranslation();
+  const queryClient=useQueryClient();
 
   const createItem = useCreateCatalogItem();
   const updateItem = useUpdateCatalogItem();
@@ -165,7 +166,8 @@ export function CatalogCreateSheet({
         itemId: initialData.id,
         data: payload
       }, {
-        onSuccess: () => {
+        onSuccess: updated => {
+          queryClient.setQueryData(getGetCatalogItemQueryKey(orgId,initialData!.id),updated);
           queryClient.invalidateQueries({ queryKey: getListCatalogItemsQueryKey(orgId) });
           queryClient.invalidateQueries({ queryKey: getGetCatalogItemQueryKey(orgId, initialData.id) });
           showAlert.toast(
@@ -187,6 +189,7 @@ export function CatalogCreateSheet({
         data: payload
       }, {
         onSuccess: (data) => {
+          queryClient.setQueryData(getGetCatalogItemQueryKey(orgId,data.id),data);
           queryClient.invalidateQueries({ queryKey: getListCatalogItemsQueryKey(orgId) });
           queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey(orgId) });
           showAlert.toast(

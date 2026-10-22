@@ -1,3 +1,4 @@
+import {AccountName} from './account-name';
 import { useTranslation, Button } from '@/lib/utils';
 import type { Account } from '@workspace/api-client-react';
 import { SkeletonTable } from '@/components/ui/platform-loader';
@@ -139,8 +140,7 @@ export function AccountTable({
                   </span>
                 </td>
                 <td className="px-5 py-4">
-                  <div className="font-extrabold text-foreground text-sm">{acc.nameArabic}</div>
-                  <div className="text-xs text-muted-foreground font-medium mt-0.5">{acc.nameEnglish}</div>
+                  <AccountName english={acc.nameEnglish} arabic={acc.nameArabic} isRtl={isRtl}/>
                 </td>
                 <td className="px-5 py-4 whitespace-nowrap">
                   {getTypeBadge(acc.type)}
@@ -183,8 +183,7 @@ export function AccountTable({
           <div key={acc.id} className="p-4 active:bg-primary/5 transition-colors space-y-3 hover:bg-muted/20">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <div className="font-extrabold text-foreground text-sm truncate">{acc.nameArabic}</div>
-                <div className="text-xs text-muted-foreground mt-0.5 truncate">{acc.nameEnglish}</div>
+                <AccountName english={acc.nameEnglish} arabic={acc.nameArabic} isRtl={isRtl}/>
                 <div className="text-xs text-muted-foreground mt-1.5 flex gap-2 items-center flex-wrap">
                   <span className="font-mono bg-muted px-2 py-0.5 rounded-md font-bold text-[11px] border border-border text-primary whitespace-nowrap">
                     {acc.code}

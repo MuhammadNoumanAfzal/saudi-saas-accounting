@@ -20,9 +20,10 @@ import { CatalogCreateSheet } from './catalog-create-sheet';
 import { CatalogImportSheet } from './catalog-import-sheet';
 import { CatalogKpiCards } from './catalog-kpi-cards';
 import { CatalogTable } from './catalog-table';
-import { queryClient } from '@/lib/queryClient';
+import { useQueryClient } from '@tanstack/react-query';
 
 export function CatalogList() {
+  const queryClient=useQueryClient();
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
   const { data: session } = useGetCurrentSession();
@@ -56,9 +57,10 @@ export function CatalogList() {
   const { data, isLoading, refetch } = useListCatalogItems(orgId, queryParams as any, {
     query: { 
       enabled: Boolean(orgId),
-      staleTime: 10 * 60 * 1000,
+      staleTime: 0,
+      refetchOnMount: 'always',
       gcTime: 30 * 60 * 1000,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
       queryKey: getListCatalogItemsQueryKey(orgId, queryParams as any) 
     }
   });
@@ -66,7 +68,8 @@ export function CatalogList() {
   const { data: units } = useListCatalogUnits(orgId, {
     query: { 
       enabled: Boolean(orgId), 
-      staleTime: 10 * 60 * 1000,
+      staleTime: 0,
+      refetchOnMount: 'always',
       queryKey: getListCatalogUnitsQueryKey(orgId) 
     }
   });
@@ -323,6 +326,7 @@ export function CatalogList() {
         open={Boolean(editItem)} 
         onOpenChange={(nextOpen) => { if (!nextOpen) setEditItem(null); }} 
         orgId={orgId}
+        mode="edit"
         initialData={editItem || undefined}
         onSuccess={(itemId) => {
           setEditItem(null);

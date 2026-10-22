@@ -1,3 +1,4 @@
+import { PartySelect } from './party-select';
 import { useState, useEffect } from 'react';
 import { useTranslation, Button } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
@@ -507,13 +508,7 @@ export function PartyCreateSheet({
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold">{t('Payment Terms', 'Payment Terms')}</label>
-                    <select className="field" value={paymentTerms} onChange={e => setPaymentTerms(e.target.value)}>
-                      <option value="Due on receipt">Due on receipt</option>
-                      <option value="Net 7">Net 7</option>
-                      <option value="Net 15">Net 15</option>
-                      <option value="Net 30">Net 30</option>
-                      <option value="Net 60">Net 60</option>
-                    </select>
+                    <PartySelect value={paymentTerms} onChange={setPaymentTerms} label={t('Payment Terms','شروط الدفع')} options={['Due on receipt','Net 7','Net 15','Net 30','Net 60'].map(value=>({value,label:value}))}/>
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold">{t('Credit Limit', 'Credit Limit')}</label>
@@ -521,12 +516,7 @@ export function PartyCreateSheet({
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold">{t('Tax Treatment', 'Tax Treatment')}</label>
-                    <select className="field" value={taxTreatment} onChange={e => setTaxTreatment(e.target.value)}>
-                      <option value="standard">Standard rated</option>
-                      <option value="zero_rated">Zero rated</option>
-                      <option value="exempt">Exempt</option>
-                      <option value="out_of_scope">Out of scope</option>
-                    </select>
+                    <PartySelect value={taxTreatment} onChange={setTaxTreatment} label={t('Tax Treatment','المعاملة الضريبية')} options={[{value:'standard',label:'Standard rated'},{value:'zero_rated',label:'Zero rated'},{value:'exempt',label:'Exempt'},{value:'out_of_scope',label:'Out of scope'}]}/>
                   </div>
                 </div>
 

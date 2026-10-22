@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { db, organizationsTable, businessPartiesTable, invoicesTable, invoiceItemsTable,
-  journalEntriesTable, journalEntryLinesTable, accountsTable, quotationsTable, quotationItemsTable } from '@workspace/db';
+  journalEntriesTable, journalEntryLinesTable, accountsTable, quotationsTable, quotationItemsTable, purchaseBillsTable } from '@workspace/db';
 
 const isolated=vi.hoisted(()=>({pool:null as any,schema:'notes_integrity_qa_'+Date.now().toString(16)}));
 vi.mock('@workspace/db',async original=>{
@@ -27,6 +27,22 @@ describe('Linked invoice notes (database integration)', () => {
   let organizationId = '', otherOrgId = '', originalId = '', draftId = '', customerId = '';
   const endpoint = () => `/organizations/${organizationId}/invoices`;
   const noteBody = (noteType = 'CREDIT_NOTE', percentage = 50) => ({ noteType, percentage, reason: 'Returned services', idempotencyKey: randomUUID() });
+
+  it('returns actual posted supplier payments in bill lists for live balance refresh', async () => {
+    const [supplier]=await db.insert(businessPartiesTable).values({organizationId,displayName:'Payment balance supplier'}).returning();
+    const [bill]=await db.insert(purchaseBillsTable).values({organizationId,supplierId:supplier.id,supplierName:supplier.displayName,billNumber:'PAYMENT-BALANCE-QA',billDate:new Date(),subtotal:'200.00',taxAmount:'30.00',totalAmount:'230.00',status:'RECEIVED'}).returning();
+    const {postJournalEntry}=await import('../lib/accountingPost');
+    await postJournalEntry({organizationId,sourceDocumentType:'SUPPLIER_PAYMENT',sourceDocumentId:bill.id,description:'Partial supplier payment QA',lines:[{accountCode:'20100',debit:'100.00'},{accountCode:'10200',credit:'100.00'}]});
+    const url=`/organizations/${organizationId}/purchase-bills`;
+    const partial=await request(app).get(url);
+    expect(partial.status).toBe(200);
+    expect(partial.body.items.find((b:any)=>b.id===bill.id).amountPaid).toBe('100.00');
+    await postJournalEntry({organizationId,sourceDocumentType:'SUPPLIER_PAYMENT',sourceDocumentId:bill.id,description:'Remaining supplier payment QA',lines:[{accountCode:'20100',debit:'130.00'},{accountCode:'10200',credit:'130.00'}]});
+    const paid=await request(app).get(url);
+    const item=paid.body.items.find((b:any)=>b.id===bill.id);
+    expect(item.amountPaid).toBe('230.00');
+    expect(Number(item.totalAmount)-Number(item.amountPaid)).toBe(0);
+  },60000);
 
   it('dashboard totals use posted ledger balances and ignore draft and future documents', async () => {
     const {postJournalEntry}=await import('../lib/accountingPost');

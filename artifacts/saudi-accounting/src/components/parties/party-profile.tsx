@@ -21,7 +21,7 @@ import {
   getGetSuppliersQueryKey,
   customFetch
 } from '@workspace/api-client-react';
-import { queryClient } from '@/lib/queryClient';
+import { useQueryClient } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { 
@@ -37,6 +37,7 @@ import { PartyEditSheet } from './party-edit-sheet';
 
 export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: string }) {
   const { t, isRtl } = useTranslation();
+  const queryClient=useQueryClient();
   const [location, setLocation] = useLocation();
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization?.id || '';
@@ -47,11 +48,11 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
   const isCustomer = role === 'customer';
   
   const { data: customerData, isLoading: custLoading } = useGetCustomer(orgId, id, {
-    query: { enabled: Boolean(orgId) && isCustomer, queryKey: getGetCustomerQueryKey(orgId, id) }
+    query: { staleTime:0, refetchOnMount:'always', refetchOnWindowFocus:true, enabled: Boolean(orgId) && isCustomer, queryKey: getGetCustomerQueryKey(orgId, id) }
   });
   
   const { data: supplierData, isLoading: suppLoading } = useGetSupplier(orgId, id, {
-    query: { enabled: Boolean(orgId) && !isCustomer, queryKey: getGetSupplierQueryKey(orgId, id) }
+    query: { staleTime:0, refetchOnMount:'always', refetchOnWindowFocus:true, enabled: Boolean(orgId) && !isCustomer, queryKey: getGetSupplierQueryKey(orgId, id) }
   });
 
   // Fetch Invoices, Quotations, and Bills for calculations & live transaction list
@@ -60,13 +61,13 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
   const billParams = { pageSize: 200 } as any;
 
   const { data: invoicesData } = useListInvoices(orgId, invoiceParams, {
-    query: { enabled: Boolean(orgId) && isCustomer, queryKey: getListInvoicesQueryKey(orgId, invoiceParams) }
+    query: { staleTime:0, refetchOnMount:'always', refetchOnWindowFocus:true, enabled: Boolean(orgId) && isCustomer, queryKey: getListInvoicesQueryKey(orgId, invoiceParams) }
   });
   const { data: quotationsData } = useListQuotations(orgId, quotationParams, {
-    query: { enabled: Boolean(orgId) && isCustomer, queryKey: getListQuotationsQueryKey(orgId, quotationParams) }
+    query: { staleTime:0, refetchOnMount:'always', refetchOnWindowFocus:true, enabled: Boolean(orgId) && isCustomer, queryKey: getListQuotationsQueryKey(orgId, quotationParams) }
   });
   const { data: billsData } = useListPurchaseBills(orgId, billParams, {
-    query: { enabled: Boolean(orgId) && !isCustomer, queryKey: getListPurchaseBillsQueryKey(orgId, billParams) }
+    query: { staleTime:0, refetchOnMount:'always', refetchOnWindowFocus:true, enabled: Boolean(orgId) && !isCustomer, queryKey: getListPurchaseBillsQueryKey(orgId, billParams) }
   });
 
   const addRole = useAddPartyRole();
@@ -107,7 +108,7 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
     const invCustName = (inv.customerName || inv.customer?.displayName || '').toLowerCase().trim();
     const profileId = String(id || '').toLowerCase();
     const profileName = (data?.displayName || '').toLowerCase().trim();
-    return (invCustId && invCustId === profileId) || (invCustName && profileName && (invCustName.includes(profileName) || profileName.includes(invCustName)));
+    return invCustId === profileId;
   });
 
   const partyQuotations = (quotationsData?.items || []).filter((q: any) => {
@@ -123,21 +124,21 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
     const suppName = (b.supplierName || b.supplier?.displayName || '').toLowerCase().trim();
     const profileId = String(id || '').toLowerCase();
     const profileName = (data?.displayName || '').toLowerCase().trim();
-    return (suppId && suppId === profileId) || (suppName && profileName && (suppName.includes(profileName) || profileName.includes(suppName)));
+    return suppId === profileId;
   });
 
   // Live Calculated Financial Metrics
   const totalSales = partyInvoices.reduce((sum: number, inv: any) => sum + (parseFloat(inv.totalAmount || '0') || 0), 0);
   const unpaidSalesCalc = partyInvoices.reduce((sum: number, inv: any) => {
-    if (inv.status === 'PAID' || inv.status === 'CANCELLED') return sum;
+    if (['PAID','CANCELLED','DRAFT'].includes(inv.status)) return sum;
     const paid = parseFloat(inv.amountPaid || inv.paidAmount || '0') || 0;
     const total = parseFloat(inv.totalAmount || '0') || 0;
     return sum + Math.max(0, total - paid);
   }, 0);
-  const outstandingBalance = unpaidSalesCalc > 0 ? unpaidSalesCalc : totalSales;
+  const outstandingBalance = unpaidSalesCalc;
 
   const overdueBalance = partyInvoices.reduce((sum: number, inv: any) => {
-    if (inv.status === 'PAID' || inv.status === 'CANCELLED') return sum;
+    if (['PAID','CANCELLED','DRAFT'].includes(inv.status)) return sum;
     const isPastDue = inv.dueDate ? new Date(inv.dueDate) < new Date() : false;
     if (inv.status === 'OVERDUE' || isPastDue) {
       const paid = parseFloat(inv.amountPaid || inv.paidAmount || '0') || 0;
@@ -149,15 +150,15 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
 
   const totalPurchases = partyBills.reduce((sum: number, b: any) => sum + (parseFloat(b.totalAmount || '0') || 0), 0);
   const unpaidPurchasesCalc = partyBills.reduce((sum: number, b: any) => {
-    if (b.status === 'PAID' || b.status === 'CANCELLED') return sum;
+    if (['PAID','CANCELLED','DRAFT'].includes(b.status)) return sum;
     const paid = parseFloat(b.amountPaid || b.paidAmount || '0') || 0;
     const total = parseFloat(b.totalAmount || '0') || 0;
     return sum + Math.max(0, total - paid);
   }, 0);
-  const payableBalance = unpaidPurchasesCalc > 0 ? unpaidPurchasesCalc : totalPurchases;
+  const payableBalance = unpaidPurchasesCalc;
 
   const supplierOverdue = partyBills.reduce((sum: number, b: any) => {
-    if (b.status === 'PAID' || b.status === 'CANCELLED') return sum;
+    if (['PAID','CANCELLED','DRAFT'].includes(b.status)) return sum;
     const isPastDue = b.dueDate ? new Date(b.dueDate) < new Date() : false;
     if (b.status === 'OVERDUE' || isPastDue) {
       const paid = parseFloat(b.amountPaid || b.paidAmount || '0') || 0;
@@ -192,6 +193,7 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
   };
 
   const handleToggleStatus = async () => {
+    if(updateStatus.isPending)return;
     const isCurrentlyActive = data.status === 'active';
     const nextStatus = isCurrentlyActive ? 'inactive' : 'active';
     const actionText = isCurrentlyActive ? t('Deactivate', 'إلغاء تنشيط') : t('Activate', 'تنشيط');
@@ -212,16 +214,20 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
       partyId: id,
       data: { status: nextStatus }
     }, {
-      onSuccess: () => {
-        showAlert.success(
-          t('Status Updated!', 'تم تحديث الحالة!'),
-          t(`Profile is now ${nextStatus}.`, `حالة السجل الآن: ${nextStatus}.`)
-        );
+      onSuccess: async updated => {
+        await Promise.all([
+          queryClient.cancelQueries({queryKey:getGetCustomerQueryKey(orgId,id)}),
+          queryClient.cancelQueries({queryKey:getGetSupplierQueryKey(orgId,id)})
+        ]);
+        queryClient.setQueriesData({queryKey:getGetCustomerQueryKey(orgId,id)},(old:any)=>old?{...old,...updated}:old);
+        queryClient.setQueriesData({queryKey:getGetSupplierQueryKey(orgId,id)},(old:any)=>old?{...old,...updated}:old);
+        showAlert.success(nextStatus==='active'?t('Profile activated','تم تفعيل الملف'):t('Profile deactivated','تم إلغاء تفعيل الملف'),t(data.displayName+' is now '+nextStatus+'.',data.displayName+(nextStatus==='active'?' نشط الآن.':' غير نشط الآن.')));
         queryClient.invalidateQueries({ queryKey: getGetCustomerQueryKey(orgId, id) });
         queryClient.invalidateQueries({ queryKey: getGetSupplierQueryKey(orgId, id) });
         queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey(orgId) });
         queryClient.invalidateQueries({ queryKey: getGetSuppliersQueryKey(orgId) });
-      }
+      },
+      onError: error=>showAlert.error(t('Status update failed','تعذر تحديث الحالة'),getErrorMessage(error))
     });
   };
 
@@ -343,6 +349,7 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
               )}
               <DropdownMenuItem 
                 onClick={handleToggleStatus}
+                disabled={updateStatus.isPending}
                 className={data.status === 'active' ? "text-muted-foreground" : "text-emerald-600 focus:text-emerald-600 focus:bg-emerald-500/10"}
               >
                 {data.status === 'active' ? t('Deactivate', 'إلغاء التنشيط') : t('Activate', 'تنشيط')}
@@ -528,7 +535,7 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
                       <tr key={b.id} className="hover:bg-primary/5 transition-colors group">
                         <td className="p-3.5 font-mono font-bold text-primary">{b.billNumber}</td>
                         <td className="p-3.5 font-semibold text-foreground">{t('Purchase Bill', 'فاتورة شراء')}</td>
-                        <td className="p-3.5 text-muted-foreground">{b.billDate ? new Date(b.billDate).toLocaleDateString() : '-'}</td>
+                        <td className="p-3.5 text-muted-foreground">{(b.billDate || b.issueDate) ? new Date(b.billDate || b.issueDate).toLocaleDateString() : '-'}</td>
                         <td className="p-3.5">
                           <span className={`px-2.5 py-1 rounded-full font-bold text-[10px] inline-flex items-center gap-1 ${
                             b.status === 'PAID' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30' :
@@ -541,7 +548,7 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
                         </td>
                         <td className="p-3.5 text-right rtl:text-left font-mono font-extrabold text-foreground">SAR {Number(b.totalAmount || 0).toFixed(2)}</td>
                         <td className="p-3.5 text-center">
-                          <Button variant="ghost" size="sm" onClick={() => setLocation(`/finance/purchase-bills/${b.id}`)} className="h-7 px-2.5 rounded-lg text-xs font-bold gap-1 hover:text-primary">
+                          <Button variant="ghost" size="sm" onClick={() => setLocation(`/finance/bills/${b.id}`)} className="h-7 px-2.5 rounded-lg text-xs font-bold gap-1 hover:text-primary">
                             <span>{t('View', 'عرض')}</span>
                             <ExternalLink size={12} />
                           </Button>

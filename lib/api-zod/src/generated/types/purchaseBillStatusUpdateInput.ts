@@ -8,5 +8,7 @@
 import type { PurchaseBillStatusUpdateInputStatus } from './purchaseBillStatusUpdateInputStatus';
 
 export interface PurchaseBillStatusUpdateInput {
+  /** Total posted supplier payments for this bill */
+  amountPaid?: string;
   status: PurchaseBillStatusUpdateInputStatus;
 }

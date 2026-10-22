@@ -27,6 +27,7 @@ export function JournalEntriesList({ onSelectEntry }: JournalEntriesListProps) {
   const [, setLocation] = useLocation();
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
+  const branch = session?.preferences?.currentBranchId || '';
   
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
@@ -43,12 +44,14 @@ export function JournalEntriesList({ onSelectEntry }: JournalEntriesListProps) {
 
   // Fast React Query caching (10 mins staleTime for 0ms instant load latency)
   const { data, isLoading, refetch } = useListJournalEntries(orgId, queryParams as any, {
+    request:{headers:branch?{'X-Branch-Id':branch}:{}},
     query: { 
       enabled: Boolean(orgId),
-      staleTime: 10 * 60 * 1000,
+      staleTime: 0,
+      refetchOnMount: 'always',
       gcTime: 30 * 60 * 1000,
       refetchOnWindowFocus: false,
-      queryKey: getListJournalEntriesQueryKey(orgId, queryParams as any) 
+      queryKey: [...getListJournalEntriesQueryKey(orgId, queryParams as any),branch]
     }
   });
 

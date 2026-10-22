@@ -12,7 +12,7 @@ import {
   useListCatalogUnits,
   getListCatalogUnitsQueryKey
 } from '@workspace/api-client-react';
-import { queryClient } from '@/lib/queryClient';
+import { useQueryClient } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ArrowLeft, ArrowRight, Package, MoreVertical, Edit, FileCode2, Power } from 'lucide-react';
@@ -21,6 +21,7 @@ import { CatalogCreateSheet } from './catalog-create-sheet';
 
 export function CatalogProfile({ id }: { id: string }) {
   const { t, isRtl } = useTranslation();
+  const queryClient=useQueryClient();
   const [location, setLocation] = useLocation();
   const { data: session } = useGetCurrentSession();
   const rawOrgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
@@ -29,7 +30,7 @@ export function CatalogProfile({ id }: { id: string }) {
   const [editOpen, setEditOpen] = useState(false);
 
   const { data: fetchedData, isLoading } = useGetCatalogItem(orgId, id, {
-    query: { enabled: Boolean(orgId) && !!id, queryKey: getGetCatalogItemQueryKey(orgId, id) }
+    query: { staleTime:0,refetchOnMount:'always',refetchOnWindowFocus:true,enabled: Boolean(orgId) && !!id, queryKey: getGetCatalogItemQueryKey(orgId, id) }
   });
 
   const data = (fetchedData && (fetchedData as any).id) ? fetchedData : null;
@@ -213,13 +214,13 @@ export function CatalogProfile({ id }: { id: string }) {
                 {data.description && (
                   <div>
                     <div className="text-sm text-muted-foreground mb-2">{t('Description (English)', 'الوصف (إنجليزي)')}</div>
-                    <p className="text-sm whitespace-pre-wrap text-foreground">{data.description}</p>
+                    <p className="min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-7 text-foreground">{data.description}</p>
                   </div>
                 )}
                 {data.descriptionAr && (
                   <div>
                     <div className="text-sm text-muted-foreground mb-2">{t('Description (Arabic)', 'الوصف (عربي)')}</div>
-                    <p className="text-sm whitespace-pre-wrap arabic text-foreground" dir="rtl">{data.descriptionAr}</p>
+                    <p className="min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-7 arabic text-foreground" dir="rtl">{data.descriptionAr}</p>
                   </div>
                 )}
               </div>
