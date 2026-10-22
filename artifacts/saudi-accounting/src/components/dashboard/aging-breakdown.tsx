@@ -1,6 +1,6 @@
 import { Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useTranslation, formatCurrency } from '@/lib/utils';
+import { useTranslation, formatCurrency, cn } from '@/lib/utils';
 import { Clock, ChevronRight, ArrowRight, Users, ShoppingBag } from 'lucide-react';
 import type { ExecutiveDashboardAnalytics } from '@workspace/api-client-react';
 
@@ -15,145 +15,184 @@ export function AgingBreakdown({ analytics, isRtl }: AgingBreakdownProps) {
   const receivables = Number(analytics?.totalReceivables || 0);
   const payables = Number(analytics?.totalPayables || 0);
 
+  const colorStyles = [
+    { bg: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200' },
+    { bg: 'bg-sky-500', badge: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200' },
+    { bg: 'bg-amber-500', badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200' },
+    { bg: 'bg-rose-500', badge: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200' },
+  ];
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Customer Receivables (AR) Aging Breakdown */}
-      <Card className="border-border bg-card rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+      {/* 1. Customer Receivables (AR) Aging Breakdown */}
+      <Card className="border-border bg-card rounded-2xl shadow-xs hover:shadow-md transition-shadow">
         <CardHeader className="pb-4 border-b border-border bg-muted/20">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-            <div className="space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-0.5">
               <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="truncate">{t('Accounts Receivable (AR) Aging Breakdown', 'أعمار ديون العملاء (الذمم المدينة)')}</span>
+                <Clock className="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>{t('Customer Aging (AR)', 'أعمار ديون العملاء')}</span>
               </CardTitle>
               <p className="text-xs text-muted-foreground">
-                {t('Categorized by invoice payment due timeline', 'تصنيف الفواتير حسب فترات الاستحقاق')}
+                {t('Outstanding balances by invoice payment timeline.', 'توزيع الفواتير المستحقة حسب فترات الاستحقاق.')}
               </p>
             </div>
 
             <Link
               href="/finance/customers"
-              className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-black flex items-center gap-1.5 shrink-0 transition-all hover:scale-105 cursor-pointer shadow-xs whitespace-nowrap self-start sm:self-auto"
+              className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-bold flex items-center gap-1 shrink-0 transition-all cursor-pointer shadow-xs whitespace-nowrap"
             >
               <Users className="w-3.5 h-3.5" />
-              <span>{t('View Customers', 'عرض العملاء')}</span>
-              {isRtl ? <ArrowRight className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+              <span>{t('Customers', 'العملاء')}</span>
+              {isRtl ? <ArrowRight className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
             </Link>
           </div>
+
+          {/* Stacked Visual Distribution Bar */}
+          {receivables > 0 && (
+            <div className="pt-2">
+              <div className="w-full bg-muted h-2 rounded-full overflow-hidden flex shadow-xs">
+                {analytics?.arAging?.map((b, i) => {
+                  const amt = Number(b.amount || 0);
+                  const pct = Math.round((amt / receivables) * 100);
+                  if (pct <= 0) return null;
+                  return (
+                    <div
+                      key={i}
+                      className={cn(colorStyles[i % 4].bg, 'h-full transition-all duration-500')}
+                      style={{ width: `${pct}%` }}
+                      title={`${b.labelEn || ''}: ${pct}%`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </CardHeader>
-        <CardContent className="p-4">
-          <div className="space-y-3">
-            {analytics?.arAging?.map((bucket, idx) => {
-              const label = (isRtl ? bucket.labelAr : bucket.labelEn) || (bucket as any).bucket || '0-30 Days';
-              const count = bucket.count ?? 0;
-              const amount = Number(bucket.amount || 0);
-              const pct = bucket.percentage ?? (receivables > 0 ? Math.round((amount / receivables) * 100) : 0);
 
-              const colorStyles = [
-                { bg: 'bg-emerald-500', badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' },
-                { bg: 'bg-sky-500', badge: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20' },
-                { bg: 'bg-amber-500', badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20' },
-                { bg: 'bg-rose-600', badge: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20' },
-              ][idx % 4];
+        <CardContent className="p-4 space-y-2.5">
+          {analytics?.arAging?.map((bucket, idx) => {
+            const label = (isRtl ? bucket.labelAr : bucket.labelEn) || (bucket as any).bucket || '0-30 Days';
+            const count = bucket.count ?? 0;
+            const amount = Number(bucket.amount || 0);
+            const pct = bucket.percentage ?? (receivables > 0 ? Math.round((amount / receivables) * 100) : 0);
+            const style = colorStyles[idx % 4];
 
-              return (
-                <Link key={idx} href="/finance/customers">
-                  <div className="p-3 rounded-xl border border-border/60 hover:border-emerald-500/50 bg-card hover:bg-emerald-500/5 transition-all space-y-2 cursor-pointer group shadow-xs hover:shadow-sm">
-                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${colorStyles.badge}`}>
-                          {label}
-                        </span>
-                        <span className="text-muted-foreground font-mono text-[11px]">{count} {t('invoices', 'فواتير')}</span>
-                      </div>
-
-                      <div className="font-mono font-black text-foreground text-xs sm:text-sm group-hover:text-emerald-600 transition-colors shrink-0 whitespace-nowrap ml-auto sm:ml-0">
-                        {formatCurrency(amount, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
-                      </div>
+            return (
+              <Link key={idx} href="/finance/customers">
+                <div className="p-3 rounded-xl border border-border bg-card hover:bg-muted/40 transition-all space-y-2 cursor-pointer group shadow-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className={cn('px-2.5 py-0.5 rounded-md border text-[11px] font-bold', style.badge)}>
+                        {label}
+                      </span>
+                      <span className="text-muted-foreground text-xs font-medium">
+                        {count} {t('invoices', 'فواتير')}
+                      </span>
                     </div>
 
-                    {/* Progress Meter Bar */}
-                    <div className="w-full bg-muted/60 h-2.5 rounded-full overflow-hidden">
-                      <div
-                        className={`${colorStyles.bg} h-full rounded-full transition-all duration-700 shadow-xs`}
-                        style={{ width: `${Math.max(4, pct)}%` }}
-                      />
+                    <div className="font-mono font-bold text-foreground text-xs sm:text-sm tabular-nums">
+                      {formatCurrency(amount, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
                     </div>
                   </div>
-                </Link>
-              );
-            })}
-          </div>
+
+                  {/* Meter Bar */}
+                  <div className="w-full bg-muted h-2 rounded-full overflow-hidden">
+                    <div
+                      className={cn(style.bg, 'h-full rounded-full transition-all duration-700')}
+                      style={{ width: `${Math.max(2, pct)}%` }}
+                    />
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </CardContent>
       </Card>
 
-      {/* Vendor Payables (AP) Aging Breakdown */}
-      <Card className="border-border bg-card rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+      {/* 2. Vendor Payables (AP) Aging Breakdown */}
+      <Card className="border-border bg-card rounded-2xl shadow-xs hover:shadow-md transition-shadow">
         <CardHeader className="pb-4 border-b border-border bg-muted/20">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-            <div className="space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-0.5">
               <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span className="truncate">{t('Accounts Payable (AP) Aging Breakdown', 'أعمار التزامات الموردين (الذمم الدائنة)')}</span>
+                <Clock className="w-4.5 h-4.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>{t('Supplier Aging (AP)', 'أعمار التزامات الموردين')}</span>
               </CardTitle>
               <p className="text-xs text-muted-foreground">
-                {t('Categorized by purchase bill payment due timeline', 'تصنيف فواتير المشتريات حسب الاستحقاق')}
+                {t('Pending purchase bills by due timeline.', 'توزيع فواتير الشراء حسب فترات الاستحقاق.')}
               </p>
             </div>
 
             <Link
               href="/finance/suppliers"
-              className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-black flex items-center gap-1.5 shrink-0 transition-all hover:scale-105 cursor-pointer shadow-xs whitespace-nowrap self-start sm:self-auto"
+              className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs font-bold flex items-center gap-1 shrink-0 transition-all cursor-pointer shadow-xs whitespace-nowrap"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>{t('View Suppliers', 'عرض الموردين')}</span>
-              {isRtl ? <ArrowRight className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+              <span>{t('Suppliers', 'الموردين')}</span>
+              {isRtl ? <ArrowRight className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
             </Link>
           </div>
+
+          {/* Stacked Visual Distribution Bar */}
+          {payables > 0 && (
+            <div className="pt-2">
+              <div className="w-full bg-muted h-2 rounded-full overflow-hidden flex shadow-xs">
+                {analytics?.apAging?.map((b, i) => {
+                  const amt = Number(b.amount || 0);
+                  const pct = Math.round((amt / payables) * 100);
+                  if (pct <= 0) return null;
+                  return (
+                    <div
+                      key={i}
+                      className={cn(colorStyles[i % 4].bg, 'h-full transition-all duration-500')}
+                      style={{ width: `${pct}%` }}
+                      title={`${b.labelEn || ''}: ${pct}%`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </CardHeader>
-        <CardContent className="p-4">
-          <div className="space-y-3">
-            {analytics?.apAging?.map((bucket, idx) => {
-              const label = (isRtl ? bucket.labelAr : bucket.labelEn) || (bucket as any).bucket || '0-30 Days';
-              const count = bucket.count ?? 0;
-              const amount = Number(bucket.amount || 0);
-              const pct = bucket.percentage ?? (payables > 0 ? Math.round((amount / payables) * 100) : 0);
 
-              const colorStyles = [
-                { bg: 'bg-emerald-500', badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' },
-                { bg: 'bg-sky-500', badge: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20' },
-                { bg: 'bg-amber-500', badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20' },
-                { bg: 'bg-rose-600', badge: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20' },
-              ][idx % 4];
+        <CardContent className="p-4 space-y-2.5">
+          {analytics?.apAging?.map((bucket, idx) => {
+            const label = (isRtl ? bucket.labelAr : bucket.labelEn) || (bucket as any).bucket || '0-30 Days';
+            const count = bucket.count ?? 0;
+            const amount = Number(bucket.amount || 0);
+            const pct = bucket.percentage ?? (payables > 0 ? Math.round((amount / payables) * 100) : 0);
+            const style = colorStyles[idx % 4];
 
-              return (
-                <Link key={idx} href="/finance/suppliers">
-                  <div className="p-3 rounded-xl border border-border/60 hover:border-amber-500/50 bg-card hover:bg-amber-500/5 transition-all space-y-2 cursor-pointer group shadow-xs hover:shadow-sm">
-                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${colorStyles.badge}`}>
-                          {label}
-                        </span>
-                        <span className="text-muted-foreground font-mono text-[11px]">{count} {t('bills', 'فواتير')}</span>
-                      </div>
-
-                      <div className="font-mono font-extrabold text-foreground text-xs sm:text-sm group-hover:text-amber-600 transition-colors shrink-0 whitespace-nowrap ml-auto sm:ml-0">
-                        {formatCurrency(amount, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
-                      </div>
+            return (
+              <Link key={idx} href="/finance/suppliers">
+                <div className="p-3 rounded-xl border border-border bg-card hover:bg-muted/40 transition-all space-y-2 cursor-pointer group shadow-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className={cn('px-2.5 py-0.5 rounded-md border text-[11px] font-bold', style.badge)}>
+                        {label}
+                      </span>
+                      <span className="text-muted-foreground text-xs font-medium">
+                        {count} {t('bills', 'فواتير')}
+                      </span>
                     </div>
 
-                    {/* Progress Meter Bar */}
-                    <div className="w-full bg-muted/60 h-2.5 rounded-full overflow-hidden">
-                      <div
-                        className={`${colorStyles.bg} h-full rounded-full transition-all duration-700 shadow-xs`}
-                        style={{ width: `${Math.max(4, pct)}%` }}
-                      />
+                    <div className="font-mono font-bold text-foreground text-xs sm:text-sm tabular-nums">
+                      {formatCurrency(amount, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
                     </div>
                   </div>
-                </Link>
-              );
-            })}
-          </div>
+
+                  {/* Meter Bar */}
+                  <div className="w-full bg-muted h-2 rounded-full overflow-hidden">
+                    <div
+                      className={cn(style.bg, 'h-full rounded-full transition-all duration-700')}
+                      style={{ width: `${Math.max(2, pct)}%` }}
+                    />
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </CardContent>
       </Card>
     </div>
