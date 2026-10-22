@@ -17,10 +17,19 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { PlatformLoader } from '@/components/ui/platform-loader';
 import { QRCodeSVG } from 'qrcode.react';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem
+} from '@/components/ui/dropdown-menu';
 import { 
   ArrowLeft, 
   ArrowRight, 
   Download,
+  Printer,
+  Plus,
+  ChevronDown,
   CheckCircle2, 
   XCircle, 
   Clock, 
@@ -30,6 +39,7 @@ import {
   ShieldCheck,
   Receipt,
   FileText,
+  FileCode2,
   MapPin,
   Hash
 } from 'lucide-react';
@@ -350,95 +360,160 @@ export function InvoiceDetail({ id }: { id: string }) {
   return (
     <div className="space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
       
-      {/* Top Action Header (Hidden on Print) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden bg-card/70 backdrop-blur-md p-4 rounded-2xl border border-border shadow-sm">
-        <div className="flex items-center gap-3">
+      {/* Top Action Header Bar (Screen Only - Ultra Clean, Non-Wrapping & Modern) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden bg-card/90 backdrop-blur-md p-3.5 sm:px-5 rounded-2xl border border-border shadow-xs">
+        
+        {/* Left Side: Breadcrumb & Identifier */}
+        <div className="flex items-center gap-3 shrink-0">
           <Button
-            variant="secondary"
+            variant="outline"
+            size="sm"
             onClick={() => setLocation('/finance/invoices')}
-            className="gap-2 text-xs py-2 px-3 font-semibold"
+            className="h-9 px-3 text-xs text-foreground font-semibold gap-1.5 rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap shrink-0"
           >
-            {isRtl ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
-            {t('Back to Invoices', 'العودة إلى الفواتير')}
+            {isRtl ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
+            <span>{t('Back to Invoices', 'العودة إلى الفواتير')}</span>
           </Button>
-          <span className="text-muted-foreground/40 font-light">|</span>
-          <div className="flex items-center gap-2">
-            <Receipt size={18} className="text-primary" />
-            <span className="font-mono font-bold text-foreground text-sm">{invoice.invoiceNumber}</span>
+
+          <span className="text-muted-foreground/30 font-light shrink-0">|</span>
+
+          <div className="flex items-center gap-2 whitespace-nowrap shrink-0 bg-muted/40 px-2.5 py-1 rounded-xl border border-border/60">
+            <Receipt size={15} className="text-primary shrink-0" />
+            <span className="font-mono font-bold text-foreground text-sm tracking-tight">{invoice.invoiceNumber}</span>
+          </div>
+
+          <div className="shrink-0 whitespace-nowrap">
             {getStatusBadge(invoice.status)}
           </div>
         </div>
 
+        {/* Right Side: Sleek Action Controls */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Print Document */}
           <Button 
-            variant="secondary" 
+            variant="outline" 
+            size="sm"
+            onClick={() => window.print()} 
+            className="h-9 px-3 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap"
+            title={t('Print / Save PDF', 'طباعة')}
+          >
+            <Printer size={14} />
+            <span>{t('Print', 'طباعة')}</span>
+          </Button>
+
+          {/* Download PDF */}
+          <Button 
+            variant="outline" 
+            size="sm"
             onClick={() => canPdf ? void handleDownloadPdf() : setLocation('/settings/modules#plans')}
             disabled={pdfDownloading}
-            className="gap-2 text-xs py-2 px-4 font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary/10 hover:text-primary transition-colors"
+            className="h-9 px-3 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap disabled:opacity-50"
           >
-            {pdfDownloading ? <Clock size={16} /> : <Download size={16} />}
-            {!canPdf && <span title="Premium plan"><Lock size={12}/></span>}
-            {pdfDownloading ? t('Generating PDF...', '\u062c\u0627\u0631\u064a \u0625\u0646\u0634\u0627\u0621 PDF...') : t('Download PDF', '\u062a\u062d\u0645\u064a\u0644 PDF')}
+            {pdfDownloading ? <Clock size={14} className="animate-spin" /> : <Download size={14} />}
+            {!canPdf && <Lock size={11} className="text-muted-foreground" />}
+            <span>PDF</span>
           </Button>
 
+          {/* Download ZATCA XML */}
           <Button 
-            variant="secondary" 
+            variant="outline" 
+            size="sm"
             onClick={handleDownloadXml} 
-            className="gap-2 text-xs py-2 px-4 font-semibold hover:bg-emerald-500/10 hover:text-emerald-600 transition-colors border-emerald-500/30"
+            className="h-9 px-3 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 whitespace-nowrap"
+            title={t('Download ZATCA XML', 'تحميل XML (زكاة)')}
           >
-            <FileText size={16} className="text-emerald-500" />
-            {t('Download ZATCA XML', 'تحميل XML (زكاة)')}
+            <FileCode2 size={14} />
+            <span>XML</span>
           </Button>
 
+          {/* Credit / Debit Notes Dropdown Menu */}
+          {!String(invoice.invoiceType).includes('NOTE') && !['DRAFT', 'CANCELLED'].includes(invoice.status) && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="h-9 px-3 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap"
+                >
+                  <Plus size={14} />
+                  <span>{t('Adjustment Note', 'إشعار تسوية')}</span>
+                  <ChevronDown size={13} className="text-muted-foreground/70" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48 rounded-xl p-1 shadow-lg border border-border">
+                <DropdownMenuItem 
+                  onClick={() => canNote ? setNoteType('CREDIT_NOTE') : setLocation('/settings/modules#plans')} 
+                  disabled={creatingNote}
+                  className="gap-2.5 py-2 px-3 text-xs font-semibold rounded-lg cursor-pointer"
+                >
+                  <Receipt size={14} className="text-primary" />
+                  <span>{t('Credit Note', 'إشعار دائن')}</span>
+                  {!canNote && <Lock size={12} className="ml-auto text-muted-foreground" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => canNote ? setNoteType('DEBIT_NOTE') : setLocation('/settings/modules#plans')} 
+                  disabled={creatingNote}
+                  className="gap-2.5 py-2 px-3 text-xs font-semibold rounded-lg cursor-pointer"
+                >
+                  <FileText size={14} className="text-amber-500" />
+                  <span>{t('Debit Note', 'إشعار مدين')}</span>
+                  {!canNote && <Lock size={12} className="ml-auto text-muted-foreground" />}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+
+          {/* Submit to ZATCA Button */}
           <Button
             variant="primary"
+            size="sm"
             disabled={zatcaSubmitting || invoice.status === 'DRAFT' || invoice.status === 'CANCELLED' || (String(invoice.invoiceType).includes('NOTE') && !linkedInvoice?.originalInvoiceId)}
             onClick={handleSubmitToZatca}
-            className="gap-2 bg-primary text-primary-foreground text-xs py-2 px-4 font-bold shadow-md cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-9 px-4 text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-50"
           >
-            {zatcaSubmitting ? <Clock size={16} /> : <ShieldCheck size={16} />}
-            {t('Submit to ZATCA', 'إرسال إلى الزكاة')}
+            {zatcaSubmitting ? <Clock size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
+            <span>{t('Submit to ZATCA', 'إرسال للزكاة')}</span>
           </Button>
 
-          {!String(invoice.invoiceType).includes('NOTE') && !['DRAFT', 'CANCELLED'].includes(invoice.status) && (
-            <>
-              <Button variant="secondary" disabled={creatingNote} onClick={() => canNote ? setNoteType('CREDIT_NOTE') : setLocation('/settings/modules#plans')} className="gap-2 text-xs cursor-pointer"><Receipt size={16} />Credit Note{!canNote && <Lock size={12}/>}</Button>
-              <Button variant="secondary" disabled={creatingNote} onClick={() => canNote ? setNoteType('DEBIT_NOTE') : setLocation('/settings/modules#plans')} className="gap-2 text-xs cursor-pointer"><FileText size={16} />Debit Note{!canNote && <Lock size={12}/>}</Button>
-            </>
-          )}
-          {invoice.status === 'DRAFT' && (
-            <Button
-              variant="primary"
-              disabled={updatingStatus}
-              onClick={() => handleStatusChange('ISSUED')}
-              className="gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs py-2 px-4 font-bold shadow-md"
-            >
-              <ShieldCheck size={16} />
-              {t('Finalize / Issue', 'إصدار الفاتورة')}
-            </Button>
-          )}
+          {/* Mark as Paid Action */}
           {invoice.invoiceType !== 'CREDIT_NOTE' && invoice.status !== 'DRAFT' && invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
             <Button
               variant="primary"
+              size="sm"
               disabled={updatingStatus}
               onClick={() => { setPaymentAmount(String(linkedInvoice?.outstandingAmount ?? invoice.totalAmount ?? '')); setPaymentError(''); setPaymentOpen(true); }}
-              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs py-2 px-4 font-bold shadow-md cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-9 px-4 text-xs gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-50"
             >
-              <CheckCircle2 size={16} />
-              {t('Mark as Paid', 'تسديد الفاتورة')}
+              <CheckCircle2 size={14} />
+              <span>{t('Record Payment', 'تسجيل سداد')}</span>
             </Button>
           )}
 
+          {/* Draft Actions: Finalize / Issue */}
           {invoice.status === 'DRAFT' && (
-            <Button
-              variant="secondary"
-              disabled={updatingStatus}
-              onClick={() => handleStatusChange('CANCELLED')}
-              className="gap-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs py-2 px-4 font-semibold"
-            >
-              <XCircle size={16} />
-              {t('Cancel Invoice', 'إلغاء الفاتورة')}
-            </Button>
+            <>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={updatingStatus}
+                onClick={() => handleStatusChange('ISSUED')}
+                className="h-9 px-4 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap"
+              >
+                <ShieldCheck size={14} />
+                <span>{t('Finalize / Issue', 'إصدار')}</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={updatingStatus}
+                onClick={() => handleStatusChange('CANCELLED')}
+                className="h-9 px-3 text-xs gap-1.5 text-destructive hover:bg-destructive/10 font-semibold rounded-xl cursor-pointer whitespace-nowrap"
+              >
+                <XCircle size={14} />
+                <span>{t('Cancel', 'إلغاء')}</span>
+              </Button>
+            </>
           )}
         </div>
       </div>

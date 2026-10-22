@@ -96,7 +96,12 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
       return;
     }
     if (suppliers.length > 0 && !supplierId) {
-      setSupplierId(suppliers[0].id);
+      const urlSupplier = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('supplierId') : null;
+      if (urlSupplier && suppliers.some(s => s.id === urlSupplier)) {
+        setSupplierId(urlSupplier);
+      } else {
+        setSupplierId(suppliers[0].id);
+      }
     }
   }, [open, initialBill, suppliers]);
 

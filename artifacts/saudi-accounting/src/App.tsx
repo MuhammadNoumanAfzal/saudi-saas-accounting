@@ -807,6 +807,22 @@ export default function App() {
               </AuthGuard>
             </Route>
 
+            <Route path="/finance/purchase-bills">
+              <AuthGuard>
+                <ModuleGuard moduleKey="finance">
+                  <BillsPage />
+                </ModuleGuard>
+              </AuthGuard>
+            </Route>
+
+            <Route path="/finance/purchase-bills/:billId">
+              <AuthGuard>
+                <ModuleGuard moduleKey="finance">
+                  <BillDetailPage />
+                </ModuleGuard>
+              </AuthGuard>
+            </Route>
+
             <Route path="/finance/bills/:billId">
               <AuthGuard>
                 <ModuleGuard moduleKey="finance">

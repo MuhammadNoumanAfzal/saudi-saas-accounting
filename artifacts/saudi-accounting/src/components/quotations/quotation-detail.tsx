@@ -181,21 +181,23 @@ export function QuotationDetail({ id }: { id: string }) {
     <div className="space-y-4 fade-up pb-16 print:p-0 print:m-0 print:space-y-0 max-w-5xl mx-auto">
       
       {/* Top Action Header Bar (Screen Only) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden bg-card/90 backdrop-blur-md p-3.5 sm:px-5 rounded-2xl border border-border shadow-xs">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden bg-card/90 backdrop-blur-md p-3.5 sm:px-5 rounded-2xl border border-border shadow-xs">
+        <div className="flex items-center gap-3 shrink-0">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setLocation('/finance/quotations')}
-            className="h-9 px-3 text-xs text-foreground font-semibold gap-1.5 rounded-xl cursor-pointer hover:bg-muted"
+            className="h-9 px-3 text-xs text-foreground font-semibold gap-1.5 rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap shrink-0"
           >
             {isRtl ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
             <span>{t('Back to Quotations', 'العودة إلى عروض الأسعار')}</span>
           </Button>
-          <span className="text-muted-foreground/30 font-light">|</span>
-          <div className="flex items-center gap-2">
-            <FileText size={16} className="text-primary" />
-            <span className="font-mono font-bold text-foreground text-sm">{quotation.quotationNumber}</span>
+          <span className="text-muted-foreground/30 font-light shrink-0">|</span>
+          <div className="flex items-center gap-2 whitespace-nowrap shrink-0 bg-muted/40 px-2.5 py-1 rounded-xl border border-border/60">
+            <FileText size={15} className="text-primary shrink-0" />
+            <span className="font-mono font-bold text-foreground text-sm tracking-tight">{quotation.quotationNumber}</span>
+          </div>
+          <div className="shrink-0 whitespace-nowrap">
             {getStatusBadge(quotation.status)}
           </div>
         </div>
@@ -206,7 +208,7 @@ export function QuotationDetail({ id }: { id: string }) {
             variant="outline" 
             size="sm"
             onClick={() => setEditOpen(true)} 
-            className="h-9 px-3.5 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted"
+            className="h-9 px-3.5 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap"
           >
             <Pencil size={14} />
             <span>{t('Edit', 'تعديل')}</span>
@@ -216,7 +218,7 @@ export function QuotationDetail({ id }: { id: string }) {
             variant="outline" 
             size="sm"
             onClick={handlePrint} 
-            className="h-9 px-3.5 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted"
+            className="h-9 px-3.5 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap"
           >
             <Printer size={14} />
             <span>{t('Print / Save PDF', 'طباعة / حفظ PDF')}</span>
@@ -231,7 +233,7 @@ export function QuotationDetail({ id }: { id: string }) {
                 size="sm"
                 disabled={updatingStatus}
                 onClick={() => handleStatusChange('ACCEPTED')}
-                className="h-9 px-4 text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs cursor-pointer"
+                className="h-9 px-4 text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap"
               >
                 <CheckCircle2 size={14} />
                 <span>{t('Accept Quotation', 'قبول عرض السعر')}</span>
@@ -241,7 +243,7 @@ export function QuotationDetail({ id }: { id: string }) {
                 size="sm"
                 disabled={updatingStatus}
                 onClick={() => handleStatusChange('DECLINED')}
-                className="h-9 px-3 text-xs gap-1.5 text-destructive hover:bg-destructive/10 font-semibold rounded-xl cursor-pointer"
+                className="h-9 px-3 text-xs gap-1.5 text-destructive hover:bg-destructive/10 font-semibold rounded-xl cursor-pointer whitespace-nowrap"
               >
                 <XCircle size={14} />
                 <span>{t('Decline', 'رفض')}</span>
@@ -255,7 +257,7 @@ export function QuotationDetail({ id }: { id: string }) {
               size="sm"
               disabled={updatingStatus}
               onClick={() => handleStatusChange('CONVERTED')}
-              className="h-9 px-4 text-xs gap-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-xs cursor-pointer"
+              className="h-9 px-4 text-xs gap-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap"
             >
               <FileCheck size={14} />
               <span>{t('Convert to Tax Invoice', 'تحويل إلى فاتورة ضريبية')}</span>

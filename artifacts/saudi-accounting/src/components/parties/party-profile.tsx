@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
-import { useTranslation, Button } from '@/lib/utils';
+import { useTranslation, Button, cn } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
 import { 
@@ -283,7 +283,7 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border p-4 px-5 rounded-xl shadow-xs">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
-            {data.partyType === 'organization' ? <Building2 className="w-6 h-6" /> : <User className="w-6 h-6" />}
+            {data.partyType?.toLowerCase() === 'individual' ? <User size={24} className="shrink-0" /> : <Building2 size={24} className="shrink-0" />}
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -308,72 +308,76 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
 
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
           {isCustomer ? (
-            <Button 
-              onClick={() => setLocation(`/finance/invoices?new=1`)}
+            <button 
+              type="button"
+              onClick={() => setLocation(`/finance/invoices?new=1&customerId=${id}`)}
               className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
             >
-              <Plus className="w-4 h-4" />
+              <Plus size={15} className="shrink-0" />
               <span>{t('New Invoice', 'فاتورة جديدة')}</span>
-            </Button>
+            </button>
           ) : (
-            <Button 
-              onClick={() => setLocation(`/finance/purchase-bills?new=1`)}
+            <button 
+              type="button"
+              onClick={() => setLocation(`/finance/bills?new=1&supplierId=${id}`)}
               className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
             >
-              <Plus className="w-4 h-4" />
+              <Plus size={15} className="shrink-0" />
               <span>{t('Record Bill', 'إضافة فاتورة شراء')}</span>
-            </Button>
+            </button>
           )}
 
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <button 
+            type="button"
             onClick={() => setEditOpen(true)} 
-            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5 shadow-xs"
           >
-            <Edit className="w-3.5 h-3.5 text-muted-foreground" />
+            <Edit size={14} className="text-muted-foreground shrink-0" />
             <span>{t('Edit', 'تعديل')}</span>
-          </Button>
+          </button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="h-8.5 w-8.5 p-0 rounded-lg border border-border bg-card hover:bg-muted text-foreground cursor-pointer shrink-0 flex items-center justify-center shadow-xs"
+              <button 
+                type="button"
+                className="h-8.5 w-8.5 p-0 rounded-lg border border-border bg-card hover:bg-muted text-foreground cursor-pointer shrink-0 flex items-center justify-center shadow-xs transition-colors"
                 title={t('More Options', 'خيارات إضافية')}
+                aria-label={t('More Options', 'خيارات إضافية')}
               >
-                <MoreHorizontal className="w-4 h-4 text-foreground" />
-              </Button>
+                <MoreVertical size={16} className="text-foreground shrink-0" />
+              </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-52 p-1 rounded-xl shadow-md border border-border">
+            <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-52 p-1.5 rounded-xl shadow-xl border border-border bg-card z-50">
               {!isAlsoOpposite && (
-                <DropdownMenuItem onClick={handleAddOppositeRole} className="cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg">
-                  <ArrowLeftRight className="w-4 h-4 text-primary" />
+                <DropdownMenuItem onClick={handleAddOppositeRole} className="cursor-pointer flex items-center gap-2.5 text-xs font-semibold py-2 px-2.5 rounded-lg hover:bg-muted">
+                  <ArrowLeftRight size={15} className="text-primary shrink-0" />
                   <span>{isCustomer ? t('Add as Supplier', 'إضافة كمورد') : t('Add as Customer', 'إضافة كعميل')}</span>
                 </DropdownMenuItem>
               )}
               {isAlsoOpposite && (
-                <DropdownMenuItem onClick={() => setLocation(`/finance/${isCustomer ? 'suppliers' : 'customers'}/${id}`)} className="cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg">
-                  <ExternalLink className="w-4 h-4 text-primary" />
+                <DropdownMenuItem onClick={() => setLocation(`/finance/${isCustomer ? 'suppliers' : 'customers'}/${id}`)} className="cursor-pointer flex items-center gap-2.5 text-xs font-semibold py-2 px-2.5 rounded-lg hover:bg-muted">
+                  <ExternalLink size={15} className="text-primary shrink-0" />
                   <span>{isCustomer ? t('View Supplier Profile', 'عرض ملف المورد') : t('View Customer Profile', 'عرض ملف العميل')}</span>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem 
                 onClick={handleToggleStatus}
                 disabled={updateStatus.isPending}
-                className={`cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg ${
-                  data.status === 'active' ? "text-muted-foreground hover:text-foreground" : "text-emerald-600 focus:text-emerald-600 focus:bg-emerald-500/10"
-                }`}
+                className={cn(
+                  "cursor-pointer flex items-center gap-2.5 text-xs font-semibold py-2 px-2.5 rounded-lg",
+                  data.status === 'active' 
+                    ? "text-muted-foreground hover:text-foreground hover:bg-muted" 
+                    : "text-emerald-600 focus:text-emerald-600 focus:bg-emerald-500/10"
+                )}
               >
-                <Power className="w-4 h-4" />
+                <Power size={15} className="shrink-0" />
                 <span>{data.status === 'active' ? t('Deactivate', 'إلغاء التنشيط') : t('Activate', 'تنشيط')}</span>
               </DropdownMenuItem>
               <DropdownMenuItem 
                 onClick={handleDeleteParty}
-                className="cursor-pointer flex items-center gap-2 text-xs font-semibold py-2 rounded-lg text-destructive focus:text-destructive focus:bg-destructive/10"
+                className="cursor-pointer flex items-center gap-2.5 text-xs font-semibold py-2 px-2.5 rounded-lg text-destructive hover:bg-destructive/10 focus:text-destructive focus:bg-destructive/10"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 size={15} className="shrink-0" />
                 <span>{t('Delete Record', 'حذف السجل')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -588,7 +592,7 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
                   <span>{t('Create First Invoice', 'إنشاء أول فاتورة مبيعات')}</span>
                 </Button>
               ) : (
-                <Button onClick={() => setLocation('/finance/purchase-bills?new=1')} className="btn-primary rounded-xl text-xs font-bold gap-2">
+                <Button onClick={() => setLocation(`/finance/bills?new=1&supplierId=${id}`)} className="btn-primary rounded-xl text-xs font-bold gap-2">
                   <Plus size={16} />
                   <span>{t('Record First Bill', 'إضافة أول فاتورة شراء')}</span>
                 </Button>

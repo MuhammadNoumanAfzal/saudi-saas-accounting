@@ -220,21 +220,28 @@ export function BillDetail({ billId }: BillDetailProps) {
   return (
     <div className="space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
       
-      {/* Top Header Bar (Hidden on Print) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden bg-card/70 backdrop-blur-md p-4 rounded-2xl border border-border shadow-sm">
-        <div className="flex items-center gap-3">
+      {/* Top Header Bar (Hidden on Print - Modern, Non-Wrapping & Clean) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden bg-card/90 backdrop-blur-md p-3.5 sm:px-5 rounded-2xl border border-border shadow-xs">
+        {/* Left Side: Breadcrumb & Identifier */}
+        <div className="flex items-center gap-3 shrink-0">
           <Button
-            variant="secondary"
+            variant="outline"
+            size="sm"
             onClick={() => setLocation('/finance/bills')}
-            className="gap-2 text-xs py-2 px-3 font-semibold"
+            className="h-9 px-3 text-xs text-foreground font-semibold gap-1.5 rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap shrink-0"
           >
-            {isRtl ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
-            {t('Back to Bills', 'العودة إلى الفواتير')}
+            {isRtl ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
+            <span>{t('Back to Bills', 'العودة إلى الفواتير')}</span>
           </Button>
-          <span className="text-muted-foreground/40 font-light">|</span>
-          <div className="flex items-center gap-2">
-            <ShoppingBag size={18} className="text-primary" />
-            <span className="font-mono font-bold text-foreground text-sm">{bill.billNumber}</span>
+
+          <span className="text-muted-foreground/30 font-light shrink-0">|</span>
+
+          <div className="flex items-center gap-2 whitespace-nowrap shrink-0 bg-muted/40 px-2.5 py-1 rounded-xl border border-border/60">
+            <ShoppingBag size={15} className="text-primary shrink-0" />
+            <span className="font-mono font-bold text-foreground text-sm tracking-tight">{bill.billNumber}</span>
+          </div>
+
+          <div className="shrink-0 whitespace-nowrap">
             {getStatusBadge(bill.status)}
           </div>
         </div>
@@ -243,60 +250,68 @@ export function BillDetail({ billId }: BillDetailProps) {
         <div className="flex flex-wrap items-center gap-2">
           {bill.status === 'DRAFT' && (
             <Button
-              variant="secondary"
+              variant="outline"
+              size="sm"
               onClick={() => setEditOpen(true)}
               disabled={updating}
-              className="gap-2 text-xs py-2 px-4 font-semibold hover:bg-primary/10 hover:text-primary transition-colors"
+              className="h-9 px-3 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap disabled:opacity-50"
             >
-              <Pencil size={16} />
-              {t('Edit', 'تعديل')}
+              <Pencil size={14} />
+              <span>{t('Edit', 'تعديل')}</span>
             </Button>
           )}
+
+          {/* Print / Save PDF */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            className="h-9 px-3 text-xs gap-1.5 font-semibold rounded-xl cursor-pointer hover:bg-muted whitespace-nowrap"
+          >
+            <Printer size={14} />
+            <span>{t('Print', 'طباعة')}</span>
+          </Button>
+
           {!['DRAFT','PAID','CANCELLED'].includes(bill.status) && (
             <Button
-              variant="secondary"
+              variant="primary"
+              size="sm"
               onClick={() => {
                 setPaymentAmount(bill.totalAmount || '');
                 setPaymentError(''); setPaymentOpen(true);
               }}
               disabled={updating}
-              className="gap-2 text-xs py-2 px-4 font-semibold hover:bg-primary/10 hover:text-primary transition-colors"
+              className="h-9 px-4 text-xs gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-50"
             >
-              <CreditCard size={16} />
-              {t('Record Payment', 'تسجيل سداد')}
+              <CreditCard size={14} />
+              <span>{t('Record Payment', 'تسجيل سداد')}</span>
             </Button>
           )}
 
           {bill.status === 'DRAFT' && (
             <Button
-              variant="secondary"
+              variant="outline"
+              size="sm"
               onClick={() => handleStatusUpdate('CANCELLED')}
               disabled={updating}
-              className="gap-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs py-2 px-4 font-semibold"
+              className="h-9 px-3 text-xs gap-1.5 text-destructive hover:bg-destructive/10 font-semibold rounded-xl cursor-pointer whitespace-nowrap"
             >
-              <XCircle size={16} />
-              {t('Cancel Bill', 'إلغاء الفاتورة')}
+              <XCircle size={14} />
+              <span>{t('Cancel Bill', 'إلغاء')}</span>
             </Button>
           )}
 
-          <Button
-            variant="secondary"
-            onClick={() => window.print()}
-            className="gap-2 text-xs py-2 px-4 font-semibold hover:bg-primary/10 hover:text-primary transition-colors"
-          >
-            <Printer size={16} />
-            {t('Print / Save PDF', 'طباعة / حفظ PDF')}
-          </Button>
-
-          <Button
-            variant="ghost"
-            onClick={handleDelete}
-            disabled={bill.status!=='DRAFT'}
-            className="p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
-            title={t('Delete Bill', 'حذف الفاتورة')}
-          >
-            <Trash2 size={16} />
-          </Button>
+          {bill.status === 'DRAFT' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDelete}
+              className="h-9 w-9 p-0 text-destructive hover:bg-destructive/10 rounded-xl cursor-pointer shrink-0"
+              title={t('Delete Bill', 'حذف الفاتورة')}
+            >
+              <Trash2 size={15} />
+            </Button>
+          )}
         </div>
       </div>
 
