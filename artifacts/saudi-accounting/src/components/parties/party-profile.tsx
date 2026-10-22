@@ -26,7 +26,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { 
   ArrowLeft, ArrowRight, Building2, User, MoreVertical, Edit, Phone, Mail, MapPin, Power, Trash2,
-  TrendingUp, Clock, AlertCircle, Plus, Receipt, FileText, Info, CheckCircle2, ChevronDown, ChevronUp, ExternalLink
+  TrendingUp, Clock, AlertCircle, Plus, Receipt, FileText, Info, CheckCircle2, ChevronDown, ChevronUp, ExternalLink,
+  LayoutDashboard, Users, FolderArchive, Wallet
 } from 'lucide-react';
 import { OverviewTab } from './tabs/overview-tab';
 import { ContactsTab } from './tabs/contacts-tab';
@@ -269,72 +270,80 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
   };
 
   return (
-    <div className="space-y-6 fade-up pb-12">
+    <div className="space-y-3.5 fade-up pb-8">
       <button 
         onClick={() => setLocation(`/finance/${role}s`)} 
-        className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
       >
-        {isRtl ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
-        {isCustomer ? t('Back to Customers', 'العودة للعملاء') : t('Back to Suppliers', 'العودة للموردين')}
+        {isRtl ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
+        <span>{isCustomer ? t('Back to Customers', 'العودة للعملاء') : t('Back to Suppliers', 'العودة للموردين')}</span>
       </button>
 
-      {/* Profile Header */}
-      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 bg-card border border-border p-6 rounded-2xl shadow-sm">
-        <div className="flex items-start gap-4">
-          <div className="h-16 w-16 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20 shadow-xs">
-            {data.partyType === 'organization' ? <Building2 size={32} /> : <User size={32} />}
+      {/* Clean Profile Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border p-4 px-5 rounded-xl shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+            {data.partyType === 'organization' ? <Building2 className="w-6 h-6" /> : <User className="w-6 h-6" />}
           </div>
           <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl font-black tracking-tight text-foreground">{data.displayName}</h1>
-              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border ${data.status === 'active' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30' : 'bg-muted text-muted-foreground border-border'}`}>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">{data.displayName}</h1>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${data.status === 'active' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 'bg-muted text-muted-foreground border-border'}`}>
                 {data.status === 'active' ? t('Active', 'نشط') : t('Inactive', 'غير نشط')}
               </span>
-              {data.vatNumber && (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1">
-                  <CheckCircle2 size={12} /> ZATCA Registered
-                </span>
-              )}
             </div>
-            <div className="flex items-center gap-3 mt-2 text-sm text-muted-foreground flex-wrap">
-              <span className="font-mono bg-muted px-2 py-0.5 rounded-md text-xs font-bold text-foreground border border-border">{data.partyNumber}</span>
-              {data.roles.map(r => (
-                <span key={r.id} className="text-xs font-bold capitalize opacity-80 bg-primary/10 text-primary px-2 py-0.5 rounded-md">
-                  {r.role === 'customer' ? t('Customer', 'عميل') : t('Supplier', 'مورد')}
-                </span>
-              ))}
-              {data.city && <span className="text-xs text-muted-foreground">• {data.city}</span>}
+            <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground flex-wrap">
+              <span className="font-mono">{data.partyNumber}</span>
+              <span>•</span>
+              <span className="font-semibold text-foreground">{isCustomer ? t('Customer', 'عميل') : t('Supplier', 'مورد')}</span>
+              {data.city && (
+                <>
+                  <span>•</span>
+                  <span>{data.city}</span>
+                </>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
           {isCustomer ? (
             <Button 
               onClick={() => setLocation(`/finance/invoices?new=1`)}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5 font-bold shadow-xs text-xs rounded-xl"
+              className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
             >
-              <Plus size={15} />
+              <Plus className="w-4 h-4" />
               <span>{t('New Invoice', 'فاتورة جديدة')}</span>
             </Button>
           ) : (
             <Button 
               onClick={() => setLocation(`/finance/purchase-bills?new=1`)}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5 font-bold shadow-xs text-xs rounded-xl"
+              className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
             >
-              <Plus size={15} />
+              <Plus className="w-4 h-4" />
               <span>{t('Record Bill', 'إضافة فاتورة شراء')}</span>
             </Button>
           )}
 
-          <Button variant="outline" onClick={() => setEditOpen(true)} className="gap-1.5 font-semibold text-xs rounded-xl">
-            <Edit size={15} />
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => setEditOpen(true)} 
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+          >
+            <Edit className="w-3.5 h-3.5 text-muted-foreground" />
             <span>{t('Edit', 'تعديل')}</span>
           </Button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="px-3 rounded-xl"><MoreVertical size={16} /></Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-8.5 w-8.5 p-0 rounded-lg border border-border bg-card hover:bg-muted text-foreground cursor-pointer shrink-0 flex items-center justify-center"
+              >
+                <MoreVertical className="w-4 h-4 text-muted-foreground" />
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-48">
               {!isAlsoOpposite && (
@@ -366,112 +375,112 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
         </div>
       </header>
 
-      {/* KPI Financial Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="soft-card p-5 border border-border/80 bg-card rounded-2xl shadow-2xs hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
+      {/* Clean KPI Financial Summary Cards (No filler text, compact spacing, cursor-pointer) */}
+      <div className="grid gap-3 md:grid-cols-3">
+        {/* Card 1: Total Sales / Purchases */}
+        <div className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs hover:border-primary/50 transition-all cursor-pointer select-none hover:shadow-md active:scale-[0.99]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">
               {isCustomer ? t('Total Sales', 'إجمالي المبيعات') : t('Total Purchases', 'إجمالي المشتريات')}
             </span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <TrendingUp size={18} />
+            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-black text-foreground font-mono">
+          <div className="text-2xl font-bold text-foreground font-mono mt-1">
             SAR {(isCustomer ? totalSales : totalPurchases).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            {isCustomer ? t('Cumulative issued invoices', 'إجمالي الفواتير المصدرة') : t('Cumulative vendor bills', 'إجمالي فواتير الشراء')}
-          </p>
         </div>
 
-        <div className="soft-card p-5 border border-border/80 bg-card rounded-2xl shadow-2xs hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-              {isCustomer ? t('Outstanding Balance', 'الرصيد القائم المستحق') : t('Payable Balance', 'الرصيد المستحق للمورد')}
+        {/* Card 2: Outstanding / Payable Balance */}
+        <div className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs hover:border-blue-500/50 transition-all cursor-pointer select-none hover:shadow-md active:scale-[0.99]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">
+              {isCustomer ? t('Outstanding Balance', 'الرصيد القائم') : t('Payable Balance', 'الرصيد المستحق')}
             </span>
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-              <Receipt size={18} />
+            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <Wallet className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-black text-foreground font-mono">
+          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 font-mono mt-1">
             SAR {(isCustomer ? outstandingBalance : payableBalance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            {isCustomer ? t('Unpaid invoice balances (Accounts Receivable)', 'المبالغ غیر المسددة من الفواتیر (حسابات المدینین)') : t('Unpaid bill balances (Accounts Payable)', 'المبالغ غیر المسددة للمورد (حسابات الدائنین)')}
-          </p>
         </div>
 
-        <div className="soft-card p-5 border border-border/80 bg-card rounded-2xl shadow-2xs hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-              {t('Overdue Balance', 'المبالغ المتأخرة عن الدفع')}
+        {/* Card 3: Overdue Balance */}
+        <div className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs hover:border-rose-500/50 transition-all cursor-pointer select-none hover:shadow-md active:scale-[0.99]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">
+              {t('Overdue Balance', 'المبالغ المتأخرة')}
             </span>
-            <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-              <AlertCircle size={18} />
+            <div className="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <AlertCircle className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-black text-rose-600 dark:text-rose-400 font-mono">
+          <div className={`text-2xl font-bold font-mono mt-1 ${(isCustomer ? overdueBalance : supplierOverdue) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'}`}>
             SAR {(isCustomer ? overdueBalance : supplierOverdue).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            {t('Unpaid amounts past payment terms due date', 'مبالغ تجاوزت تاريخ استحقاق شروط الدفع')}
-          </p>
         </div>
       </div>
 
-      {/* Modern Tabs Navigation */}
+      {/* Clean Tabs Navigation with Icons */}
       <Tabs defaultValue="overview" className="w-full">
-        <div className="bg-card border border-border p-1.5 rounded-2xl shadow-xs mb-6 overflow-x-auto">
-          <TabsList className="bg-transparent h-10 p-0 space-x-1 rtl:space-x-reverse border-0 overflow-x-auto overflow-y-hidden flex-nowrap w-full justify-start rounded-none">
+        <div className="bg-card border border-border p-1 rounded-xl shadow-xs overflow-x-auto">
+          <TabsList className="bg-transparent h-9 p-0 space-x-1 rtl:space-x-reverse border-0 overflow-x-auto overflow-y-hidden flex-nowrap w-full justify-start rounded-none">
             <TabsTrigger 
               value="overview" 
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-all duration-200"
+              className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-xs flex items-center gap-1.5"
             >
-              {t('Overview', 'نظرة عامة')}
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>{t('Overview', 'نظرة عامة')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="transactions" 
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-all duration-200 flex items-center gap-1.5"
+              className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-xs flex items-center gap-1.5"
             >
+              <Receipt className="w-3.5 h-3.5" />
               <span>{t('Transactions', 'العمليات')}</span>
-              <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-muted/60 data-[state=active]:bg-primary-foreground/20 font-mono font-extrabold">
+              <span className="px-1.5 py-0.2 rounded-md text-[10px] bg-muted/60 data-[state=active]:bg-primary-foreground/20 font-mono font-bold">
                 {isCustomer ? partyInvoices.length + partyQuotations.length : partyBills.length}
               </span>
             </TabsTrigger>
             <TabsTrigger 
               value="contacts" 
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-all duration-200 flex items-center gap-1.5"
+              className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-xs flex items-center gap-1.5"
             >
+              <Users className="w-3.5 h-3.5" />
               <span>{t('Contacts', 'جهات الاتصال')}</span>
               {data.contacts?.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-muted/60 data-[state=active]:bg-primary-foreground/20 font-mono font-extrabold">
+                <span className="px-1.5 py-0.2 rounded-md text-[10px] bg-muted/60 data-[state=active]:bg-primary-foreground/20 font-mono font-bold">
                   {data.contacts.length}
                 </span>
               )}
             </TabsTrigger>
             <TabsTrigger 
               value="addresses" 
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-all duration-200 flex items-center gap-1.5"
+              className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-xs flex items-center gap-1.5"
             >
+              <MapPin className="w-3.5 h-3.5" />
               <span>{t('Addresses', 'العناوين')}</span>
               {data.addresses?.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-muted/60 data-[state=active]:bg-primary-foreground/20 font-mono font-extrabold">
+                <span className="px-1.5 py-0.2 rounded-md text-[10px] bg-muted/60 data-[state=active]:bg-primary-foreground/20 font-mono font-bold">
                   {data.addresses.length}
                 </span>
               )}
             </TabsTrigger>
             <TabsTrigger 
               value="documents" 
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-all duration-200"
+              className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-xs flex items-center gap-1.5"
             >
-              {t('Documents', 'المستندات')}
+              <FolderArchive className="w-3.5 h-3.5" />
+              <span>{t('Documents', 'المستندات')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="activity" 
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-all duration-200"
+              className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-xs flex items-center gap-1.5"
             >
-              {t('Activity', 'النشاط')}
+              <Clock className="w-3.5 h-3.5" />
+              <span>{t('Activity', 'النشاط')}</span>
             </TabsTrigger>
           </TabsList>
         </div>

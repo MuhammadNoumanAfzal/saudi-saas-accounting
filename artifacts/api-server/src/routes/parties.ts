@@ -78,7 +78,8 @@ async function audit(req: any, action: string, entityType: string, entityId: str
 async function getParty(organizationId: string, partyId: string, branchId?: string | null) {
   const partyConditions: any[] = [eq(businessPartiesTable.organizationId, organizationId), eq(businessPartiesTable.id, partyId)];
   if (branchId) partyConditions.push(eq(businessPartiesTable.branchId, branchId));
-  const [p] = await db.select().from(businessPartiesTable).where(and(...partyConditions)).limit(1);
+  const [row] = await db.select({ party: businessPartiesTable, city: partyListCity }).from(businessPartiesTable).where(and(...partyConditions)).limit(1);
+  const p = row ? { ...row.party, city: row.city } : null;
   if (!p) return null;
   const [roles, contacts, addresses, tags, documents] = await Promise.all([
     db.select().from(partyRolesTable).where(and(eq(partyRolesTable.organizationId, organizationId), eq(partyRolesTable.partyId, partyId))),
