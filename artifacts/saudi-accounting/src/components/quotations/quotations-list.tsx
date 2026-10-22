@@ -174,41 +174,39 @@ export function QuotationsList({ onSelectQuotation }: QuotationsListProps) {
   };
 
   return (
-    <div className="space-y-6 fade-up pb-12">
-      {/* Luxury Header & Action Toolbar Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-sm">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3 h-3 text-amber-500" />
-              <span>{t('Sales Estimates & Proposals', 'عروض الأسعار والمقترحات')}</span>
-            </span>
-            <span className="text-xs text-muted-foreground font-mono">SOCPA & ZATCA Verified</span>
+    <div className="space-y-3.5 fade-up pb-8">
+      {/* Clean Header & Action Toolbar Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 px-5 rounded-xl bg-card border border-border shadow-xs">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+            <FileText className="w-5 h-5" />
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">{t('Quotations & Price Estimates', 'عروض الأسعار')}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Create, send, and manage ZATCA-compliant sales estimates and formal quotations.', 'إنشاء وإرسال وإدارة عروض الأسعار والتقديرات المعتمدة.')}
-          </p>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-foreground">{t('Quotations', 'عروض الأسعار')}</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {t('Create, send, and manage formal quotations.', 'إنشاء وإرسال وإدارة عروض الأسعار.')}
+            </p>
+          </div>
         </div>
 
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
+        {/* Action Toolbar */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 shrink-0">
           <Button
             type="button"
             onClick={() => refetch()}
             variant="outline"
             size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
             title={t('Refresh Data', 'تحديث')}
           >
-            <RefreshCw className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
+            <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>{t('Refresh', 'تحديث')}</span>
           </Button>
 
           <Button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="h-9 px-3.5 rounded-xl btn-primary shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{t('New Quotation', 'عرض سعر جديد')}</span>
@@ -216,56 +214,73 @@ export function QuotationsList({ onSelectQuotation }: QuotationsListProps) {
         </div>
       </div>
 
-      {/* Luxury KPI Metric Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+      {/* Clean KPI Metric Cards with Cursor Pointer */}
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
         {/* Card 1: Total Quotations */}
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-primary/40 transition-all cursor-pointer relative overflow-hidden group">
+        <div 
+          onClick={() => { setStatusFilter(''); setPage(1); }}
+          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-primary/50 active:scale-[0.99] ${
+            statusFilter === '' ? 'border-primary/40 ring-1 ring-primary/20' : 'border-border'
+          }`}
+          title={t('Filter: All quotations', 'تصفية: جميع عروض الأسعار')}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('Total Quotations', 'إجمالي عروض الأسعار')}</span>
-            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-              <FileText className="w-4 h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">{t('Total Quotations', 'إجمالي عروض الأسعار')}</span>
+            <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <FileText className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-foreground font-mono mt-2">{summary.total}</div>
-          <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('Issued price estimates', 'تقديرات الأسعار المصدورة')}</div>
+          <div className="text-2xl font-bold text-foreground font-mono mt-1">{summary.total}</div>
         </div>
 
         {/* Card 2: Pending / Sent */}
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-blue-500/40 transition-all cursor-pointer relative overflow-hidden group">
+        <div 
+          onClick={() => { setStatusFilter(statusFilter === 'sent' ? '' : 'sent'); setPage(1); }}
+          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-blue-500/50 active:scale-[0.99] ${
+            statusFilter === 'sent' ? 'border-blue-500/50 ring-1 ring-blue-500/20 bg-blue-500/5' : 'border-border'
+          }`}
+          title={t('Filter: Sent or Pending', 'تصفية: معلقة أو مرسلة')}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">{t('Pending / Sent', 'معلقة / مرسلة')}</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Clock className="w-4 h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">{t('Pending / Sent', 'معلقة / مرسلة')}</span>
+            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-blue-600 dark:text-blue-400 font-mono mt-2">{summary.sent + summary.draft}</div>
-          <div className="text-[11px] text-blue-600 dark:text-blue-400 mt-1 font-semibold">{t('Awaiting client approval', 'في انتظار موافقة العميل')}</div>
+          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 font-mono mt-1">{summary.sent + summary.draft}</div>
         </div>
 
         {/* Card 3: Accepted */}
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition-all cursor-pointer relative overflow-hidden group">
+        <div 
+          onClick={() => { setStatusFilter(statusFilter === 'accepted' ? '' : 'accepted'); setPage(1); }}
+          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-emerald-500/50 active:scale-[0.99] ${
+            statusFilter === 'accepted' ? 'border-emerald-500/50 ring-1 ring-emerald-500/20 bg-emerald-500/5' : 'border-border'
+          }`}
+          title={t('Filter: Accepted only', 'تصفية: المقبولة فقط')}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{t('Accepted', 'مقبولة')}</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <CheckCircle2 className="w-4 h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">{t('Accepted', 'مقبولة')}</span>
+            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono mt-2">{summary.accepted}</div>
-          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">{t('Approved by client', 'معتمدة من العميل')}</div>
+          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">{summary.accepted}</div>
         </div>
 
         {/* Card 4: Total Value */}
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-amber-500/40 transition-all cursor-pointer relative overflow-hidden group">
+        <div 
+          className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-amber-500/50 active:scale-[0.99]"
+          title={t('Total Value of Quotations', 'القيمة الإجمالية لعروض الأسعار')}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('Total Value', 'القيمة الإجمالية')}</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Wallet className="w-4 h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">{t('Total Value', 'القيمة الإجمالية')}</span>
+            <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <Wallet className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-black text-foreground font-mono mt-2 truncate">
+          <div className="text-2xl font-bold text-foreground font-mono mt-1 truncate">
             {summary.totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-muted-foreground font-normal">{t('SAR', 'ر.س')}</span>
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('Combined estimate value', 'قيمة عروض الأسعار')}</div>
         </div>
       </div>
 

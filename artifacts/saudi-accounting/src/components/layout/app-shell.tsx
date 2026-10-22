@@ -51,6 +51,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const updatePrefs = useUpdateUserPreferences();
   const [collapsed, setCollapsed] = useState(false);
 
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem('nexus_sidebar_open_sections');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return { sales: true, purchases: true, accounting: true, reports: true };
+  });
+
+  const toggleSection = (sectionKey: string) => {
+    setOpenSections(prev => {
+      const next = { ...prev, [sectionKey]: !prev[sectionKey] };
+      try {
+        localStorage.setItem('nexus_sidebar_open_sections', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleSectionClick = (sectionKey: string) => {
+    if (collapsed) {
+      setCollapsed(false);
+      setOpenSections(prev => {
+        const next = { ...prev, [sectionKey]: true };
+        try {
+          localStorage.setItem('nexus_sidebar_open_sections', JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      return;
+    }
+    toggleSection(sectionKey);
+  };
+
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization?.id || '';
   const activeMembership = session?.organizations?.find(item => item.organization.id === orgId) ?? session?.organizations?.[0];
   const role = activeMembership?.role || 'viewer';
@@ -178,6 +211,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navPrimary = [
     { href: '/finance', label: t('Overview', 'نظرة عامة'), icon: Home },
     {
+      key: 'sales',
       label: t('Sales', 'المبيعات'),
       icon: Receipt,
       children: [
@@ -188,6 +222,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ]
     },
     {
+      key: 'purchases',
       label: t('Purchases', 'المشتريات'),
       icon: ShoppingBag,
       children: [
@@ -199,6 +234,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
     { href: '/finance/items', label: t('Catalog', 'الكتالوج'), icon: Package },
     {
+      key: 'accounting',
       label: t('Accounting', 'المحاسبة'),
       icon: Landmark,
       children: [
@@ -211,6 +247,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ]
     },
     {
+      key: 'reports',
       label: t('Reports', 'التقارير'),
       icon: BarChart3,
       children: [
@@ -237,6 +274,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const visibleNavPrimary = navPrimary
     .map((item: any) => item.children ? { ...item, children: item.children.filter((child: any) => canAccessPath(child.href,true)) } : item)
     .filter((item: any) => item.children ? item.children.length > 0 : canAccessPath(item.href,true));
+
+  useEffect(() => {
+    visibleNavPrimary.forEach((item: any) => {
+      if (item.children && item.key) {
+        const hasActiveChild = item.children.some((child: any) => location.startsWith(child.href));
+        if (hasActiveChild && openSections[item.key] === false) {
+          setOpenSections(prev => {
+            const next = { ...prev, [item.key]: true };
+            try {
+              localStorage.setItem('nexus_sidebar_open_sections', JSON.stringify(next));
+            } catch {}
+            return next;
+          });
+        }
+      }
+    });
+  }, [location]);
 
   const visibleNavSettings = navSettings.filter((item: any) => canAccessPath(item.href));
   const { signOut } = useClerk();
@@ -343,41 +397,77 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {visibleNavPrimary.map((item, idx) => {
                 const Icon = item.icon;
                 if ('children' in item && item.children) {
+                  const sectionKey = (item as any).key || `section-${idx}`;
+                  const isOpen = openSections[sectionKey] ?? true;
+                  const isChildActive = item.children.some((child: { href: string }) => location.startsWith(child.href));
+
                   return (
-                    <div key={idx} className="mb-3">
-                      <div className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-bold uppercase tracking-wide`} style={{ color: '#ffffff' }} title={collapsed ? item.label : undefined}>
+                    <div key={sectionKey} className="mb-1">
+                      <button
+                        type="button"
+                        onClick={() => handleSectionClick(sectionKey)}
+                        className={`w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-semibold transition-all group cursor-pointer text-start select-none ${
+                          isChildActive && !isOpen
+                            ? 'bg-white/25 font-bold shadow-sm ring-1 ring-white/40'
+                            : 'hover:bg-white/10'
+                        }`}
+                        style={{ color: '#ffffff' }}
+                        title={collapsed ? item.label : undefined}
+                        aria-expanded={isOpen}
+                      >
                         <Icon size={18} className="shrink-0" style={{ color: '#6ee7b7' }} />
-                        {!collapsed && <span className="flex-1 truncate" style={{ color: '#ffffff' }}>{item.label}</span>}
-                      </div>
+                        {!collapsed && (
+                          <>
+                            <span className="flex-1 truncate text-start" style={{ color: '#ffffff', fontWeight: isChildActive ? 700 : 600 }}>
+                              {item.label}
+                            </span>
+                            <ChevronDown
+                              size={15}
+                              className={`shrink-0 transition-transform duration-200 ${
+                                isOpen ? 'rotate-0' : (isRtl ? 'rotate-90' : '-rotate-90')
+                              }`}
+                              style={{ color: '#ffffff', opacity: 0.8 }}
+                            />
+                          </>
+                        )}
+                      </button>
                       {!collapsed && (
-                        <div className="mt-1 space-y-1 border-l-2 ml-4 pl-2.5 rtl:border-l-0 rtl:border-r-2 rtl:ml-0 rtl:mr-4 rtl:pr-2.5" style={{ borderColor: 'rgba(255, 255, 255, 0.3)' }}>
-                          {item.children.map((child: {href:string;label:string}) => {
-                            const active = location.startsWith(child.href);
-                            return (
-                              <Link
-                                key={child.href}
-                                href={child.href}
-                                onMouseEnter={() => {
-                                  if (!canAccessPath(child.href)) return;
-                                  prefetchSalesModule(orgId, child.href);
-                                  prefetchPurchasesModule(orgId, child.href);
-                                  prefetchCatalogModule(orgId, child.href);
-                                  prefetchAccountingModule(orgId, child.href);
-                                }}
-                                onClick={() => setMobileOpen(false)}
-                                className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                                  active
-                                    ? 'bg-white/25 font-bold shadow-sm ring-1 ring-white/40 translate-x-0.5 rtl:-translate-x-0.5'
-                                    : 'hover:bg-white/10'
-                                }`}
-                                style={{ color: '#ffffff' }}
-                              >
-                                <span className="flex-1 truncate" style={{ color: '#ffffff', fontWeight: active ? 700 : 500 }}>{child.label}</span>
-                                {!canAccessPath(child.href) && <Lock size={12} aria-label="Locked by plan"/>}
-                                {(child as any).soon && <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px] uppercase tracking-wide" style={{ color: '#ffffff' }}>{t('Soon', 'قريباً')}</span>}
-                              </Link>
-                            );
-                          })}
+                        <div
+                          className={`grid transition-all duration-200 ease-in-out ${
+                            isOpen ? 'grid-rows-[1fr] opacity-100 my-1' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <div className="mt-1 space-y-1 border-l-2 ml-4 pl-2.5 rtl:border-l-0 rtl:border-r-2 rtl:ml-0 rtl:mr-4 rtl:pr-2.5" style={{ borderColor: 'rgba(255, 255, 255, 0.3)' }}>
+                              {item.children.map((child: {href:string;label:string}) => {
+                                const active = location.startsWith(child.href);
+                                return (
+                                  <Link
+                                    key={child.href}
+                                    href={child.href}
+                                    onMouseEnter={() => {
+                                      if (!canAccessPath(child.href)) return;
+                                      prefetchSalesModule(orgId, child.href);
+                                      prefetchPurchasesModule(orgId, child.href);
+                                      prefetchCatalogModule(orgId, child.href);
+                                      prefetchAccountingModule(orgId, child.href);
+                                    }}
+                                    onClick={() => setMobileOpen(false)}
+                                    className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                                      active
+                                        ? 'bg-white/25 font-bold shadow-sm ring-1 ring-white/40 translate-x-0.5 rtl:-translate-x-0.5'
+                                        : 'hover:bg-white/10'
+                                    }`}
+                                    style={{ color: '#ffffff' }}
+                                  >
+                                    <span className="flex-1 truncate" style={{ color: '#ffffff', fontWeight: active ? 700 : 500 }}>{child.label}</span>
+                                    {!canAccessPath(child.href) && <Lock size={12} aria-label="Locked by plan" style={{ color: '#ffffff', opacity: 0.6 }} />}
+                                    {(child as any).soon && <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px] uppercase tracking-wide" style={{ color: '#ffffff' }}>{t('Soon', 'قريباً')}</span>}
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </div>
                         </div>
                       )}
                     </div>
@@ -401,7 +491,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Icon size={18} className="shrink-0" style={{ color: '#6ee7b7' }} />
                     {!collapsed && (
                       <>
-                        <span className="flex-1 truncate" style={{ color: '#ffffff', fontWeight: active ? 700 : 500 }}>{item.label}</span>
+                        <span className="flex-1 truncate text-start" style={{ color: '#ffffff', fontWeight: active ? 700 : 600 }}>{item.label}</span>
                         {(item as any).soon && <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px] uppercase tracking-wide" style={{ color: '#ffffff' }}>{t('Soon', 'قريباً')}</span>}
                       </>
                     )}
@@ -413,7 +503,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         <div>
-          {!collapsed && <div className="mb-2 px-2 text-[11px] font-extrabold uppercase tracking-wider" style={{ color: '#a7f3d0' }}>{t('Platform Settings', 'إعدادات المنصة')}</div>}
+          {!collapsed && (
+            <div className="mb-2 px-2 text-[11px] font-extrabold uppercase tracking-wider" style={{ color: '#a7f3d0' }}>
+              {t('Platform Settings', 'إعدادات المنصة')}
+            </div>
+          )}
           <nav className="space-y-1">
             {visibleNavSettings.map(item => {
               const active = location === item.href;
@@ -432,7 +526,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   title={collapsed ? item.label : undefined}
                 >
                   <Icon size={18} className="shrink-0" style={{ color: '#6ee7b7' }} />
-                  {!collapsed && <span className="flex-1 truncate" style={{ color: '#ffffff', fontWeight: active ? 700 : 500 }}>{item.label}</span>}
+                  {!collapsed && (
+                    <span className="flex-1 truncate text-start" style={{ color: '#ffffff', fontWeight: active ? 700 : 600 }}>
+                      {item.label}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -479,85 +577,115 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 relative print:block print:w-full print:p-0">
-        <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-10 px-4 flex items-center justify-between gap-4 print:hidden">
-          <div className="flex items-center gap-3">
-            <button className="md:hidden p-1.5 -ms-1.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileOpen(true)}>
-              <Menu size={20} />
+        <header className="h-14 border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-10 px-4 md:px-5 flex items-center justify-between gap-4 print:hidden">
+          <div className="flex items-center gap-2">
+            <button
+              className="md:hidden p-2 -ms-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open sidebar"
+            >
+              <Menu size={18} />
             </button>
             
-            <button className="hidden md:flex p-1 text-muted-foreground hover:text-foreground" onClick={toggleSidebar}>
+            <button
+              className="hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              onClick={toggleSidebar}
+              title={collapsed ? t('Expand sidebar', 'توسيع القائمة') : t('Collapse sidebar', 'طي القائمة')}
+              aria-label="Toggle sidebar"
+            >
               <Menu size={18} />
             </button>
 
-            {/* App Switcher */}
-            <button onClick={() => setOverlay('modules')} className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-bold text-foreground hover:bg-muted transition-colors border border-transparent hover:border-border">
-              <Grid size={16} className="text-primary" />
-              <span>NEXUS</span>
-            </button>
-
             {org && (
-              <>
-                <span className="hidden sm:inline-block text-muted-foreground/40">/</span>
-                <button
-                  type="button"
-                  onClick={() => setOverlay('org')}
-                  className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-muted transition-colors border border-transparent hover:border-border text-start"
-                  title={t('Switch organization', 'تبديل المنشأة')}
-                >
-                  <div className="h-6 w-6 rounded-md bg-primary/15 text-primary flex items-center justify-center text-xs font-bold shrink-0">
-                    {org.legalNameEnglish.charAt(0)}
-                  </div>
-                  <span className="max-w-[160px] truncate text-sm font-semibold text-foreground">
-                    {isRtl ? (org.legalNameArabic || org.legalNameEnglish) : org.legalNameEnglish}
-                  </span>
-                  <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-                </button>
+              <button
+                type="button"
+                onClick={() => setOverlay('org')}
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg hover:bg-muted/60 transition-all border border-transparent hover:border-border/60 text-start group cursor-pointer"
+                title={t('Switch organization', 'تبديل المنشأة')}
+              >
+                <div className="h-6 w-6 rounded-md bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 ring-1 ring-primary/20 group-hover:bg-primary/20 transition-colors">
+                  {org.legalNameEnglish.charAt(0)}
+                </div>
+                <span className="max-w-[200px] truncate text-sm font-semibold text-foreground">
+                  {isRtl ? (org.legalNameArabic || org.legalNameEnglish) : org.legalNameEnglish}
+                </span>
+                <ChevronDown size={14} className="text-muted-foreground/60 group-hover:text-foreground shrink-0 transition-colors" />
+              </button>
+            )}
 
-                <span className="hidden md:inline-block text-muted-foreground/40">/</span>
-                <button
-                  type="button"
-                  onClick={() => SHOW_TEAM_BRANCH_MODULES && (canSwitchBranches ? setOverlay('branch') : showAlert.toast(t('Your branch access is assigned by the owner.', 'Your branch access is assigned by the owner.'), 'info'))}
-                  className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all text-start"
-                  title={canSwitchBranches ? t('Switch active branch', 'Switch active branch') : t('Branch assigned by owner', 'Branch assigned by owner')}
-                >
-                  <Store size={14} className="shrink-0" />
-                  <span className="max-w-[150px] truncate text-xs font-bold">
-                    {activeBranch ? `${activeBranch.code} · ${isRtl ? (activeBranch.nameAr || activeBranch.nameEn) : activeBranch.nameEn}` : t('No branch selected', 'لم يتم اختيار فرع')}
-                  </span>
-                  {canSwitchBranches && <ChevronDown size={13} className="shrink-0 opacity-70" />}
-                </button>
-              </>
+            {SHOW_TEAM_BRANCH_MODULES && activeBranch && (
+              <button
+                type="button"
+                onClick={() => canSwitchBranches ? setOverlay('branch') : showAlert.toast(t('Your branch access is assigned by the owner.', 'Your branch access is assigned by the owner.'), 'info')}
+                className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted text-xs font-medium transition-all"
+                title={canSwitchBranches ? t('Switch active branch', 'Switch active branch') : t('Branch assigned by owner', 'Branch assigned by owner')}
+              >
+                <Store size={13} className="shrink-0 text-primary" />
+                <span className="max-w-[130px] truncate">{activeBranch.nameEn}</span>
+                {canSwitchBranches && <ChevronDown size={12} className="shrink-0 opacity-60" />}
+              </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <button onClick={() => setOverlay('search')} className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground bg-muted/50 rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all">
-              <Search size={14} />
-              <span>{t('Search...', 'بحث...')}</span>
-              <kbd className="ms-2 pointer-events-none inline-flex h-5 items-center gap-1 rounded border bg-background px-1.5 font-mono text-[10px] font-medium opacity-100"><span className="text-xs">⌘</span>K</kbd>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              onClick={() => setOverlay('search')}
+              className="flex items-center gap-2.5 h-9 px-3 text-xs text-muted-foreground bg-muted/40 hover:bg-muted/70 rounded-lg border border-border/40 hover:border-border transition-all w-36 sm:w-52 md:w-60"
+            >
+              <Search size={14} className="shrink-0 opacity-70" />
+              <span className="truncate flex-1 text-start">{t('Search...', 'بحث...')}</span>
+              <kbd className="hidden sm:inline-flex pointer-events-none h-4.5 items-center gap-0.5 rounded border border-border/60 bg-background/80 px-1 font-mono text-[9.5px] font-medium text-muted-foreground">
+                <span className="text-[10px]">⌘</span>K
+              </kbd>
             </button>
+
             {canWriteFinance && (
-              <button onClick={() => setOverlay('create')} className="flex items-center justify-center h-8 w-8 rounded-lg text-primary hover:bg-primary/10 transition-colors" title={t('Quick create', 'Quick create')}>
+              <button
+                onClick={() => setOverlay('create')}
+                className="flex items-center justify-center h-8.5 w-8.5 rounded-lg text-primary hover:bg-primary/10 transition-colors"
+                title={t('Quick create', 'إنشاء سريع')}
+              >
                 <Plus size={18} />
               </button>
             )}
-            <button onClick={() => setOverlay('notifications')} className="flex items-center justify-center h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" title={t('Notifications', 'الإشعارات')}>
-              <Bell size={18} />
+
+            <div className="hidden sm:block h-4 w-px bg-border/60 mx-0.5" />
+
+            <button
+              onClick={() => setOverlay('notifications')}
+              className="flex items-center justify-center h-8.5 w-8.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              title={t('Notifications', 'الإشعارات')}
+            >
+              <Bell size={17} />
             </button>
 
-            <button onClick={() => setOverlay('help')} className="flex items-center justify-center h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" title={t('Help', 'المساعدة')}>
-              <HelpCircle size={18} />
+            <button
+              onClick={() => setOverlay('help')}
+              className="hidden sm:flex items-center justify-center h-8.5 w-8.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              title={t('Help', 'المساعدة')}
+            >
+              <HelpCircle size={17} />
             </button>
-            <button onClick={toggleLanguage} className="flex items-center justify-center h-8 min-w-8 rounded-lg px-2 text-xs font-bold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" title={t('Switch to Arabic', 'التبديل إلى الإنجليزية')}>
+
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center justify-center h-8.5 min-w-[32px] px-2 rounded-lg text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              title={t('Switch language', 'تبديل اللغة')}
+            >
               {isRtl ? 'EN' : 'ع'}
             </button>
-            <button onClick={() => setOverlay('user')} className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground" title={t('User menu', 'قائمة المستخدم')}>
+
+            <button
+              onClick={() => setOverlay('user')}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-xs ring-2 ring-primary/20 hover:ring-primary/40 transition-all shrink-0 ml-1"
+              title={t('User menu', 'قائمة المستخدم')}
+            >
               {(user?.firstName?.[0] || user?.emailAddresses?.[0]?.emailAddress?.[0] || 'M').toUpperCase()}
             </button>
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8 w-full print:p-0 print:overflow-visible print:block">
+        <main className="flex-1 overflow-auto p-4 md:p-5 lg:p-6 w-full print:p-0 print:overflow-visible print:block">
           <PlanGate organizationId={orgId} feature={featureForPath(location)} moduleKey={moduleForPath(location)}>{children}</PlanGate>
         </main>
       </div>

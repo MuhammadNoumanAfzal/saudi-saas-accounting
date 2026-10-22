@@ -143,8 +143,8 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
 
   const headerTitle = isCustomer ? t('Customers', 'العملاء') : t('Suppliers', 'الموردون');
   const headerDesc = isCustomer 
-    ? t('Manage customer profiles, ZATCA VAT IDs, and sales ledgers.', 'إدارة ملفات العملاء، الأرقام الضريبية وسجلات المبيعات.')
-    : t('Manage supplier profiles, commercial registries, and purchase bills.', 'إدارة ملفات الموردين والسجلات التجارية وفواتير المشتريات.');
+    ? t('Manage customer directory and account details.', 'إدارة ملفات العملاء وتفاصيل حساباتهم.')
+    : t('Manage supplier directory and account details.', 'إدارة ملفات الموردين وتفاصيل حساباتهم.');
 
   const totalCount = data?.summary?.total || rawItems.length;
   const activeCount = data?.summary?.active || rawItems.filter((i: any) => i.status !== 'inactive').length;
@@ -225,33 +225,31 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
   };
 
   return (
-    <div className="space-y-6 fade-up pb-12">
-      {/* Luxury Header & Action Toolbar Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-sm">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3 h-3 text-amber-500" />
-              <span>{isCustomer ? t('Client Management', 'إدارة العملاء') : t('Vendor Management', 'إدارة الموردين')}</span>
-            </span>
-            <span className="text-xs text-muted-foreground font-mono">SOCPA & ZATCA Verified</span>
+    <div className="space-y-3.5 fade-up pb-8">
+      {/* Clean Header & Action Toolbar Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 px-5 rounded-xl bg-card border border-border shadow-xs">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+            {isCustomer ? <Users className="w-5 h-5" /> : <Building2 className="w-5 h-5" />}
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">{headerTitle}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">{headerDesc}</p>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-foreground">{headerTitle}</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">{headerDesc}</p>
+          </div>
         </div>
 
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 shrink-0 max-w-full">
+        {/* Action Toolbar */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 shrink-0">
           <Button
             type="button"
             onClick={() => (isCustomer ? refetchCust() : refetchSupp())}
             variant="outline"
             size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
             title={t('Refresh Data', 'تحديث')}
           >
-            <RefreshCw className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
+            <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>{t('Refresh', 'تحديث')}</span>
           </Button>
 
           <Button
@@ -259,9 +257,9 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
             variant="outline"
             size="sm"
             onClick={() => setImportOpen(true)}
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
-            <UploadCloud className="w-3.5 h-3.5 text-primary" />
+            <UploadCloud className="w-3.5 h-3.5 text-muted-foreground" />
             <span>{t('Import', 'استيراد')}</span>
           </Button>
 
@@ -271,16 +269,16 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
             size="sm"
             onClick={handleExport}
             disabled={exporting}
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
-            <DownloadCloud className="w-3.5 h-3.5 text-primary" />
+            <DownloadCloud className="w-3.5 h-3.5 text-muted-foreground" />
             <span>{exporting ? t('Exporting...', 'جاري التصدير...') : t('Export', 'تصدير')}</span>
           </Button>
 
           <Button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="h-9 px-3.5 rounded-xl btn-primary shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{isCustomer ? t('New Customer', 'عميل جديد') : t('New Supplier', 'مورد جديد')}</span>
@@ -288,49 +286,54 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
         </div>
       </div>
 
-      {/* Luxury KPI Metric Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+      {/* Clean KPI Metric Cards with Cursor Pointer */}
+      <div className="grid gap-3 sm:grid-cols-3">
         {/* Card 1: Total Records */}
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-primary/40 transition-all cursor-pointer relative overflow-hidden group">
+        <div 
+          onClick={() => { setStatus(''); setPage(1); }}
+          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-primary/50 active:scale-[0.99] ${
+            status === '' ? 'border-primary/40 ring-1 ring-primary/20' : 'border-border'
+          }`}
+          title={t('Filter: All records', 'تصفية: جميع السجلات')}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('Total Records', 'إجمالي السجلات')}</span>
-            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Users className="w-4 h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">{t('Total Records', 'إجمالي السجلات')}</span>
+            <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <Users className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-foreground font-mono mt-2">{totalCount}</div>
-          <div className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1 font-semibold">
-            <span>{isCustomer ? t('Registered client accounts', 'حسابات العملاء المسجلة') : t('Registered vendor accounts', 'حسابات الموردين المسجلة')}</span>
-          </div>
+          <div className="text-2xl font-bold text-foreground font-mono mt-1">{totalCount}</div>
         </div>
 
         {/* Card 2: Active Status */}
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition-all cursor-pointer relative overflow-hidden group">
+        <div 
+          onClick={() => { setStatus(status === 'active' ? '' : 'active'); setPage(1); }}
+          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-emerald-500/50 active:scale-[0.99] ${
+            status === 'active' ? 'border-emerald-500/50 ring-1 ring-emerald-500/20 bg-emerald-500/5' : 'border-border'
+          }`}
+          title={t('Filter: Active only', 'تصفية: النشطة فقط')}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{t('Active Status', 'الحالة النشطة')}</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <UserCheck className="w-4 h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">{t('Active', 'النشطة')}</span>
+            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <UserCheck className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono mt-2">{activeCount}</div>
-          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-semibold">
-            <CheckCircle2 className="w-3 h-3" />
-            <span>{t('Ready for transactions', 'جاهز للتعاملات المالية')}</span>
-          </div>
+          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">{activeCount}</div>
         </div>
 
         {/* Card 3: With Balance */}
-        <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-amber-500/40 transition-all cursor-pointer relative overflow-hidden group sm:col-span-2 md:col-span-1">
+        <div 
+          className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-amber-500/50 active:scale-[0.99]"
+          title={t('Records with outstanding balance', 'سجلات برصيد متبقي')}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('With Open Balance', 'أصحاب الأرصدة')}</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Wallet className="w-4 h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">{t('With Balance', 'أصحاب الأرصدة')}</span>
+            <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <Wallet className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-foreground font-mono mt-2">{withBalanceCount}</div>
-          <div className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1 font-semibold">
-            <span>{t('Accounts with pending balances', 'الحسابات ذات الأرصدة القائمة')}</span>
-          </div>
+          <div className="text-2xl font-bold text-foreground font-mono mt-1">{withBalanceCount}</div>
         </div>
       </div>
 
