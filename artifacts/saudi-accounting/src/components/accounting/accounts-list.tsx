@@ -127,37 +127,33 @@ export function AccountsList() {
   };
 
   return (
-    <div className="space-y-6 fade-up pb-12">
-      {/* Luxury Header & Action Toolbar Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3 h-3 text-amber-500" />
-              <span>{t('SOCPA General Ledger', 'دليل الحسابات الموحد SOCPA')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">
-              <ShieldCheck size={13} /> ZATCA Compliant Structure
-            </span>
+    <div className="space-y-3.5 fade-up pb-8">
+      {/* Clean Header & Action Toolbar Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 px-5 rounded-xl bg-card border border-border shadow-xs">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+            <Landmark className="w-5 h-5" />
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">{t('Chart of Accounts', 'شجرة الحسابات')}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Standardized Saudi SOCPA Chart of Accounts for Assets, Liabilities, Revenue & Expenses.', 'دليل الحسابات الموحد المعترف به حسب معايير الهيئة السعودية للمحاسبين القانونيين (SOCPA).')}
-          </p>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-foreground">{t('Chart of Accounts', 'شجرة الحسابات')}</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {t('Standardized general ledger accounts for assets, liabilities, revenue & expenses.', 'دليل الحسابات الموحد للأصول والالتزامات والإيرادات والمصروفات.')}
+            </p>
+          </div>
         </div>
 
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
+        {/* Action Toolbar */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 shrink-0">
           <Button
             type="button"
             onClick={() => refetch()}
             variant="outline"
             size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
             title={t('Refresh Data', 'تحديث')}
           >
-            <RefreshCw className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
+            <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>{t('Refresh', 'تحديث')}</span>
           </Button>
 
           <Button
@@ -165,16 +161,16 @@ export function AccountsList() {
             onClick={handleExportCSV}
             variant="outline"
             size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
-            <DownloadCloud className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{t('Export', 'تصدير')}</span>
+            <DownloadCloud className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>{t('Export', 'تصدير')}</span>
           </Button>
 
           <Button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="h-9 px-3.5 rounded-xl btn-primary shadow-xs hover:shadow-md hover:scale-[1.02] transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{t('New Account', 'إضافة حساب جديد')}</span>
@@ -183,7 +179,12 @@ export function AccountsList() {
       </div>
 
       {/* Summary KPI Cards Component */}
-      <AccountKpiCards accounts={accounts} isLoading={isLoading} />
+      <AccountKpiCards 
+        accounts={accounts} 
+        isLoading={isLoading} 
+        selectedType={typeFilter}
+        onSelectType={setTypeFilter}
+      />
 
       {/* Main Table Card with Search & Category Filter */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs">

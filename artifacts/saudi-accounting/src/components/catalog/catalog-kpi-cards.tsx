@@ -6,6 +6,11 @@ interface CatalogKpiCardsProps {
   productsCount: number;
   servicesCount: number;
   activeCount: number;
+  currentType?: string;
+  currentStatus?: string;
+  onSelectType?: (type: any) => void;
+  onSelectStatus?: (status: any) => void;
+  onResetFilters?: () => void;
 }
 
 export function CatalogKpiCards({
@@ -13,57 +18,82 @@ export function CatalogKpiCards({
   productsCount,
   servicesCount,
   activeCount,
+  currentType,
+  currentStatus,
+  onSelectType,
+  onSelectStatus,
+  onResetFilters,
 }: CatalogKpiCardsProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
       {/* Card 1: Total Items */}
-      <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-primary/40 transition-all cursor-pointer relative overflow-hidden group">
+      <div 
+        onClick={() => onResetFilters ? onResetFilters() : undefined}
+        className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-primary/50 active:scale-[0.99] ${
+          !currentType && !currentStatus ? 'border-primary/40 ring-1 ring-primary/20' : 'border-border'
+        }`}
+        title={t('Filter: All catalog items', 'تصفية: جميع الأصناف')}
+      >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('Total Items', 'إجمالي الأصناف')}</span>
-          <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Package className="w-4 h-4" />
+          <span className="text-xs font-semibold text-muted-foreground">{t('Total Items', 'إجمالي الأصناف')}</span>
+          <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <Package className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-3xl font-black text-foreground font-mono mt-2">{totalCount}</div>
-        <div className="text-[11px] text-muted-foreground mt-1 font-semibold">{t('Catalog products & services', 'منتجات وخدمات الكتالوج')}</div>
+        <div className="text-2xl font-bold text-foreground font-mono mt-1">{totalCount}</div>
       </div>
 
       {/* Card 2: Products */}
-      <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-blue-500/40 transition-all cursor-pointer relative overflow-hidden group">
+      <div 
+        onClick={() => onSelectType ? onSelectType(currentType === 'PRODUCT' ? '' : 'PRODUCT') : undefined}
+        className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-blue-500/50 active:scale-[0.99] ${
+          currentType === 'PRODUCT' ? 'border-blue-500/50 ring-1 ring-blue-500/20 bg-blue-500/5' : 'border-border'
+        }`}
+        title={t('Filter: Products only', 'تصفية: المنتجات فقط')}
+      >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">{t('Products', 'المنتجات')}</span>
-          <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Layers className="w-4 h-4" />
+          <span className="text-xs font-semibold text-muted-foreground">{t('Products', 'المنتجات')}</span>
+          <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <Layers className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-3xl font-black text-blue-600 dark:text-blue-400 font-mono mt-2">{productsCount}</div>
-        <div className="text-[11px] text-blue-600 dark:text-blue-400 mt-1 font-semibold">{t('Physical inventory items', 'السلع والمنتجات المادية')}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 font-mono mt-1">{productsCount}</div>
       </div>
 
       {/* Card 3: Services */}
-      <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-amber-500/40 transition-all cursor-pointer relative overflow-hidden group">
+      <div 
+        onClick={() => onSelectType ? onSelectType(currentType === 'SERVICE' ? '' : 'SERVICE') : undefined}
+        className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-amber-500/50 active:scale-[0.99] ${
+          currentType === 'SERVICE' ? 'border-amber-500/50 ring-1 ring-amber-500/20 bg-amber-500/5' : 'border-border'
+        }`}
+        title={t('Filter: Services only', 'تصفية: الخدمات فقط')}
+      >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">{t('Services', 'الخدمات')}</span>
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Sparkles className="w-4 h-4" />
+          <span className="text-xs font-semibold text-muted-foreground">{t('Services', 'الخدمات')}</span>
+          <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <Sparkles className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-3xl font-black text-amber-600 dark:text-amber-400 font-mono mt-2">{servicesCount}</div>
-        <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-1 font-semibold">{t('Billable professional services', 'الخدمات الاستشارية والمهنية')}</div>
+        <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 font-mono mt-1">{servicesCount}</div>
       </div>
 
       {/* Card 4: Active Items */}
-      <div className="p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition-all cursor-pointer relative overflow-hidden group">
+      <div 
+        onClick={() => onSelectStatus ? onSelectStatus(currentStatus === 'ACTIVE' ? '' : 'ACTIVE') : undefined}
+        className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-emerald-500/50 active:scale-[0.99] ${
+          currentStatus === 'ACTIVE' ? 'border-emerald-500/50 ring-1 ring-emerald-500/20 bg-emerald-500/5' : 'border-border'
+        }`}
+        title={t('Filter: Active only', 'تصفية: الأصناف النشطة فقط')}
+      >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{t('Active Items', 'الأصناف النشطة')}</span>
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <CheckCircle2 className="w-4 h-4" />
+          <span className="text-xs font-semibold text-muted-foreground">{t('Active Items', 'الأصناف النشطة')}</span>
+          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <CheckCircle2 className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono mt-2">{activeCount}</div>
-        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">{t('Ready for sales & e-invoicing', 'جاهزة للمبيعات والفواتير')}</div>
+        <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">{activeCount}</div>
       </div>
     </div>
   );
