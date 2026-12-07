@@ -2,7 +2,7 @@ import { useGetCurrentSession, useUpdateUserPreferences, getGetCurrentSessionQue
 import { useTranslation, Button, setGlobalLanguage } from '@/lib/utils';
 import { queryClient } from '@/lib/queryClient';
 import { showAlert } from '@/lib/alerts';
-import { Languages, Globe, CheckCircle2, Clock, DollarSign, Calendar, Sparkles, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Languages, Globe, CheckCircle2, Clock, DollarSign, Calendar, ShieldCheck, RefreshCw } from 'lucide-react';
 
 export function LanguageSettings() {
   const { data: session, refetch } = useGetCurrentSession({
@@ -35,7 +35,7 @@ export function LanguageSettings() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3 h-3 text-amber-500" />
+              <ShieldCheck className="w-3 h-3 text-amber-500" />
               <span>{t('Localization & Regional Baseline', 'التوطين والمعايير الإقليمية')}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">

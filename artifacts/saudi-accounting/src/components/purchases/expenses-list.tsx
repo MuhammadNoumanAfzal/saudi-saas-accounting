@@ -10,7 +10,7 @@ import type { Expense } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/use-debounce';
 import { 
-  Search, Plus, ShieldCheck, RefreshCw, Sparkles, Tag, Calendar, DollarSign, FileText, Pencil, CreditCard
+  Search, Plus, ShieldCheck, RefreshCw, Tag, Calendar, DollarSign, FileText, Pencil, CreditCard
 } from 'lucide-react';
 import { ExpenseCreateSheet } from './expense-create-sheet';
 import { ExpenseKpiCards } from './expense-kpi-cards';

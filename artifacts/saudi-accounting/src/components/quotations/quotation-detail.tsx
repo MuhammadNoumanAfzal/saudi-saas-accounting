@@ -515,7 +515,7 @@ export function QuotationDetail({ id }: { id: string }) {
               <div className="font-bold text-slate-900 text-xs">{companyNameEn}</div>
               <div>Official Commercial Quotation & Proposal</div>
               <div className="text-[10px] text-slate-500">
-                Generated via NEXUS ERP System · SOCPA Standard Compliant
+                Generated via KB Daftar System · SOCPA Standard Compliant
               </div>
             </div>
 
@@ -540,7 +540,7 @@ export function QuotationDetail({ id }: { id: string }) {
           {/* Bottom Official Document Footer Line */}
           <div className="flex justify-between items-center border-t border-slate-200 mt-3 pt-1.5 text-[8.5px] text-slate-400 font-mono">
             <div>REF: {quotation.quotationNumber} · ORG: {companyNameEn}</div>
-            <div>VERIFIED BY KHANBAS NEXUS ERP · ZATCA & SOCPA COMPLIANT</div>
+            <div>VERIFIED BY KB Daftar ERP · ZATCA & SOCPA COMPLIANT</div>
             <div>PAGE 1 OF 1</div>
           </div>
         </div>

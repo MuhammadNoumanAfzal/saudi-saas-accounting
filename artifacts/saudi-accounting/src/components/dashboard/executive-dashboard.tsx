@@ -12,7 +12,7 @@ import {
   Receipt, 
   ShoppingBag, 
   Landmark, 
-  Sparkles, 
+  ShieldCheck, 
   RefreshCw,
   BarChart3,
   Scale,
@@ -49,7 +49,7 @@ export function ExecutiveDashboard() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
               <span>{t('Saudi Enterprise Intelligence', 'الذكاء المالي السعودي')}</span>
             </span>
             <span className="text-xs text-muted-foreground font-mono">SOCPA & ZATCA</span>

@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { Check, Building2, ShieldCheck, MapPin, Sliders, Sparkles } from 'lucide-react';
+import { Check, Building2, ShieldCheck, MapPin, Sliders } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');

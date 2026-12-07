@@ -13,7 +13,6 @@ import {
   Users, 
   Building2, 
   Receipt,
-  Sparkles,
   ShieldCheck,
   Layers
 } from 'lucide-react';

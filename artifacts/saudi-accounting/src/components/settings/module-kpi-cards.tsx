@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/utils';
-import { Layers, CheckCircle2, Shield, Sparkles } from 'lucide-react';
+import { Layers, CheckCircle2, Shield, ShieldCheck } from 'lucide-react';
 
 interface ModuleKpiCardsProps {
   totalModules: number;
@@ -57,7 +57,7 @@ export function ModuleKpiCards({
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">{t('Planned Add-ons', 'الوحدات القادمة')}</span>
           <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Sparkles className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4" />
           </div>
         </div>
         <div className="text-2xl font-black text-blue-600 dark:text-blue-400 font-mono mt-2">{upcomingModules}</div>

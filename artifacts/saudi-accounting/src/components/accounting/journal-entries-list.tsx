@@ -11,7 +11,7 @@ import type { JournalEntry } from '@workspace/api-client-react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useQueryClient } from '@tanstack/react-query';
 import { 
-  FileSpreadsheet, Plus, Search, Filter, RefreshCw, Sparkles, ShieldCheck, DownloadCloud
+  FileSpreadsheet, Plus, Search, Filter, RefreshCw, ShieldCheck, DownloadCloud
 } from 'lucide-react';
 import { JournalEntryKpiCards } from './journal-entry-kpi-cards';
 import { JournalEntryTable } from './journal-entry-table';

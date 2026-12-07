@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/utils';
-import { Package, Layers, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Package, Layers, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 interface CatalogKpiCardsProps {
   totalCount: number;
@@ -73,7 +73,7 @@ export function CatalogKpiCards({
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-muted-foreground">{t('Services', 'الخدمات')}</span>
           <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-            <Sparkles className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-3.5 h-3.5" />
           </div>
         </div>
         <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 font-mono mt-1">{servicesCount}</div>

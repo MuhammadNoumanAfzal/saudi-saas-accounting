@@ -10,7 +10,7 @@ import {
 import type { PurchaseBill } from '@workspace/api-client-react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { 
-  Search, Plus, ShieldCheck, RefreshCw, Sparkles, Receipt
+  Search, Plus, ShieldCheck, RefreshCw, Receipt
 } from 'lucide-react';
 import { BillCreateSheet } from './bill-create-sheet';
 import { BillKpiCards } from './bill-kpi-cards';

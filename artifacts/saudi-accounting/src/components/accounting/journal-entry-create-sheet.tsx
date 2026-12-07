@@ -7,7 +7,7 @@ import {
   getListAccountsQueryKey,
   useCreateJournalEntry
 } from '@workspace/api-client-react';
-import { X, Plus, Trash2, FileSpreadsheet, Calculator, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
+import { X, Plus, Trash2, FileSpreadsheet, Calculator, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
 import { showAlert } from '@/lib/alerts';
 import {journalBalance,openingBalanceWarnings} from '@workspace/platform-core';
 import {JournalPartyPicker} from './journal-party-picker';

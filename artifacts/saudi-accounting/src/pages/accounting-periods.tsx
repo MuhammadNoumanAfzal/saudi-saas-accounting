@@ -32,8 +32,7 @@ import {
   FileText, 
   RotateCcw, 
   ShieldCheck, 
-  History, 
-  Sparkles,
+  History,
   Info
 } from 'lucide-react';
 

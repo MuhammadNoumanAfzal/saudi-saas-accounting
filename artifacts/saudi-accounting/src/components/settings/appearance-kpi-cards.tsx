@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/utils';
-import { Palette, Sun, LayoutGrid, Sparkles } from 'lucide-react';
+import { Palette, Sun, LayoutGrid, ShieldCheck } from 'lucide-react';
 
 interface AppearanceKpiCardsProps {
   activeTheme: string;
@@ -71,7 +71,7 @@ export function AppearanceKpiCards({
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">{t('Accessibility', 'التباين المعتمد')}</span>
           <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Sparkles className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4" />
           </div>
         </div>
         <div className="text-lg font-black text-purple-600 dark:text-purple-400 mt-2 truncate">

@@ -14,7 +14,7 @@ import {
 import type { CatalogItem, CatalogItemType, CatalogItemStatus } from '@workspace/api-client-react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { 
-  Search, Plus, UploadCloud, DownloadCloud, RefreshCw, Sparkles, ShieldCheck, Package 
+  Search, Plus, UploadCloud, DownloadCloud, RefreshCw, ShieldCheck, Package 
 } from 'lucide-react';
 import { CatalogCreateSheet } from './catalog-create-sheet';
 import { CatalogImportSheet } from './catalog-import-sheet';

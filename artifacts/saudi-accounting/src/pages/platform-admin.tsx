@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useAuth } from '@clerk/react';
 import { platformAdminSessionOptions } from '../lib/platform-admin-session';
@@ -6,7 +6,7 @@ import { AdminAccessState } from '../components/admin-access-state';
 import { Link } from 'wouter';
 import { customFetch } from '@workspace/api-client-react';
 import { MODULE_REGISTRY } from '@workspace/platform-core';
-import { Building2, CheckCircle2, KeyRound, Lock, RefreshCw, Search, ShieldCheck, Sparkles, Unlock, Users } from 'lucide-react';
+import { Building2, CheckCircle2, KeyRound, Lock, RefreshCw, Search, ShieldCheck, Unlock, Users } from 'lucide-react';
 import { Button, useTranslation } from '@/lib/utils';
 import { queryClient } from '@/lib/queryClient';
 import { showAlert } from '@/lib/alerts';
@@ -127,7 +127,7 @@ export function PlatformAdminPage() {
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><KeyRound size={22} /></div>
             <div>
-              <div className="flex items-center gap-2 text-xs font-black uppercase text-primary"><Sparkles size={13} /> KHANBAS Platform Admin</div>
+              <div className="flex items-center gap-2 text-xs font-black uppercase text-primary"><ShieldCheck size={13} /> KHANBAS Platform Admin</div>
               <h1 className="text-2xl font-black tracking-tight">{t('Organizations & Modules', 'Organizations & Modules')}</h1>
             </div>
           </div>

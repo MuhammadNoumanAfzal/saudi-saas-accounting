@@ -18,7 +18,7 @@ import {
 import { useDebounce } from '@/hooks/use-debounce';
 import { 
   Search, Plus, User, Building2, UploadCloud, DownloadCloud, ChevronRight, ChevronLeft,
-  Users, UserCheck, Wallet, Sparkles, RefreshCw, CheckCircle2, ShieldCheck, ArrowUpRight
+  Users, UserCheck, Wallet, RefreshCw, CheckCircle2, ShieldCheck, ArrowUpRight
 } from 'lucide-react';
 import { PartyCreateSheet } from './party-create-sheet';
 import { PartyImportSheet } from './party-import-sheet';

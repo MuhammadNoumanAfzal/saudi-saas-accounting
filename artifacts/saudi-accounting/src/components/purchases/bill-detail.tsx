@@ -576,7 +576,7 @@ export function BillDetail({ billId }: BillDetailProps) {
           {/* Bottom Official Document Footer Line */}
           <div className="flex justify-between items-center border-t border-slate-200 mt-3 pt-1.5 text-[8.5px] text-slate-400 font-mono">
             <div>BILL REF: {bill.billNumber} · ORG: {companyNameEn}</div>
-            <div>VERIFIED BY KHANBAS NEXUS ERP · ACCOUNTS PAYABLE ENTRY</div>
+            <div>VERIFIED BY KB Daftar ERP · ACCOUNTS PAYABLE ENTRY</div>
             <div>PAGE 1 OF 1</div>
           </div>
         </div>

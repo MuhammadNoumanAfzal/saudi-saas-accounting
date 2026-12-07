@@ -4,7 +4,6 @@ import { Link } from 'wouter';
 import { useTranslation } from '@/lib/utils';
 import { 
   Check, 
-  Sparkles, 
   ShieldCheck, 
   Zap, 
   HelpCircle, 
@@ -80,7 +79,7 @@ export function PricingPage() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#176752]/25 bg-white/80 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-[#176752] shadow-sm mb-4">
-            <Sparkles size={14} className="text-[#d4af37]" />
+            <ShieldCheck size={14} className="text-[#d4af37]" />
             <span>{t("Simple, Transparent Saudi Pricing", "أسعار واضحة ومناسبة للمنشآت السعودية")}</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#071f19]">

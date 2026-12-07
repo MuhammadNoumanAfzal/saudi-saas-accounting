@@ -7,7 +7,6 @@ import {
   Award, 
   Target, 
   Users, 
-  Sparkles, 
   CheckCircle2, 
   ArrowRight,
   ArrowLeft,
@@ -24,7 +23,7 @@ export function AboutPage() {
       {/* Hero Section */}
       <section className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-24 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#176752]/25 bg-white/80 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-[#176752] shadow-sm mb-6">
-          <Sparkles size={14} className="text-[#d4af37]" />
+          <ShieldCheck size={14} className="text-[#d4af37]" />
           <span>{t('Aligned with Saudi Vision 2030', 'متوافق مع رؤية المملكة 2030')}</span>
         </div>
 
@@ -37,7 +36,7 @@ export function AboutPage() {
 
         <p className="mt-6 text-base md:text-lg text-[#485d56] max-w-3xl mx-auto leading-relaxed">
           {t(
-            'KHANBAS NEXUS was founded in Riyadh with a single mission: to revolutionize financial accounting for Saudi Arabian enterprises through ultra-fast, double-entry ledgers and 100% ZATCA Phase 2 compliant e-invoicing.',
+            'KB Daftar was founded in Riyadh with a single mission: to revolutionize financial accounting for Saudi Arabian enterprises through ultra-fast, double-entry ledgers and 100% ZATCA Phase 2 compliant e-invoicing.',
             'تأسست منصة نكسس في الرياض برؤية واضحة: تطوير الحلول المالية والمحاسبية للمنشآت السعودية من خلال قيود مزدوجة فورية وفوترة إلكترونية معتمدة 100% للمرحلة الثانية من هيئة الزكاة والضريبة والجمارك.'
           )}
         </p>
@@ -111,7 +110,7 @@ export function AboutPage() {
             </h2>
             <p className="text-sm leading-relaxed text-[#a3b8b0] mb-8">
               {t(
-                'Whether you run a sole-proprietorship in Jeddah, a commercial trading branch in Dammam, or a corporate enterprise in Riyadh, KHANBAS NEXUS provides instant bilingual financial control.',
+                'Whether you run a sole-proprietorship in Jeddah, a commercial trading branch in Dammam, or a corporate enterprise in Riyadh, KB Daftar provides instant bilingual financial control.',
                 'سواء كنت تدير مؤسسة فردية في جدة، أو فرع تجاري في الدمام، أو شركة في الرياض، توفر لك نكسس تحكماً مالياً مزدوج اللغة بالكامل.'
               )}
             </p>

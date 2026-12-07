@@ -10,7 +10,7 @@ import {
 import type { Invoice } from '@workspace/api-client-react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { 
-  Search, Plus, ShieldCheck, RefreshCw, Sparkles, Download, FileSpreadsheet, Receipt
+  Search, Plus, ShieldCheck, RefreshCw, Download, FileSpreadsheet, Receipt
 } from 'lucide-react';
 import { InvoiceCreateSheet } from './invoice-create-sheet';
 import { InvoiceKpiCards } from './invoice-kpi-cards';

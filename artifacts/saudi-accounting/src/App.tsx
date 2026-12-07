@@ -33,7 +33,7 @@ function AuthAlertNotifier() {
         if (isNewAccount) {
           showAlert.success(
             t('Account Verified & Workspace Created! 🎉', 'تم إنشاء وتفعيل الحساب بنجاح! 🎉'),
-            t('Welcome to KHANBAS NEXUS! Your ZATCA Phase 1 & 2 compliant accounting workspace is now active.', 'مرحباً بك في منصة نكسس! مساحة عملك المحاسبية المعتمدة نشطة وجاهزة الآن.')
+            t('Welcome to KB Daftar! Your ZATCA Phase 1 & 2 compliant accounting workspace is now active.', 'مرحباً بك في منصة نكسس! مساحة عملك المحاسبية المعتمدة نشطة وجاهزة الآن.')
           );
         } else {
           showAlert.toast(
@@ -351,7 +351,7 @@ function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; 
         <Link href="/" className="relative z-10 flex items-center gap-3 group cursor-pointer hover:opacity-90 transition-opacity" title="Back to Home Page">
           <img src={`${basePath}/logo.svg`} className="h-10 w-10 rounded-xl shadow-md group-hover:scale-105 transition-transform" alt="NEXUS" />
           <div>
-            <div className="text-xl font-bold tracking-tight text-white">KHANBAS NEXUS</div>
+            <div className="text-xl font-bold tracking-tight text-white">KB Daftar</div>
             <div className="text-xs text-emerald-300 font-semibold uppercase tracking-wider">Saudi SaaS ERP & SOCPA Accounting</div>
           </div>
         </Link>
@@ -393,7 +393,7 @@ function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; 
         </div>
 
         <div className="relative z-10 text-xs text-white/60 flex items-center justify-between border-t border-white/10 pt-4">
-          <span>© 2026 KHANBAS NEXUS. All rights reserved.</span>
+          <span>© 2026 KB Daftar. All rights reserved.</span>
           <span>Kingdom of Saudi Arabia</span>
         </div>
       </div>
@@ -404,7 +404,7 @@ function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; 
         <div className="w-full max-w-md flex flex-col items-center relative z-10">
           <Link href="/" className="lg:hidden flex items-center gap-2 mb-6 group cursor-pointer" title="Back to Home Page">
             <img src={`${basePath}/logo.svg`} className="h-9 w-9 rounded-lg group-hover:scale-105 transition-transform" alt="NEXUS" />
-            <span className="text-lg font-bold text-foreground">NEXUS ERP</span>
+            <span className="text-lg font-bold text-foreground">KB Daftar</span>
           </Link>
 
           <div className="w-full flex justify-center min-h-[480px]">
@@ -658,7 +658,7 @@ export default function App() {
             </Route>
             <Route path="/about" component={AboutPage} />
             <Route path="/contact" component={ContactPage} />
-            <Route path="/pricing" component={PricingPage} />
+            <Route path="/pricing">{() => <Redirect to="/" />}</Route>
             <Route path="/security" component={SecurityPage} />
             <Route path="/zatca-guide" component={ZatcaGuidePage} />
             <Route path="/sign-in/*?" component={SignInPage} />

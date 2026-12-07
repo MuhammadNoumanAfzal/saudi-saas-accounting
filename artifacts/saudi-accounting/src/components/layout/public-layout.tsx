@@ -4,7 +4,6 @@ import { useAuth } from '@clerk/react';
 import { useTranslation } from '@/lib/utils';
 import { 
   ArrowRight, 
-  Sparkles, 
   ShieldCheck, 
   Building2, 
   Mail, 
@@ -25,14 +24,14 @@ export function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2 sm:gap-3 group cursor-pointer shrink-0" data-testid="link-brand">
       <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#176752] via-[#0d3d31] to-[#071f19] p-1.5 sm:p-2 shadow-md shadow-[#176752]/25 ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-105">
-        <img src={`${basePath}/logo.svg`} className="h-full w-full object-contain drop-shadow" alt="KHANBAS NEXUS" data-testid="img-brand-logo" />
+        <img src={`${basePath}/logo.svg`} className="h-full w-full object-contain drop-shadow" alt="KB Daftar" data-testid="img-brand-logo" />
       </div>
       <div className="flex flex-col">
         <span className={`text-sm sm:text-[17px] font-black tracking-tight uppercase ${dark ? 'text-[#f9f5e9]' : 'text-[#0a2620]'}`}>
-          KHANBAS <span className="text-[#d4af37]">NEXUS</span>
+          KB <span className="text-[#d4af37]">DAFTAR</span>
         </span>
         <span className="hidden xs:inline-block text-[8px] sm:text-[9px] font-bold tracking-widest text-[#5c726a] uppercase -mt-0.5 sm:-mt-1">
-          {isRtl ? 'المنظومة المحاسبية السعودية' : 'Saudi Enterprise SaaS'}
+          {isRtl ? 'دفتر كي بي للمحاسبة السعودية' : 'Saudi Enterprise Accounting'}
         </span>
       </div>
     </Link>
@@ -95,9 +94,6 @@ export function PublicLayout({ children }: PublicLayoutProps) {
             <a href="/#zatca" onClick={(e) => handleSmoothScroll(e, 'zatca')} className="hover:text-[#176752] transition-colors cursor-pointer">
               {t('ZATCA Compliance', 'الفوترة الإلكترونية')}
             </a>
-            <Link href="/pricing" className={`hover:text-[#176752] transition-colors cursor-pointer ${location === '/pricing' ? 'text-[#176752] font-black' : ''}`}>
-              {t('Pricing', 'باقات الأسعار')}
-            </Link>
             <Link href="/about" className={`hover:text-[#176752] transition-colors cursor-pointer ${location === '/about' ? 'text-[#176752] font-black' : ''}`}>
               {t('About Us', 'عن المنصة')}
             </Link>
@@ -179,7 +175,6 @@ export function PublicLayout({ children }: PublicLayoutProps) {
               <ul className="space-y-2.5 text-xs text-[#c3d4cd]">
                 <li><a href="/#features" onClick={(e) => handleSmoothScroll(e, 'features')} className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#176752]" /> {t('Core Features', 'المميزات الرئيسية')}</a></li>
                 <li><a href="/#zatca" onClick={(e) => handleSmoothScroll(e, 'zatca')} className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#176752]" /> {t('ZATCA Phase 2 Sync', 'الربط المباشر مع هيئة الزكاة')}</a></li>
-                <li><Link href="/pricing" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#176752]" /> {t('Subscription Plans', 'باقات الاشتراك')}</Link></li>
                 <li><Link href="/security" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#176752]" /> {t('Security & Encryption', 'الأمان والتشفير')}</Link></li>
                 <li><Link href="/zatca-guide" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#176752]" /> {t('ZATCA Phase 2 Guide', 'دليل الفوترة الإلكترونية')}</Link></li>
               </ul>
@@ -210,7 +205,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 </li>
                 <li className="flex items-center gap-2">
                   <Mail size={14} className="text-[#176752] shrink-0" />
-                  <span>support@khanbas-nexus.sa</span>
+                  <span>support@kbdaftar.com</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Phone size={14} className="text-[#176752] shrink-0" />
@@ -224,8 +219,8 @@ export function PublicLayout({ children }: PublicLayoutProps) {
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#78938a] gap-4">
             <div>
               {t(
-                `© ${new Date().getFullYear()} KHANBAS NEXUS. All rights reserved. Saudi Arabia Commercial Registration #1010894231.`,
-                `© ${new Date().getFullYear()} خانباس نكسس. جميع الحقوق محفوظة. السجل التجاري رقم 1010894231.`
+                `© ${new Date().getFullYear()} KB Daftar. All rights reserved.`,
+                `© ${new Date().getFullYear()} KB Daftar (دفتر كي بي). جميع الحقوق محفوظة.`
               )}
             </div>
             <div className="flex items-center gap-4">

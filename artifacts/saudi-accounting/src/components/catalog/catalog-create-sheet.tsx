@@ -18,7 +18,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getErrorMessage } from '@/lib/form-errors';
 import { 
   ChevronDown, ChevronUp, Package, FileCode2, AlertCircle, AlertTriangle, 
-  CheckCircle2, DollarSign, Tag, Layers, Loader2, Sparkles, Barcode 
+  CheckCircle2, DollarSign, Tag, Layers, Loader2, ShieldCheck, Barcode 
 } from 'lucide-react';
 
 export function CatalogCreateSheet({ 

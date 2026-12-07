@@ -1,5 +1,5 @@
 import { FEATURE_PLANS, PLAN_KEYS, PLANNED_FEATURES, featuresForPlan, type FeatureKey } from '@workspace/platform-core';
-import { Check, Lock, ShieldCheck, Sparkles, AlertCircle, RefreshCw } from 'lucide-react';
+import { Check, Lock, ShieldCheck, AlertCircle, RefreshCw } from 'lucide-react';
 import { usePlanAccess } from '@/hooks/use-plan-access';
 import { useTranslation, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';

@@ -7,8 +7,7 @@ import {
   FileCheck, 
   Zap, 
   ArrowRight,
-  ArrowLeft,
-  Sparkles
+  ArrowLeft
 } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -32,7 +31,7 @@ export function ZatcaGuidePage() {
           </h1>
           <p className="mt-4 text-base text-[#485d56]">
             {t(
-              'Understand how KHANBAS NEXUS automates 100% of Saudi ZATCA e-invoicing compliance, clearance APIs, and Base64 TLV QR codes.',
+              'Understand how KB Daftar automates 100% of Saudi ZATCA e-invoicing compliance, clearance APIs, and Base64 TLV QR codes.',
               'تعرف على كيفية قيام منصة نكسس بأتمتة متطلبات الفوترة الإلكترونية والربط الفوري وتشفير رموز QR بالكامل.'
             )}
           </p>

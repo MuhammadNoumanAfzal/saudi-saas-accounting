@@ -830,7 +830,7 @@ export function InvoiceDetail({ id }: { id: string }) {
           {/* Bottom Official Document Footer Line */}
           <div className="flex justify-between items-center border-t border-slate-200 mt-3 pt-1.5 text-[8.5px] text-slate-400 font-mono">
             <div>INVOICE REF: {invoice.invoiceNumber} · SELLER TRN: {vatNumber}</div>
-            <div>VERIFIED BY KHANBAS NEXUS ERP · ZATCA PHASE 2 & SOCPA COMPLIANT</div>
+            <div>VERIFIED BY KB Daftar ERP · ZATCA PHASE 2 & SOCPA COMPLIANT</div>
             <div>PAGE 1 OF 1</div>
           </div>
         </div>

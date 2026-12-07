@@ -63,7 +63,7 @@ export function NexusHome() {
       <header className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div>
           <div className="text-primary text-xs font-bold uppercase tracking-wider mb-2">
-            KHANBAS NEXUS
+            KB Daftar
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
              {greeting}, {isRtl ? (organization?.legalNameArabic || organization?.legalNameEnglish) : organization?.legalNameEnglish}

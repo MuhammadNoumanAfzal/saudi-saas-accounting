@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from '@/lib/utils';
-import { ShieldCheck, Sparkles } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 /**
  * Top Route Progress Bar
@@ -33,12 +33,12 @@ export function PlatformLoader({
 }) {
   const { t } = useTranslation();
 
-  const defaultEn = message || title || 'Loading KHANBAS NEXUS Workspace...';
+  const defaultEn = message || title || 'Loading KB Daftar Workspace...';
   const defaultAr = messageAr || subtitle || 'جاري تحضير منصة نكسس المحاسبية...';
 
   const content = (
     <div className="flex flex-col items-center justify-center p-8 text-center space-y-5 max-w-md fade-up">
-      {/* KHANBAS NEXUS Branded Spinning Aura */}
+      {/* KB Daftar Branded Spinning Aura */}
       <div className="relative flex items-center justify-center w-24 h-24">
         <div className="absolute inset-0 rounded-3xl bg-emerald-500/15 border border-emerald-500/30 animate-emerald-ring" />
         <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 opacity-20 blur-xl animate-pulse" />
@@ -49,9 +49,9 @@ export function PlatformLoader({
 
       {/* Title & Status */}
       <div className="space-y-2">
-        <h3 className="text-xl font-extrabold tracking-tight text-foreground">KHANBAS NEXUS</h3>
+        <h3 className="text-xl font-extrabold tracking-tight text-foreground">KB Daftar</h3>
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold badge-glow">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-spin" />
+          <ShieldCheck className="w-3.5 h-3.5 text-amber-500 animate-spin" />
           <span>{t(defaultEn, defaultAr)}</span>
         </div>
       </div>
@@ -183,7 +183,7 @@ export function SkeletonPage({
               {t(titleEn, titleAr)}
             </h1>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              <Sparkles className="w-3 h-3" /> ZATCA
+              <ShieldCheck className="w-3 h-3" /> ZATCA
             </span>
           </div>
           <SkeletonShimmer className="h-3.5 w-64" />

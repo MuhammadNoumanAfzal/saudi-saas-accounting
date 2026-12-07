@@ -10,7 +10,7 @@ import {
   CheckCircle2, 
   Clock,
   Building2,
-  Sparkles
+  ShieldCheck
 } from 'lucide-react';
 import { showAlert } from '@/lib/alerts';
 
@@ -39,7 +39,7 @@ export function ContactPage() {
       showAlert.success(
         t('Message Sent Successfully!', 'تم إرسال رسالتك بنجاح!'),
         t(
-          'Thank you for contacting KHANBAS NEXUS Saudi HQ. Our enterprise team will respond within 2 business hours.',
+          'Thank you for contacting KB Daftar Saudi HQ. Our enterprise team will respond within 2 business hours.',
           'شكراً لتواصلك مع المقر الرئيسي لنكسس بالرياض. سيرد فريقنا خلال ساعتي عمل.'
         )
       );
@@ -102,7 +102,7 @@ export function ContactPage() {
                   </div>
                   <div>
                     <div className="font-bold text-[#071f19]">Email Support</div>
-                    <div className="mt-1 text-xs text-[#5c726a]">support@khanbas-nexus.sa</div>
+                    <div className="mt-1 text-xs text-[#5c726a]">support@kbdaftar.com</div>
                     <div className="text-xs text-[#5c726a]">sales@khanbas-nexus.sa</div>
                   </div>
                 </div>

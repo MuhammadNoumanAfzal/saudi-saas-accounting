@@ -694,12 +694,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl fade-up" onMouseDown={event => event.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <h2 className="font-bold text-base text-foreground">
-                {overlay === 'search' && t('Search KHANBAS NEXUS', 'البحث في خانـباس نكسس')}
+                {overlay === 'search' && t('Search KB Daftar', 'البحث في خانـباس نكسس')}
                 {overlay === 'create' && t('Quick Create Action', 'إنشاء سريع')}
                 {overlay === 'notifications' && t('Notifications & Activity', 'الإشعارات والنشاط')}
                 {overlay === 'help' && t('Help & Compliance Center', 'مركز المساعدة والامتثال')}
                 {overlay === 'user' && t('Account & Workspace Settings', 'إعدادات الحساب ومساحة العمل')}
-                {overlay === 'modules' && t('NEXUS ERP Modules', 'وحدات نكسس')}
+                {overlay === 'modules' && t('KB Daftar Modules', 'وحدات نكسس')}
                 {overlay === 'org' && t('Switch Organization', 'تبديل المنشأة')}
                 {overlay === 'branch' && t('Switch Active Branch', 'Switch Active Branch')}
               </h2>
@@ -964,7 +964,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="p-5 space-y-4">
                 <div className="text-center pb-2">
                   <HelpCircle className="mx-auto text-primary mb-2" size={32} />
-                  <h3 className="font-bold text-lg text-foreground">{t('KHANBAS NEXUS Help Center', 'مركز مساعدة خانـباس نكسس')}</h3>
+                  <h3 className="font-bold text-lg text-foreground">{t('KB Daftar Help Center', 'مركز مساعدة خانـباس نكسس')}</h3>
                   <p className="text-xs text-muted-foreground mt-1">{t('Complete Saudi SaaS ERP & SOCPA Accounting Documentation', 'التوثيق الكامل لنظام المحاسبة والفوترة السعودية')}</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1040,7 +1040,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <button 
                     onClick={async () => {
                       const confirmed = await showAlert.confirm(
-                        t('Are you sure you want to sign out of KHANBAS NEXUS?', 'هل أنت تأكد من رغبتك في تسجيل الخروج من منصة نكسس؟'),
+                        t('Are you sure you want to sign out of KB Daftar?', 'هل أنت تأكد من رغبتك في تسجيل الخروج من منصة نكسس؟'),
                         t('Sign Out Confirmation', 'تأكيد تسجيل الخروج'),
                         t('Yes, Sign Out', 'نعم، تسجيل الخروج'),
                         t('Cancel', 'إلغاء')

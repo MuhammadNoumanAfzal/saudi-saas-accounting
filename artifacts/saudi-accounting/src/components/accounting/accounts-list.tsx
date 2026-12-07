@@ -13,7 +13,7 @@ import type { Account } from '@workspace/api-client-react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useQueryClient } from '@tanstack/react-query';
 import { 
-  Landmark, Plus, Search, Filter, RefreshCw, Sparkles, ShieldCheck, DownloadCloud, Tag, Calendar, Pencil
+  Landmark, Plus, Search, Filter, RefreshCw, ShieldCheck, DownloadCloud, Tag, Calendar, Pencil
 } from 'lucide-react';
 import { AccountKpiCards } from './account-kpi-cards';
 import { AccountTable } from './account-table';

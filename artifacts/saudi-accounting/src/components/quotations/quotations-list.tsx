@@ -11,7 +11,7 @@ import type { Quotation } from '@workspace/api-client-react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { 
   Search, Plus, Filter, FileText, CheckCircle2, XCircle, Clock, 
-  ArrowRight, ArrowLeft, RefreshCw, Sparkles, Wallet, Send
+  ArrowRight, ArrowLeft, RefreshCw, ShieldCheck, Wallet, Send
 } from 'lucide-react';
 import { QuotationCreateSheet } from './quotation-create-sheet';
 import { SkeletonTable } from '@/components/ui/platform-loader';

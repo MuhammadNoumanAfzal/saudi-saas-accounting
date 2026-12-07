@@ -14,7 +14,6 @@ import {
   MapPin, 
   Globe2, 
   Save, 
-  Sparkles, 
   RefreshCw, 
   Printer, 
   Landmark, 
@@ -229,7 +228,7 @@ export function OrganizationProfile() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <Sparkles className="w-3 h-3 text-amber-500" />
+              <ShieldCheck className="w-3 h-3 text-amber-500" />
               <span>{t('Legal Entity Profile', 'هوية الكيان القانوني')}</span>
             </span>
           </div>

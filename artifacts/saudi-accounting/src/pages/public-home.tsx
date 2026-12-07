@@ -7,7 +7,6 @@ import { useTranslation } from '@/lib/utils';
 import { 
   ArrowRight, 
   ArrowLeft,
-  Sparkles, 
   ShieldCheck, 
   QrCode, 
   Scale, 
@@ -44,8 +43,8 @@ export function PublicHome() {
     return (
       <PlatformLoader
         fullScreen
-        message="Opening KHANBAS NEXUS Workspace..."
-        messageAr="جاري تحضير منصة نكسس المحاسبية..."
+        message="Opening KB Daftar Workspace..."
+        messageAr="جاري تحضير منصة KB Daftar المحاسبية..."
       />
     );
   }
@@ -157,7 +156,7 @@ export function PublicHome() {
 
   const faqs = [
     {
-      qEn: "Is KHANBAS NEXUS certified for ZATCA E-Invoicing Phase 1 & 2?",
+      qEn: "Is KB Daftar certified for ZATCA E-Invoicing Phase 1 & 2?",
       qAr: "هل منصة نكسس معتمدة للفوترة الإلكترونية المرحلة الأولى والثانية؟",
       aEn: "Yes. Our platform generates 100% compliant Base64 TLV QR codes for Phase 1 and includes cryptographic ECDSA stamp signatures, SHA-256 previous invoice hash (PIH) chaining, and UBL 2.1 XML clearance APIs for ZATCA Phase 2.",
       aAr: "نعم بالكامل. المنصة تولد رموز QR بصيغة Base64 TLV المعتمدة للمرحلة الأولى، وتتضمن التوقيع الرقمي المشفر ECDSA، وسلسلة التشفير SHA-256، وملفات UBL 2.1 XML الجاهزة للربط المباشر مع منصة فاتورة (ZATCA Phase 2)."
@@ -190,8 +189,8 @@ export function PublicHome() {
         <div className="fade-up z-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#176752]/25 bg-white/90 backdrop-blur-md px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold text-[#176752] shadow-sm badge-glow mb-4 sm:mb-6 max-w-full">
             <span className="flex h-2 w-2 rounded-full bg-[#10b981] animate-ping shrink-0" />
-            <Sparkles size={14} className="text-[#d4af37] shrink-0" />
-            <span className="truncate">{t('KHANBAS NEXUS | Saudi Enterprise Accounting Platform', 'KHANBAS NEXUS | منصة نكسس المحاسبية بالسعودية')}</span>
+            <ShieldCheck size={14} className="text-[#176752] shrink-0" />
+            <span className="truncate">{t('KB Daftar | Saudi Enterprise Accounting Platform', 'KB Daftar | منصة المحاسبة والفوترة الإلكترونية السعودية')}</span>
           </div>
 
           <h1 className={isRtl ? "text-[clamp(1.5rem,2.7vw,2.7rem)] font-extrabold leading-[1.25] text-[#071f19]" : "text-[clamp(1.85rem,3.4vw,3.5rem)] font-black leading-[1.1] tracking-tight text-[#071f19]"}>
@@ -214,9 +213,9 @@ export function PublicHome() {
               <span>{isSignedIn ? t("Go to Workspace", "الانتقال إلى مساحة العمل") : t("Start Free Account", "ابدأ حسابك المجاني")}</span>
               {isRtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
             </Link>
-            <a href="#packages" className="flex items-center justify-center gap-2 rounded-xl border border-[#d6cfbe] bg-white px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-bold text-[#0a2620] hover:bg-[#ede7d8] hover:scale-[1.02] transition-all cursor-pointer w-full sm:w-auto text-center">
-              <Receipt size={16} className="text-[#176752]" />
-              <span>{t('View Packages', 'مشاهدة باقات الأسعار')}</span>
+            <a href="#features" className="flex items-center justify-center gap-2 rounded-xl border border-[#d6cfbe] bg-white px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-bold text-[#0a2620] hover:bg-[#ede7d8] hover:scale-[1.02] transition-all cursor-pointer w-full sm:w-auto text-center">
+              <BarChart3 size={16} className="text-[#176752]" />
+              <span>{t('Explore Features', 'استكشف المميزات')}</span>
             </a>
           </div>
 
@@ -432,7 +431,7 @@ export function PublicHome() {
               </div>
 
               <h2 className="text-3xl font-black text-[#071f19] sm:text-4xl leading-tight">
-                {t('Easily Upgrade from Legacy Systems to KHANBAS NEXUS', 'انتقل بسلاسة من برنامجك المحاسبي القديم إلى نكسس')}
+                {t('Easily Upgrade from Legacy Systems to KB Daftar', 'انتقل بسلاسة من برنامجك المحاسبي القديم إلى KB Daftar')}
               </h2>
 
               <p className="text-sm text-[#485d56] leading-relaxed">
@@ -551,13 +550,14 @@ export function PublicHome() {
         </div>
       </section>
 
-      {/* BILINGUAL PACKAGES & PRICING SECTION */}
+      {/* PRICING SECTION HIDDEN FOR NOW */}
+      {false && (
       <section id="packages" className="py-20 lg:py-24 bg-[#f8f5ee] border-b border-[#e2dcce]">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#176752]/25 bg-white px-4 py-1.5 text-xs font-bold text-[#176752] shadow-sm mb-4">
-              <Sparkles size={14} className="text-[#d4af37]" />
+              <ShieldCheck size={14} className="text-[#d4af37]" />
               <span>{t('Packages & Subscription Plans', 'باقات الاشتراك والأسعار')}</span>
             </div>
             
@@ -614,7 +614,7 @@ export function PublicHome() {
                 >
                   {pkg.popular && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#176752] to-[#d4af37] px-4 py-1 text-[11px] font-extrabold uppercase tracking-widest text-white shadow-md flex items-center gap-1.5 badge-glow">
-                      <Sparkles size={12} className="text-[#fde68a]" />
+                      <ShieldCheck size={12} className="text-[#fde68a]" />
                       <span>{t('Most Popular', 'الأكثر طلباً للمنشآت')}</span>
                     </div>
                   )}
@@ -674,6 +674,7 @@ export function PublicHome() {
 
         </div>
       </section>
+      )}
 
       {/* CORE PLATFORM FEATURES */}
       <section id="features" className="py-20 lg:py-24">
@@ -753,7 +754,7 @@ export function PublicHome() {
               </h2>
               <p className="text-sm text-[#485d56] leading-relaxed">
                 {t(
-                  'Test how KHANBAS NEXUS calculates tax subtotals and 15% output VAT according to ZATCA regulations.',
+                  'Test how KB Daftar calculates tax subtotals and 15% output VAT according to ZATCA regulations.',
                   'تجربة حية لتأكيد احتساب المبالغ قبل الضريبة وضريبة المخرجات وفق اشتراطات هيئة الزكاة.'
                 )}
               </p>

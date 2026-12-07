@@ -1,4 +1,19 @@
-<svg width="180" height="180" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="64" height="64" rx="16" fill="#F3C746"/>
-  <path d="M18 44V20L46 44V20" stroke="#173B38" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="kbBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#176752"/>
+      <stop offset="100%" stop-color="#071F19"/>
+    </linearGradient>
+    <linearGradient id="kbGold" x1="14" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7D774"/>
+      <stop offset="100%" stop-color="#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#kbBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M16 17C16 15.3431 17.3431 14 19 14H45C46.6569 14 48 15.3431 48 17V47C48 48.6569 46.6569 50 45 50H19C17.3431 50 16 48.6569 16 47V17Z" fill="#0A2921" stroke="url(#kbGold)" stroke-width="2.5"/>
+  <path d="M22 14V50" stroke="url(#kbGold)" stroke-width="2" stroke-opacity="0.65"/>
+  <path d="M27 23V41M27 32L35.5 23M30.5 28.5L36.5 41" stroke="#F7D774" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39.5 23H42.5C44.2 23 45.2 24 45.2 25.5C45.2 27 44.2 28 42.5 28H39.5V23ZM39.5 28H43C44.8 28 45.8 29.1 45.8 30.8C45.8 32.5 44.8 33.6 43 33.6H39.5V28Z" fill="url(#kbGold)"/>
+  <path d="M39.5 38.5H45.5" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
