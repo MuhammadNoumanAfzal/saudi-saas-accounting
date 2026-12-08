@@ -1,7 +1,9 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
+import { localSessionMiddleware } from "./lib/localAuth";
 import { logger } from "./lib/logger";
 import { periodFailure } from './lib/accountingPeriods';
 import { validateRuntimeEnv } from "./lib/env";
@@ -87,8 +89,10 @@ app.use(
     },
   }),
 );
+app.use(cookieParser());
 app.use(express.json({ limit: bodyLimit }));
 app.use(express.urlencoded({ extended: true, limit: bodyLimit }));
+app.use(localSessionMiddleware);
 app.use(
   clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(

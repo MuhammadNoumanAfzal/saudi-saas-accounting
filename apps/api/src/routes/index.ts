@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import localAuthRouter from "./localAuth";
 import qaTrackerRouter from "./qaTracker";
 import securityRouter from './security';
 import foundationRouter from "./foundation";
@@ -29,6 +30,7 @@ const router: IRouter = Router();
 router.use('/organizations/:organizationId', enforcePlanFeature);
 
 router.use(healthRouter);
+router.use(localAuthRouter);
 router.use(qaTrackerRouter);
 router.use(securityRouter);
 router.use(planAccessRouter);

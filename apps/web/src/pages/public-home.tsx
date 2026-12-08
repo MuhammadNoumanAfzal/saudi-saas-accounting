@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '@clerk/react';
+import { useLocalAuth } from '@/lib/auth';
 import { Link } from 'wouter';
 import { PlatformLoader } from '@/components/ui/platform-loader';
 import { PublicLayout } from '@/components/layout/public-layout';
@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 
 export function PublicHome() {
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn, isLoaded } = useLocalAuth();
   const { isRtl, t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'invoice' | 'ledger' | 'vat'>('invoice');
   const [annualBilling, setAnnualBilling] = useState(true);

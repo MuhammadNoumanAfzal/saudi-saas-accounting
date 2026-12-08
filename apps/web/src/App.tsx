@@ -8,6 +8,8 @@ import { queryClient } from './lib/queryClient';
 import { getGetCurrentSessionQueryKey, getListOrganizationModulesQueryKey, setAuthTokenGetter, useGetCurrentSession, useListOrganizationModules } from '@workspace/api-client-react';
 import type { ModuleKey } from '@workspace/platform-core';
 
+import { LocalAuthProvider, useLocalAuth } from './lib/auth';
+import { CustomSignInForm, CustomSignUpForm } from './components/auth/auth-forms';
 import { showAlert } from './lib/alerts';
 
 function AuthAlertNotifier() {
@@ -135,79 +137,34 @@ import { PlatformLoader, SkeletonPage } from './components/ui/platform-loader';
 
 
 function PublicHomeRoute() {
-  const { isSignedIn, isLoaded } = useAuth();
-
-  if (!isLoaded) {
-    return <PublicHome />;
-  }
-
-  if (isSignedIn) {
-    return <Redirect to="/home" />;
-  }
-
+  const { isSignedIn, isLoaded } = useLocalAuth();
+  if (!isLoaded) return <PublicHome />;
+  if (isSignedIn) return <Redirect to="/home" />;
   return <PublicHome />;
 }
+
 function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { isSignedIn, isLoaded } = useAuth();
-  const [timedOut, setTimedOut] = useState(false);
-
-  useEffect(() => {
-    if (!isLoaded) {
-      const timer = setTimeout(() => {
-        setTimedOut(true);
-      }, 7000);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
-  }, [isLoaded]);
-
+  const { isSignedIn, isLoaded } = useLocalAuth();
   if (!isLoaded) {
-    if (timedOut) {
-      return (
-        <div className="min-h-screen flex items-center justify-center p-6 bg-background text-foreground">
-          <div className="max-w-md text-center p-8 rounded-3xl bg-card border border-border shadow-2xl space-y-4 fade-up">
-            <div className="mx-auto h-14 w-14 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
-              <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <h2 className="text-lg font-black text-foreground">Authentication Response Delayed</h2>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              استجابة خدمة الهوية تستغرق وقتاً أطول من المتوقع. يرجى التثبت من الاتصال بشبكة الإنترنت وإعادة المحاولة.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full py-2.5 px-4 rounded-xl btn-primary text-xs font-bold shadow-xs cursor-pointer"
-            >
-              Refresh Page (إعادة تحميل الصفحة)
-            </button>
-          </div>
-        </div>
-      );
-    }
-    return (
-      <PlatformLoader fullScreen message="Authenticating User Session..." messageAr="جاري التحقق من الهوية والصلوحية..." />
-    );
+    return <PlatformLoader fullScreen message="Authenticating User Session..." messageAr="جاري التحقق من الهوية..." />;
   }
   if (!isSignedIn) return <Redirect to="/sign-in" />;
-  
   return <SessionGuard>{children}</SessionGuard>;
 }
 
 function SimpleAuthGuard({ children }: { children: React.ReactNode }) {
-  const { isSignedIn, isLoaded } = useAuth();
-
+  const { isSignedIn, isLoaded } = useLocalAuth();
   if (!isLoaded) {
-    return <PlatformLoader fullScreen message="Authenticating User Session..." messageAr="Authenticating User Session..." />;
+    return <PlatformLoader fullScreen message="Authenticating User Session..." messageAr="جاري التحقق من الهوية..." />;
   }
-
   if (!isSignedIn) return <Redirect to="/sign-in" />;
-
   return <>{children}</>;
 }
+
 function SessionGuard({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-  const { userId } = useAuth();
+  const { user } = useLocalAuth();
+  const userId = user?.id ?? null;
   const { data: session, isLoading, isError, error, refetch } = useGetCurrentSession({
     query: { queryKey: getGetCurrentSessionQueryKey(), staleTime: 10 * 60 * 1000, retry: false }
   });
@@ -419,69 +376,33 @@ function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; 
 
 function SignInPage() {
   const { t } = useTranslation();
-  const { isSignedIn, isLoaded } = useAuth();
-  const { user } = useUser();
-  const { signOut } = useClerk();
-  const [location, setLocation] = useLocation();
-
-  if (location.includes('/tasks/choose-organization')) {
-    return (
-      <AuthLayout
-        title={t('KHANBAS uses one clean SaaS access model', 'KHANBAS uses one clean SaaS access model')}
-        subtitle={t('Authentication is handled by Clerk. Organizations, branches, roles, approvals, and permissions are handled by KHANBAS PostgreSQL.', 'Authentication is handled by Clerk. Organizations, branches, roles, approvals, and permissions are handled by KHANBAS PostgreSQL.')}
-      >
-        <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center shadow-xl">
-          <h2 className="text-lg font-black text-[#071f19]">Clerk organization task is enabled</h2>
-          <p className="mt-3 text-sm leading-6 text-amber-900">
-            Disable Clerk Organizations membership-required mode, or enable Personal Accounts / Membership optional. Then sign in again. KHANBAS will connect the user to the approved invitation from its own database.
-          </p>
-          <Link
-            href="/sign-in"
-            className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90"
-          >
-            Back to sign in
-          </Link>
-        </div>
-      </AuthLayout>
-    );
-  }
+  const { isSignedIn, isLoaded, user, logout } = useLocalAuth();
+  const [, setLocation] = useLocation();
 
   if (!isLoaded) {
-    return (
-      <PlatformLoader fullScreen message="Loading Authentication..." messageAr="Loading authentication..." />
-    );
+    return <PlatformLoader fullScreen message="Loading Authentication..." messageAr="جاري التحقق..." />;
   }
 
   if (isSignedIn) {
     return (
       <AuthLayout
-        title={t('Empowering Saudi Enterprises with Smart Accounting', 'Empowering Saudi Enterprises with Smart Accounting')}
-        subtitle={t('Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.', 'Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.')}
+        title={t('Empowering Saudi Enterprises with Smart Accounting', 'تمكين المنشآت السعودية بمحاسبة ذكية')}
+        subtitle={t('Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.', 'إدارة متكاملة للدفاتر المالية، فواتير زاتكا، والتقارير التنفيذية.')}
       >
-        <div className="w-full max-w-md bg-card p-6 rounded-2xl shadow-xl border border-border text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto text-xl font-bold">
-            OK
-          </div>
+        <div className="w-full max-w-md bg-white p-6 rounded-3xl shadow-xl border border-[#dceae3] text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-[#0e7c55] flex items-center justify-center mx-auto text-xl font-bold">✓</div>
           <div>
-            <h3 className="font-bold text-lg text-foreground">
-              {t('Already Signed In', 'Already Signed In')}
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t('Logged in as', 'Logged in as')}: <span className="font-semibold text-foreground">{user?.primaryEmailAddress?.emailAddress || user?.fullName || 'User'}</span>
+            <h3 className="font-bold text-lg text-[#0b1320]">{t('Already Signed In', 'أنت مسجل الدخول بالفعل')}</h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {t('Logged in as', 'مسجل باسم')}: <span className="font-semibold text-[#0b1320]">{user?.email || user?.displayName}</span>
             </p>
           </div>
           <div className="pt-2 flex flex-col gap-2">
-            <button
-              onClick={() => setLocation('/home')}
-              className="w-full py-2.5 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-md hover:bg-primary/90 transition-all"
-            >
-              {t('Go to Workspace / Dashboard', 'Go to Workspace / Dashboard')}
+            <button onClick={() => setLocation('/finance')} className="w-full py-2.5 px-4 rounded-xl bg-[#0e7c55] !text-white font-bold text-xs shadow-md hover:bg-[#09593d] transition cursor-pointer">
+              {t('Go to Workspace / Dashboard', 'الانتقال إلى مساحة العمل')}
             </button>
-            <button
-              onClick={() => signOut()}
-              className="w-full py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground font-bold text-xs transition-all"
-            >
-              {t('Sign Out to Test New Credentials', 'Sign Out to Test New Credentials')}
+            <button onClick={() => logout()} className="w-full py-2.5 px-4 rounded-xl border border-[#dceae3] bg-white hover:bg-slate-50 text-[#0b1320] font-bold text-xs transition cursor-pointer">
+              {t('Sign Out', 'تسجيل الخروج')}
             </button>
           </div>
         </div>
@@ -491,79 +412,43 @@ function SignInPage() {
 
   return (
     <AuthLayout
-      title={t('Empowering Saudi Enterprises with Smart Accounting', 'Empowering Saudi Enterprises with Smart Accounting')}
-      subtitle={t('Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.', 'Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.')}
+      title={t('Empowering Saudi Enterprises with Smart Accounting', 'تمكين المنشآت السعودية بمحاسبة ذكية')}
+      subtitle={t('Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.', 'إدارة متكاملة للدفاتر المالية، فواتير زاتكا، والتقارير التنفيذية.')}
     >
-      <div className="w-full max-w-md space-y-3">
-        <SignIn
-          routing="path"
-          path={`${basePath}/sign-in`}
-          signUpUrl={`${basePath}/sign-up`}
-          fallbackRedirectUrl={`${basePath}/finance`}
-          forceRedirectUrl={`${basePath}/finance`}
-        />
-        <div className="rounded-2xl border border-border bg-card/95 p-4 text-center shadow-sm">
-          <p className="text-sm font-bold text-foreground">
-            {t('Invited to a company?', 'Invited to a company?')}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('If this is your first time, create an account with the approved invitation email. After that you can sign in normally.', 'If this is your first time, create an account with the approved invitation email. After that you can sign in normally.')}
-          </p>
-          <Link
-            href="/sign-up"
-            className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90"
-          >
-            {t('Create invited account', 'Create invited account')}
-          </Link>
-        </div>
-      </div>
+      <CustomSignInForm />
     </AuthLayout>
   );
 }
 
 function SignUpPage() {
   const { t } = useTranslation();
-  const { isSignedIn, isLoaded } = useAuth();
-  const { user } = useUser();
-  const { signOut } = useClerk();
+  const { isSignedIn, isLoaded, user, logout } = useLocalAuth();
   const [, setLocation] = useLocation();
 
   if (!isLoaded) {
-    return (
-      <PlatformLoader fullScreen message="Loading Registration..." messageAr="جاري تحضير التسجيل..." />
-    );
+    return <PlatformLoader fullScreen message="Loading Registration..." messageAr="جاري تحضير التسجيل..." />;
   }
 
   if (isSignedIn) {
     return (
       <AuthLayout
-        title={t('Start Your ZATCA Compliant Workspace Today', 'ابدأ مساحة عملك المتوافقة مع هيئة الزكاة والضريبة اليوم')}
-        subtitle={t('Join thousands of Saudi enterprises managing SOCPA accounts, purchase bills, and VAT return reporting.', 'انضم إلى آلاف المنشآت السعودية في إدارة الحسابات، فواتير المشتريات، وإقرارات الضريبة.')}
+        title={t('Start Your ZATCA Compliant Workspace Today', 'ابدأ مساحة عملك المتوافقة مع هيئة الزكاة اليوم')}
+        subtitle={t('Join Saudi enterprises managing SOCPA accounts, purchase bills, and VAT return reporting.', 'انضم للمنشآت السعودية في إدارة الحسابات، فواتير المشتريات، وإقرارات الضريبة.')}
       >
-        <div className="w-full max-w-md bg-card p-6 rounded-2xl shadow-xl border border-border text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto text-xl font-bold">
-            ✓
-          </div>
+        <div className="w-full max-w-md bg-white p-6 rounded-3xl shadow-xl border border-[#dceae3] text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-[#0e7c55] flex items-center justify-center mx-auto text-xl font-bold">✓</div>
           <div>
-            <h3 className="font-bold text-lg text-foreground">
-              {t('Already Signed In', 'أنت مسجل الدخول بالفعل')}
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t('Logged in as', 'مسجل باسم')}: <span className="font-semibold text-foreground">{user?.primaryEmailAddress?.emailAddress || user?.fullName || 'User'}</span>
+            <h3 className="font-bold text-lg text-[#0b1320]">{t('Already Signed In', 'أنت مسجل الدخول بالفعل')}</h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {t('Logged in as', 'مسجل باسم')}: <span className="font-semibold text-[#0b1320]">{user?.email || user?.displayName}</span>
             </p>
           </div>
           <div className="pt-2 flex flex-col gap-2">
-            <button
-              onClick={() => setLocation('/home')}
-              className="w-full py-2.5 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-md hover:bg-primary/90 transition-all"
-            >
-              {t('Go to Workspace / Dashboard', 'الانتقال إلى مساحة العمل / لوحة التحكم')}
+            <button onClick={() => setLocation('/finance')} className="w-full py-2.5 px-4 rounded-xl bg-[#0e7c55] !text-white font-bold text-xs shadow-md hover:bg-[#09593d] transition cursor-pointer">
+              {t('Go to Workspace / Dashboard', 'الانتقال إلى مساحة العمل')}
             </button>
-            <button
-              onClick={() => signOut()}
-              className="w-full py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground font-bold text-xs transition-all"
-            >
-              {t('Sign Out to Test New Credentials', 'تسجيل الخروج لتجربة بيانات دخول جديدة')}
+            <button onClick={() => logout()} className="w-full py-2.5 px-4 rounded-xl border border-[#dceae3] bg-white hover:bg-slate-50 text-[#0b1320] font-bold text-xs transition cursor-pointer">
+              {t('Sign Out', 'تسجيل الخروج')}
             </button>
           </div>
         </div>
@@ -573,16 +458,10 @@ function SignUpPage() {
 
   return (
     <AuthLayout
-      title={t('Start Your ZATCA Compliant Workspace Today', 'ابدأ مساحة عملك المتوافقة مع هيئة الزكاة والضريبة اليوم')}
-      subtitle={t('Join thousands of Saudi enterprises managing SOCPA accounts, purchase bills, and VAT return reporting.', 'انضم إلى آلاف المنشآت السعودية في إدارة الحسابات، فواتير المشتريات، وإقرارات الضريبة.')}
+      title={t('Start Your ZATCA Compliant Workspace Today', 'ابدأ مساحة عملك المتوافقة مع هيئة الزكاة اليوم')}
+      subtitle={t('Join Saudi enterprises managing SOCPA accounts, purchase bills, and VAT return reporting.', 'انضم للمنشآت السعودية في إدارة الحسابات، فواتير المشتريات، وإقرارات الضريبة.')}
     >
-      <SignUp
-        routing="path"
-        path={`${basePath}/sign-up`}
-        signInUrl={`${basePath}/sign-in`}
-        fallbackRedirectUrl={`${basePath}/finance`}
-        forceRedirectUrl={`${basePath}/finance`}
-      />
+      <CustomSignUpForm />
     </AuthLayout>
   );
 }
@@ -651,6 +530,7 @@ export default function App() {
         signInUrl={`${basePath}/sign-in`}
         signUpUrl={`${basePath}/sign-up`}
       >
+        <LocalAuthProvider>
         <ClerkTokenInitializer>
           <QueryClientProvider client={queryClient}>
           <Switch>
@@ -971,6 +851,7 @@ export default function App() {
           </Switch>
         </QueryClientProvider>
       </ClerkTokenInitializer>
+        </LocalAuthProvider>
     </ClerkProvider>
     </ErrorBoundary>
   );

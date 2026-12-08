@@ -1,6 +1,6 @@
 import { ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useAuth } from '@clerk/react';
+import { useLocalAuth } from '@/lib/auth';
 import { useTranslation } from '@/lib/utils';
 import { 
   ArrowRight, 
@@ -46,7 +46,7 @@ interface PublicLayoutProps {
 }
 
 export function PublicLayout({ children }: PublicLayoutProps) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn } = useLocalAuth();
   const { lang, isRtl, toggleLanguage, t } = useTranslation();
   const [location, setLocation] = useLocation();
 

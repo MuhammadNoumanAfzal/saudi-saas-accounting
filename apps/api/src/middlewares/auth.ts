@@ -9,7 +9,13 @@ import {
 } from "@workspace/db";
 
 export function getAuthenticatedClerkUserId(req: Request): string | null {
-  return getAuth(req).userId ?? null;
+  const localId = (req as Request & { localAuthUserId?: string }).localAuthUserId;
+  if (localId) return localId;
+  try {
+    return getAuth(req).userId ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export const requireAuthentication: RequestHandler = (req, res, next) => {
