@@ -89,6 +89,7 @@ import { ContactPage } from './pages/contact';
 import { PricingPage } from './pages/pricing';
 import { SecurityPage } from './pages/security';
 import { ZatcaGuidePage } from './pages/zatca-guide';
+import { QaTrackerPage } from './pages/qa-tracker';
 import NotFound from '@/pages/not-found';
 import { ErrorBoundary } from '@/components/error-boundary';
 
@@ -661,6 +662,7 @@ export default function App() {
             <Route path="/pricing">{() => <Redirect to="/" />}</Route>
             <Route path="/security" component={SecurityPage} />
             <Route path="/zatca-guide" component={ZatcaGuidePage} />
+            <Route path="/qa-tracker" component={QaTrackerPage} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
             <Route path="/onboarding">
