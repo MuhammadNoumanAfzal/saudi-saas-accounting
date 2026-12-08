@@ -369,7 +369,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }}
         className="mx-2 mb-6 flex h-12 items-center gap-3 rounded-xl px-2 text-start transition-colors hover:bg-white/5"
       >
-        <img src={`${basePath}/logo.svg`} className="h-8 w-8 rounded-lg shrink-0" alt="NEXUS" />
+        <img src={`${basePath}/kb-daftar-logo.png`} className="h-8 w-8 rounded-lg shrink-0" alt="NEXUS" />
         {!collapsed && (
           <div className="flex-1 min-w-0 overflow-hidden">
             <div className="text-base font-bold tracking-tight text-primary-foreground truncate">NEXUS</div>

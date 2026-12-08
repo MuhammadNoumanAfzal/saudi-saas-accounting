@@ -349,7 +349,7 @@ function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; 
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-accent/15 rounded-full blur-3xl pointer-events-none" />
 
         <Link href="/" className="relative z-10 flex items-center gap-3 group cursor-pointer hover:opacity-90 transition-opacity" title="Back to Home Page">
-          <img src={`${basePath}/logo.svg`} className="h-10 w-10 rounded-xl shadow-md group-hover:scale-105 transition-transform" alt="NEXUS" />
+          <img src={`${basePath}/kb-daftar-logo.png`} className="h-10 w-10 rounded-xl shadow-md group-hover:scale-105 transition-transform" alt="NEXUS" />
           <div>
             <div className="text-xl font-bold tracking-tight text-white">KB Daftar</div>
             <div className="text-xs text-emerald-300 font-semibold uppercase tracking-wider">Saudi SaaS ERP & SOCPA Accounting</div>
@@ -403,7 +403,7 @@ function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; 
         <div className="absolute top-1/4 right-1/4 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
         <div className="w-full max-w-md flex flex-col items-center relative z-10">
           <Link href="/" className="lg:hidden flex items-center gap-2 mb-6 group cursor-pointer" title="Back to Home Page">
-            <img src={`${basePath}/logo.svg`} className="h-9 w-9 rounded-lg group-hover:scale-105 transition-transform" alt="NEXUS" />
+            <img src={`${basePath}/kb-daftar-logo.png`} className="h-9 w-9 rounded-lg group-hover:scale-105 transition-transform" alt="NEXUS" />
             <span className="text-lg font-bold text-foreground">KB Daftar</span>
           </Link>
 
@@ -592,7 +592,7 @@ const clerkAppearance = {
   options: {
     logoPlacement: "inside" as const,
     logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    logoImageUrl: `${window.location.origin}${basePath}/kb-daftar-logo.png`,
   },
   variables: {
     colorPrimary: "hsl(165 61% 28%)",
