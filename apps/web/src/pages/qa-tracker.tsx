@@ -31,9 +31,46 @@ interface ModState {
 type TrackerState = Record<string, ModState>;
 
 const ORDERED_MODULES: ModuleSpec[] = [
+  // PHASE 0: PUBLIC WEBSITE, AUTH & ONBOARDING
+  {
+    step: 1, id: "public-home", phase: "Phase 0: Public Website & Auth", name: "Public Home & Landing UI", path: "/",
+    nextHint: "Next: Check About, Security & Contact pages",
+    tests: [
+      "Verify KB Daftar logo, transparent navbar, Hero image, Migration, Security, and Capabilities sections.",
+      "Toggle العربية / English — verify RTL layout, crisp black text, and animated CTA buttons.",
+      "Verify Pricing link & Pricing section are hidden and /pricing redirects to /.",
+      "Check desktop & mobile responsiveness with zero console/network errors."
+    ]
+  },
+  {
+    step: 2, id: "public-pages", phase: "Phase 0: Public Website & Auth", name: "Public Pages (About, Security, Contact)", path: "/about",
+    nextHint: "Next: Test Sign Up & Sign In",
+    tests: [
+      "Visit /about, /security, and /contact — verify KB Daftar branding (no old Nexus text).",
+      "Verify all header/footer links work cleanly in both English and Arabic."
+    ]
+  },
+  {
+    step: 3, id: "auth-signup-signin", phase: "Phase 0: Public Website & Auth", name: "Sign Up, Sign In & Logout", path: "/sign-up",
+    nextHint: "Next: Complete Organization Onboarding",
+    tests: [
+      "Sign up with a fresh email at /sign-up, verify email OTP, and confirm password rules work cleanly.",
+      "Test Sign Out and Sign In at /sign-in (plus Google login if enabled).",
+      "Negative: opening /finance while signed out redirects to /sign-in."
+    ]
+  },
+  {
+    step: 4, id: "onboarding", phase: "Phase 0: Public Website & Auth", name: "Organization Onboarding", path: "/onboarding",
+    nextHint: "Next: Complete Organization Profile settings",
+    tests: [
+      "Create a new test company during onboarding and verify smooth redirect into the workspace.",
+      "Confirm the new organization starts with clean empty data (no leaked data from other orgs)."
+    ]
+  },
+
   // PHASE 1: SETUP & FOUNDATION
   {
-    step: 1, id: "organization", phase: "Phase 1: Company Setup", name: "Organization Profile", path: "/settings/organization",
+    step: 5, id: "organization", phase: "Phase 1: Company Setup", name: "Organization Profile", path: "/settings/organization",
     nextHint: "Next: Verify Modules & Plan access",
     tests: [
       "Save English & Arabic legal names, 15-digit VAT number, CR number, and Riyadh address.",
@@ -411,7 +448,7 @@ export function QaTrackerPage() {
             <img src="/kb-daftar-logo.png" alt="KB Daftar" className="h-9 w-9 rounded-xl shadow-xs" />
             <div>
               <h1 className="text-base font-extrabold leading-tight text-[#0b1320]">
-                KB Daftar — Live QA Testing Flow (Steps 1–28)
+                KB Daftar — Live QA Testing Flow (Steps 1–{ORDERED_MODULES.length})
               </h1>
               <p className="text-[11.5px] font-medium text-[#475569]">
                 Shared with collaborators • Auto-saved in PostgreSQL
@@ -556,7 +593,7 @@ export function QaTrackerPage() {
                           <ChevronRight size={16} className="text-slate-400 shrink-0" />
                         )}
                         <span className="inline-flex h-6 min-w-[28px] items-center justify-center rounded-full bg-[#0e7c55] px-2 text-[11px] font-black text-white">
-                          {m.step}
+                          {ORDERED_MODULES.indexOf(m) + 1}
                         </span>
                         <h3 className="text-sm font-extrabold text-[#0b1320]">{m.name}</h3>
                         <a
