@@ -25,16 +25,16 @@ export function Logo({ dark = false }: { dark?: boolean }) {
     <Link href="/" className="flex items-center gap-2.5 group cursor-pointer shrink-0" data-testid="link-brand">
       <img
         src={`${basePath}/kb-daftar-logo.png`}
-        className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover shadow-md shadow-[#176752]/20 ring-1 ring-[#d4af37]/30 transition-transform duration-300 group-hover:scale-105"
+        className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
         alt="KB Daftar"
         data-testid="img-brand-logo"
       />
       <div className="flex flex-col leading-none">
-        <span className={`text-[15px] sm:text-[17px] font-black tracking-tight ${dark ? 'text-[#f9f5e9]' : 'text-[#071f19]'}`}>
-          KB <span className="text-[#c59b27]">DAFTAR</span>
+        <span className={`text-[16px] sm:text-[18px] font-extrabold tracking-tight ${dark ? 'text-white' : 'text-[#0f1f2e]'}`}>
+          KB Daftar
         </span>
-        <span className={`hidden sm:inline-block text-[9px] font-semibold tracking-wider uppercase mt-0.5 ${dark ? 'text-[#8ea89e]' : 'text-[#5c726a]'}`}>
-          {isRtl ? 'دفتر كي بي للمحاسبة' : 'Saudi Accounting Cloud'}
+        <span className={`hidden sm:inline-block text-[10px] font-medium mt-0.5 ${dark ? 'text-[#8ea89e]' : 'text-[#4e645c]'}`}>
+          {isRtl ? 'السحابة المحاسبية السعودية' : 'Saudi Accounting Cloud'}
         </span>
       </div>
     </Link>
@@ -77,63 +77,52 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   };
 
   return (
-    <div className="app-noise relative min-h-[100dvh] bg-[#f8f6f0] text-[#0a2620] selection:bg-[#176752] selection:text-white flex flex-col justify-between overflow-x-hidden">
+    <div className="relative min-h-[100dvh] bg-gradient-to-br from-[#f4fbf8] via-[#ffffff] to-[#e2f4ec] text-[#0f1f2e] selection:bg-[#0e7c55] selection:text-white flex flex-col justify-between overflow-x-hidden">
       
-      {/* Radiant Background Lighting */}
-      <div className="pointer-events-none absolute left-1/2 -top-24 -z-10 h-[550px] w-[1000px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#176752]/18 via-[#d4af37]/12 to-transparent blur-[140px]" />
-
-      {/* Clean Modern Public Navigation Header */}
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/85 border-b border-[#e6e2d8] transition-all">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8 h-16 gap-4">
+      {/* Clean Seamless Transparent Navigation Header */}
+      <header className="sticky top-0 z-50 bg-transparent backdrop-blur-[6px] transition-all">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-10 h-[72px] gap-4">
           <Logo />
           
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2 text-[13px] font-semibold text-[#3f544c]">
-            <Link href="/" className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${location === '/' ? 'text-[#176752] bg-[#176752]/8 font-bold' : 'hover:text-[#071f19] hover:bg-black/5'}`}>
+          <nav className="hidden md:flex items-center gap-6 lg:gap-7 text-[13.5px] font-semibold text-[#1f352e]">
+            <Link href="/" className={`relative py-1.5 transition-colors cursor-pointer ${location === '/' ? 'text-[#0f1f2e] font-bold after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[2.5px] after:rounded-full after:bg-[#10b981]' : 'hover:text-[#0e7c55]'}`}>
               {t('Home', 'الرئيسية')}
             </Link>
-            <a href="/#features" onClick={(e) => handleSmoothScroll(e, 'features')} className="px-3 py-1.5 rounded-lg hover:text-[#071f19] hover:bg-black/5 transition-colors cursor-pointer">
+            <a href="/#features" onClick={(e) => handleSmoothScroll(e, 'features')} className="py-1.5 hover:text-[#0e7c55] transition-colors cursor-pointer">
               {t('Features', 'المميزات')}
             </a>
-            <a href="/#zatca" onClick={(e) => handleSmoothScroll(e, 'zatca')} className="px-3 py-1.5 rounded-lg hover:text-[#071f19] hover:bg-black/5 transition-colors cursor-pointer">
-              {t('ZATCA', 'الفوترة الإلكترونية')}
-            </a>
-            <Link href="/about" className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${location === '/about' ? 'text-[#176752] bg-[#176752]/8 font-bold' : 'hover:text-[#071f19] hover:bg-black/5'}`}>
-              {t('About', 'عن المنصة')}
+            <Link href="/about" className={`relative py-1.5 transition-colors cursor-pointer ${location === '/about' ? 'text-[#0f1f2e] font-bold after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[2.5px] after:rounded-full after:bg-[#10b981]' : 'hover:text-[#0e7c55]'}`}>
+              {t('About Us', 'عن المنصة')}
             </Link>
-            <Link href="/security" className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${location === '/security' ? 'text-[#176752] bg-[#176752]/8 font-bold' : 'hover:text-[#071f19] hover:bg-black/5'}`}>
+            <Link href="/security" className={`relative py-1.5 transition-colors cursor-pointer ${location === '/security' ? 'text-[#0f1f2e] font-bold after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[2.5px] after:rounded-full after:bg-[#10b981]' : 'hover:text-[#0e7c55]'}`}>
               {t('Security', 'الأمان')}
             </Link>
-            <Link href="/contact" className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${location === '/contact' ? 'text-[#176752] bg-[#176752]/8 font-bold' : 'hover:text-[#071f19] hover:bg-black/5'}`}>
+            <Link href="/contact" className={`relative py-1.5 transition-colors cursor-pointer ${location === '/contact' ? 'text-[#0f1f2e] font-bold after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[2.5px] after:rounded-full after:bg-[#10b981]' : 'hover:text-[#0e7c55]'}`}>
               {t('Contact', 'اتصل بنا')}
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-1.5 rounded-lg border border-[#dcd6c8] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0a2620] hover:border-[#176752] hover:text-[#176752] transition cursor-pointer shrink-0"
+              className="flex items-center gap-2 rounded-full border border-[#d6e4de] bg-white/90 px-4 py-2 text-xs font-bold text-[#153029] hover:border-[#0e7c55] hover:text-[#0e7c55] transition cursor-pointer shadow-xs shrink-0"
               title={isRtl ? 'Switch to English' : 'التحول إلى اللغة العربية'}
               data-testid="btn-toggle-language-header"
             >
-              <Globe2 size={14} className="text-[#176752] shrink-0" />
-              <span>{isRtl ? 'EN' : 'العربية'}</span>
+              <Globe2 size={14} className="text-[#0e7c55] shrink-0" />
+              <span>{isRtl ? 'English' : 'العربية'}</span>
             </button>
 
             {isSignedIn ? (
-              <Link href="/home" className="btn-primary flex items-center gap-1.5 rounded-lg text-xs font-bold px-4 py-2 cursor-pointer shadow-sm hover:shadow-md transition-all shrink-0">
+              <Link href="/home" className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0e7c55] to-[#085a3e] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#0e7c55]/25 hover:brightness-110 transition-all shrink-0">
                 <span>{t('Dashboard', 'لوحة التحكم')}</span>
                 <ArrowRight size={14} />
               </Link>
             ) : (
-              <>
-                <Link href="/sign-in" className="hidden sm:inline-flex items-center rounded-lg px-3.5 py-2 text-xs font-bold text-[#0a2620] hover:bg-black/5 transition cursor-pointer">
-                  {t('Sign In', 'تسجيل الدخول')}
-                </Link>
-                <Link href="/sign-up" className="btn-primary flex items-center gap-1.5 rounded-lg text-xs font-bold px-4 py-2 cursor-pointer shadow-sm hover:shadow-md transition-all shrink-0">
-                  <span>{t('Start Free', 'ابدأ مجاناً')}</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </>
+              <Link href="/sign-up" className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0e7c55] to-[#085a3e] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#0e7c55]/25 hover:brightness-110 transition-all shrink-0">
+                <span>{t('Start Free Account', 'ابدأ مجاناً')}</span>
+                <ArrowRight size={14} />
+              </Link>
             )}
           </div>
         </div>
@@ -231,22 +220,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
         </div>
       </footer>
 
-      {/* Floating Sticky Quick Language Switcher */}
-      <div className={`hidden sm:block fixed bottom-6 ${isRtl ? 'left-6' : 'right-6'} z-50`}>
-        <button
-          onClick={toggleLanguage}
-          className="flex items-center gap-2 rounded-full bg-[#071f19] text-[#fde68a] border-2 border-[#d4af37] px-4.5 py-3 text-xs font-black shadow-2xl hover:scale-110 hover:bg-[#176752] hover:text-white transition-all cursor-pointer ring-4 ring-black/20"
-          title={isRtl ? 'Switch Language to English' : 'تغيير اللغة إلى العربية'}
-          data-testid="btn-toggle-language-floating"
-        >
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#34d399]"></span>
-          </span>
-          <Globe2 size={16} className="text-[#d4af37]" />
-          <span>{isRtl ? 'English 🇺🇸' : 'العربية 🇸🇦'}</span>
-        </button>
-      </div>
+      {/* Floating Sticky Quick Language Switcher removed for clean hero layout (header switcher is sticky) */}
 
     </div>
   );

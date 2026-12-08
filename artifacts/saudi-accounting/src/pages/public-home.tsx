@@ -184,198 +184,107 @@ export function PublicHome() {
   return (
     <PublicLayout>
       
-      {/* MODERN HERO SECTION WITH ARCHITECTURAL BACKGROUND IMAGE */}
-      <section className="relative overflow-hidden border-b border-[#e5e0d4]">
-        {/* Background Image + Soft Editorial Overlay */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url('/hero-bg.png')` }}
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#faf8f3]/95 via-[#faf8f3]/80 to-[#faf8f3]/45" />
+      {/* MODERN HERO SECTION */}
+      <section className="relative -mt-[72px] pt-[72px] overflow-hidden bg-gradient-to-br from-[#f4fbf8] via-[#f9fdfb] to-[#cbead9] border-b border-[#0e7c55]/10">
+        <div className="pointer-events-none absolute -top-24 right-0 h-[540px] w-[620px] rounded-full bg-[#10b981]/15 blur-[120px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-0 h-[380px] w-[420px] rounded-full bg-[#0e7c55]/10 blur-[110px]" />
 
-        <div className="relative z-10 mx-auto grid max-w-[1280px] items-center gap-10 lg:gap-14 px-4 sm:px-6 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:py-24">
-        <div className="fade-up">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#176752]/20 bg-white/90 backdrop-blur-md px-3.5 py-1.5 text-[11px] sm:text-xs font-bold text-[#176752] shadow-xs mb-5 max-w-full">
-            <ShieldCheck size={14} className="text-[#176752] shrink-0" />
-            <span className="truncate">{t('KB Daftar — ZATCA Phase 1 & 2 Cloud Accounting', 'KB Daftar — المحاسبة السحابية المعتمدة من هيئة الزكاة')}</span>
-          </div>
-
-          <h1 className={isRtl ? "text-[clamp(1.65rem,2.9vw,2.9rem)] font-extrabold leading-[1.22] text-[#071f19]" : "text-[clamp(2rem,3.6vw,3.6rem)] font-black leading-[1.08] tracking-tight text-[#071f19]"}>
-            {t('Saudi Enterprise Accounting.', 'المحاسبة والفوترة الإلكترونية للمنشآت السعودية.')} <br />
-            <span className="animated-gradient-text">
-              {t('Smarter, Faster & ZATCA Ready.', 'أسهل، أسرع، ومعتمدة من هيئة الزكاة.')}
-            </span>
-          </h1>
-
-          <p className="mt-4 sm:mt-5 text-sm sm:text-[15px] leading-relaxed text-[#425750] max-w-[540px]">
-            {t(
-              'Unified double-entry financial ledger, instant Base64 TLV e-invoicing, automatic 15% VAT Form 21 reporting, and multi-branch operations engineered for SOCPA & ZATCA FATOORA compliance.',
-              'دفتر أستاذ محاسبي موحد، فوترة إلكترونية فورية بمعيار Base64 TLV، إقرار ضريبة القيمة المضافة 15% تلقائي (نموذج 21)، وإدارة الفروع وفق معايير SOCPA وZATCA.'
-            )}
-          </p>
-
-          {/* CTAs */}
-          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3 w-full">
-            <Link href={isSignedIn ? "/home" : "/sign-up"} className="btn-primary flex items-center justify-center gap-2 rounded-xl px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-bold shadow-lg shadow-[#176752]/25 hover:scale-[1.02] transition-all cursor-pointer w-full sm:w-auto text-center" data-testid="link-hero-start">
-              <span>{isSignedIn ? t("Go to Workspace", "الانتقال إلى مساحة العمل") : t("Start Free Account", "ابدأ حسابك المجاني")}</span>
-              {isRtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
-            </Link>
-            <a href="#features" className="flex items-center justify-center gap-2 rounded-xl border border-[#d6cfbe] bg-white/90 backdrop-blur-sm px-6 py-3.5 text-xs sm:text-sm font-bold text-[#0a2620] hover:bg-white hover:border-[#176752]/40 transition-all cursor-pointer w-full sm:w-auto text-center shadow-xs">
-              <BarChart3 size={16} className="text-[#176752]" />
-              <span>{t('Explore Features', 'استكشف المميزات')}</span>
-            </a>
-          </div>
-
-          {/* Clean Trust Strip with Real Icons */}
-          <div className="mt-9 grid grid-cols-3 gap-3 max-w-[500px] pt-6 border-t border-[#071f19]/10">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#253b34]">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#176752]/10 text-[#176752]">
-                <ShieldCheck size={16} />
-              </div>
-              <span className="leading-tight">{t('ZATCA Phase 1 & 2', 'زاتكا المرحلة 1 و 2')}</span>
+        <div className="relative z-10 mx-auto grid max-w-[1280px] items-center gap-8 lg:gap-6 px-4 sm:px-6 py-8 sm:py-10 lg:grid-cols-[0.88fr_1.12fr] lg:px-10 lg:py-12">
+          {/* Left Column: Copy, CTAs & Trust Strip */}
+          <div className="fade-up">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#0e7c55]/20 bg-[#e6f6ef] px-3.5 py-1 text-[11.5px] font-bold text-[#0b5d42] mb-4">
+              <ShieldCheck size={14} className="text-[#0e7c55] shrink-0" />
+              <span>{t('ZATCA Phase 1 & 2 Certified', 'معتمد من هيئة الزكاة المرحلة 1 و 2')}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#253b34]">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#d4af37]/15 text-[#9a7611]">
-                <Scale size={16} />
-              </div>
-              <span className="leading-tight">{t('SOCPA Double-Entry', 'معايير SOCPA')}</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#253b34]">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#176752]/10 text-[#176752]">
-                <QrCode size={16} />
-              </div>
-              <span className="leading-tight">{t('Instant TLV QR', 'رمز QR فوري')}</span>
-            </div>
-          </div>
-        </div>
 
-        {/* DYNAMIC DUAL-MODE INTERACTIVE PREVIEW WIDGET */}
-        <div id="preview" className="fade-up-2 animate-float relative mx-auto w-full max-w-[560px]">
-          <div className="absolute -right-6 -top-6 h-44 w-44 rounded-full bg-gradient-to-br from-[#d4af37] via-[#10b981] to-[#176752] opacity-40 blur-2xl animate-pulse" />
-          <div className="absolute -left-6 -bottom-6 h-48 w-48 rounded-full bg-[#176752]/30 blur-2xl animate-pulse" />
+            <h1 className={isRtl ? "text-[clamp(1.9rem,3.3vw,3.1rem)] font-extrabold leading-[1.18] text-[#0b1320]" : "text-[clamp(2.2rem,3.8vw,3.65rem)] font-black leading-[1.06] tracking-tight text-[#0b1320]"}>
+              {t('Smart Accounting', 'محاسبة ذكية')} <br />
+              <span className="text-[#0e7c55]">
+                {t('for Saudi Business.', 'للمنشآت السعودية.')}
+              </span>
+            </h1>
 
-          <div className="relative overflow-hidden rounded-3xl border border-[#d8d2c2] bg-white/90 p-2 sm:p-2.5 shadow-2xl backdrop-blur-xl">
-            <div className="rounded-2xl bg-[#071f19] text-white p-4 sm:p-6 shadow-2xl">
-              
-              {/* Header Navigation Tabs */}
-              <div className="flex flex-col xs:flex-row items-stretch xs:items-center justify-between gap-2 border-b border-white/10 pb-3 sm:pb-4 mb-4">
-                <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10 overflow-x-auto no-scrollbar">
-                  <button
-                    onClick={() => setActiveTab('invoice')}
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                      activeTab === 'invoice' ? 'bg-[#176752] text-white shadow-md' : 'text-[#8fa8a0] hover:text-white'
-                    }`}
-                  >
-                    <QrCode size={13} />
-                    <span>{t('E-Invoice', 'فاتورة إلكترونية')}</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('ledger')}
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                      activeTab === 'ledger' ? 'bg-[#176752] text-white shadow-md' : 'text-[#8fa8a0] hover:text-white'
-                    }`}
-                  >
-                    <BarChart3 size={13} />
-                    <span>{t('Ledger', 'دفتر الأستاذ')}</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('vat')}
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                      activeTab === 'vat' ? 'bg-[#176752] text-white shadow-md' : 'text-[#8fa8a0] hover:text-white'
-                    }`}
-                  >
-                    <Receipt size={13} />
-                    <span>{t('VAT Form 21', 'الإقرار الضريبي 21')}</span>
-                  </button>
-                </div>
-                <span className="hidden sm:flex items-center gap-1 rounded-full bg-[#10b981]/20 border border-[#10b981]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#6ee7b7]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse" />
-                  {t('ZATCA Live', 'ربط فوري مفعّل')}
+            <p className="mt-4 text-[15px] sm:text-base font-medium leading-relaxed text-[#111827] max-w-[440px]">
+              {t(
+                'Issue ZATCA Phase 2 e-invoices, automate 15% VAT, and manage your accounts in real time.',
+                'أصدر فواتير زاتكا المرحلة الثانية، أتمت ضريبة 15%، وأدر حساباتك لحظياً بكل سهولة.'
+              )}
+            </p>
+
+            {/* Animated Pill CTAs */}
+            <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+              <Link
+                href={isSignedIn ? '/home' : '/sign-up'}
+                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#0a6847] via-[#0e8a5f] to-[#085a3e] px-7 py-3.5 text-sm font-bold !text-white shadow-[0_10px_25px_-5px_rgba(14,124,85,0.45)] hover:shadow-[0_14px_30px_-5px_rgba(14,124,85,0.6)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
+                data-testid="link-hero-start"
+              >
+                <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                <span className="relative z-10">{isSignedIn ? t('Go to Workspace', 'الانتقال إلى مساحة العمل') : t('Start Free Account', 'ابدأ حسابك المجاني')}</span>
+                {isRtl ? (
+                  <ArrowLeft size={16} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                ) : (
+                  <ArrowRight size={16} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                )}
+              </Link>
+              <a
+                href="#features"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-[#cbd5e1] bg-white px-6 py-3.5 text-sm font-bold text-[#0b1320] shadow-xs hover:border-[#0e7c55] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0e7c55] text-white transition-transform duration-300 group-hover:scale-110">
+                  <BarChart3 size={13} />
                 </span>
+                <span>{t('Explore Features', 'استكشف المميزات')}</span>
+              </a>
+            </div>
+
+            {/* Clean 3-Column Trust Strip */}
+            <div className="mt-8 flex flex-wrap items-center gap-5 sm:gap-6 pt-5 border-t border-[#0e7c55]/12">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                  <ShieldCheck size={17} />
+                </div>
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold text-[#0b1320]">{t('ZATCA', 'زاتكا')}</div>
+                  <div className="text-[11px] font-semibold text-[#1f2937]">{t('Phase 1 & 2', 'المرحلة 1 و 2')}</div>
+                </div>
               </div>
-
-              {/* TAB 1: E-INVOICE PREVIEW */}
-              {activeTab === 'invoice' && (
-                <div className="space-y-4 animate-in fade-in duration-300">
-                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#d4af37]/20 text-[#d4af37]">
-                        <QrCode size={22} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">{t('Tax Invoice #INV-00091', 'فاتورة ضريبية #INV-00091')}</div>
-                        <div className="text-[10px] text-[#9ab3a9]">{t('Al-Rashid Commercial Trading Co.', 'شركة الراشد للتجارة العمومية')}</div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm font-extrabold text-[#d4af37]">{t('SAR 6,900.00', '6,900.00 ر.س')}</div>
-                      <div className="text-[10px] text-[#6ee7b7] font-semibold">{t('Incl. 15% VAT (SAR 900.00)', 'شاملة 15% ضريبة (900.00 ر.س)')}</div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                      <div className="text-[10px] text-[#8fa8a0]">{t('TLV QR Spec', 'مواصفة ترميز TLV')}</div>
-                      <div className="mt-1 font-bold text-white flex items-center gap-1">
-                        <CheckCircle2 size={12} className="text-[#34d399]" /> {t('Base64 Encoded', 'مشفر Base64')}
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                      <div className="text-[10px] text-[#8fa8a0]">{t('ZATCA Status', 'حالة هيئة الزكاة')}</div>
-                      <div className="mt-1 font-bold text-[#34d399] flex items-center gap-1">
-                        <ShieldCheck size={12} /> {t('ECDSA Signed', 'موقّع رقمياً ECDSA')}
-                      </div>
-                    </div>
-                  </div>
+              <div className="hidden sm:block h-7 w-px bg-[#0e7c55]/15" />
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                  <Scale size={17} />
                 </div>
-              )}
-
-              {/* TAB 2: LEDGER PREVIEW */}
-              {activeTab === 'ledger' && (
-                <div className="space-y-4 animate-in fade-in duration-300">
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-[#d4af37]">{t('Trial Balance Reconciliation', 'مطابقة ميزان المراجعة')}</span>
-                      <span className="text-[10px] font-bold text-[#34d399] bg-[#34d399]/20 px-2 py-0.5 rounded">{t('100% Balanced', 'مطابق 100%')}</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-white/10">
-                      <div>
-                        <div className="text-[10px] text-[#8fa8a0]">{t('Total Debits', 'إجمالي المدين')}</div>
-                        <div className="font-bold text-white">{t('SAR 73,000.00', '73,000.00 ر.س')}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-[#8fa8a0]">{t('Total Credits', 'إجمالي الدائن')}</div>
-                        <div className="font-bold text-white">{t('SAR 73,000.00', '73,000.00 ر.س')}</div>
-                      </div>
-                    </div>
-                  </div>
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold text-[#0b1320]">SOCPA</div>
+                  <div className="text-[11px] font-semibold text-[#1f2937]">{t('Double-Entry', 'محاسبة مزدوجة')}</div>
                 </div>
-              )}
-
-              {/* TAB 3: VAT FORM 21 PREVIEW */}
-              {activeTab === 'vat' && (
-                <div className="space-y-4 animate-in fade-in duration-300">
-                  <div className="rounded-xl border border-[#176752] bg-[#176752]/30 p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-[10px] uppercase font-bold tracking-wider text-[#9ab3a9]">{t('Quarterly Net VAT', 'صافي الضريبة الربع سنوية')}</div>
-                        <div className="text-lg font-extrabold text-[#ffffff] mt-0.5">{t('SAR 1,200.00 Refundable', '1,200.00 ر.س مستردة')}</div>
-                      </div>
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#176752] text-white">
-                        <Receipt size={18} />
-                      </div>
-                    </div>
-                    <div className="mt-3 text-[10px] text-[#6ee7b7] border-t border-white/10 pt-2 flex justify-between">
-                      <span>{t('Box 1 Output VAT: SAR 900.00', 'البند 1 ضريبة المخرجات: 900.00 ر.س')}</span>
-                      <span>{t('Box 8 Input VAT: SAR 2,100.00', 'البند 8 ضريبة المدخلات: 2,100.00 ر.س')}</span>
-                    </div>
-                  </div>
+              </div>
+              <div className="hidden sm:block h-7 w-px bg-[#0e7c55]/15" />
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                  <QrCode size={17} />
                 </div>
-              )}
-
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold text-[#0b1320]">{t('Instant', 'فوري')}</div>
+                  <div className="text-[11px] font-semibold text-[#1f2937]">{t('TLV QR', 'رمز QR')}</div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+
+          {/* Right Column: Seamless Blended Hero Showcase Image */}
+          <div className="relative flex items-center justify-center lg:justify-end -mr-2 lg:-mr-6">
+            <img
+              src="/images/hero.png"
+              alt={t('KB Daftar Saudi Enterprise Accounting Dashboard & ZATCA E-Invoice', 'لوحة تحكم KB Daftar والفوترة الإلكترونية السعودية')}
+              className="w-full max-w-[740px] object-contain"
+              style={{
+                WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 14%, black 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)',
+                WebkitMaskComposite: 'source-in',
+                maskImage: 'linear-gradient(to right, transparent 0%, black 14%, black 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)',
+                maskComposite: 'intersect',
+              }}
+            />
+          </div>
         </div>
       </section>
 
@@ -443,70 +352,115 @@ export function PublicHome() {
       </section>
 
       {/* SYSTEM MIGRATION & EASY TRANSITION SECTION */}
-      <section id="migration" className="py-20 lg:py-24 bg-white border-b border-[#e2dcce]">
-        <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section id="migration" className="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-br from-[#f4fbf8] via-[#ffffff] to-[#e4f5ed] border-b border-[#0e7c55]/10">
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-[320px] w-[420px] rounded-full bg-[#10b981]/12 blur-[100px]" />
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#176752]/10 border border-[#176752]/20 px-3.5 py-1 text-xs font-bold text-[#176752]">
-                <RefreshCw size={14} className="text-[#d4af37] animate-spin" />
+            {/* Left Column */}
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#0e7c55]/20 bg-[#e6f6ef] px-3.5 py-1.5 text-xs font-bold text-[#0b5d42]">
+                <RefreshCw size={14} className="text-[#0e7c55]" />
                 <span>{t('Seamless Data Migration', 'سهولة الانتقال من الأنظمة القديمة')}</span>
               </div>
 
-              <h2 className="text-3xl font-black text-[#071f19] sm:text-4xl leading-tight">
-                {t('Easily Upgrade from Legacy Systems to KB Daftar', 'انتقل بسلاسة من برنامجك المحاسبي القديم إلى KB Daftar')}
+              <h2 className="text-3xl sm:text-4xl font-black text-[#0b1320] leading-[1.12] tracking-tight">
+                {t('Easily Upgrade from Legacy', 'انتقل بسلاسة من الأنظمة القديمة')} <br />
+                <span className="text-[#0e7c55]">{t('Systems to KB Daftar', 'إلى منصة KB Daftar')}</span>
               </h2>
 
-              <p className="text-sm text-[#485d56] leading-relaxed">
+              <p className="text-sm sm:text-[15px] font-medium text-[#111827] leading-relaxed max-w-[490px]">
                 {t(
-                  'Stuck on outdated desktop accounting software or manual Excel spreadsheets that don\'t support ZATCA Phase 2? Migrate your entire Chart of Accounts, Customers, Suppliers, and Inventory in minutes.',
-                  'هل تعاني من البرامج القديمة أو ملفات الأكسل اليدوية التي لا تدعم الربط المباشر مع هيئة الزكاة؟ يمكنك نقل شجرة الحسابات والعملاء والموردين والمنتجات خلال دقائق.'
+                  'Stuck on outdated desktop accounting software or manual Excel spreadsheets? Migrate your Chart of Accounts, Customers, Suppliers, and Inventory in minutes.',
+                  'هل تعاني من البرامج القديمة أو ملفات الأكسل اليدوية؟ انقل شجرة الحسابات والعملاء والموردين والمنتجات إلى السحابة السعودية خلال دقائق.'
                 )}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="rounded-2xl border border-[#e2dcce] bg-[#fbf9f4] p-4 flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-[#176752]/10 text-[#176752]">
-                    <FileSpreadsheet size={20} />
+              {/* 2 Pill Feature Badges */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                <div className="rounded-full border border-[#d6e7df] bg-white/95 px-4 py-3 shadow-xs flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e7c55] text-white shadow-xs">
+                    <Zap size={16} />
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-[#071f19]">{t('1-Click Excel / CSV Import', 'استيراد الأكسل و CSV بضغطة زر')}</h4>
-                    <p className="text-[11px] text-[#566861] mt-0.5">{t('Upload lists using ready-made templates', 'رفع القوائم والمنتجات بقوالب جاهزة')}</p>
+                  <div className="leading-tight">
+                    <h4 className="text-xs font-extrabold text-[#0b1320]">{t('1-Click Excel / CSV Import', 'استيراد Excel / CSV فوري')}</h4>
+                    <p className="text-[11px] font-medium text-[#374151] mt-0.5">{t('Upload lists using templates', 'رفع القوائم بقوالب جاهزة')}</p>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#e2dcce] bg-[#fbf9f4] p-4 flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-[#176752]/10 text-[#176752]">
-                    <Database size={20} />
+                <div className="rounded-full border border-[#d6e7df] bg-white/95 px-4 py-3 shadow-xs flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e7c55] text-white shadow-xs">
+                    <ShieldCheck size={16} />
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-[#071f19]">{t('Zero Data Loss Guarantee', 'ضمان عدم فقدان أي بيانات')}</h4>
-                    <p className="text-[11px] text-[#566861] mt-0.5">{t('Complete balance & history retention', 'حفظ سجل الحسابات والأرصدة بالكامل')}</p>
+                  <div className="leading-tight">
+                    <h4 className="text-xs font-extrabold text-[#0b1320]">{t('Zero Data Loss Guarantee', 'ضمان حفظ البيانات 100%')}</h4>
+                    <p className="text-[11px] font-medium text-[#374151] mt-0.5">{t('Complete balance & history', 'حفظ الأرصدة والسجل بالكامل')}</p>
                   </div>
                 </div>
+              </div>
+
+              {/* Animated Start Migration CTA */}
+              <div className="pt-2">
+                <Link
+                  href={isSignedIn ? '/home' : '/sign-up'}
+                  className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#0a6847] via-[#0e8a5f] to-[#085a3e] px-7 py-3.5 text-sm font-bold !text-white shadow-[0_10px_25px_-5px_rgba(14,124,85,0.45)] hover:shadow-[0_14px_30px_-5px_rgba(14,124,85,0.6)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                >
+                  <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                  <span className="relative z-10">{t('Start Migration', 'ابدأ نقل البيانات')}</span>
+                  {isRtl ? (
+                    <ArrowLeft size={16} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                  ) : (
+                    <ArrowRight size={16} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                  )}
+                </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-6 space-y-3">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[#3e524b] mb-4">
-                {t('Supported Legacy Platforms for Direct Import:', 'أنظمة المحاسبة المتاحة للاستيراد المباشر:')}
-              </div>
-              {migrationSources.map((src, idx) => (
-                <div key={idx} className="glow-card flex items-center justify-between rounded-2xl border border-[#e2dcce] bg-[#fcfbfa] p-4 shadow-sm hover:border-[#176752] transition-all cursor-pointer">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#071f19] text-xs font-black text-[#d4af37] shadow-md">
-                      {src.icon}
-                    </span>
-                    <div>
-                      <div className="text-sm font-bold text-[#071f19]">{src.name}</div>
-                      <div className="text-xs text-[#566861]">{isRtl ? src.descAr : src.descEn}</div>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-[#176752]/10 text-[#176752] text-[10px] font-bold px-3 py-1">
-                    {t('Ready to Import', 'جاهز للاستيراد')}
-                  </span>
+            {/* Right Column: Supported Platforms */}
+            <div className="lg:col-span-6 lg:border-l lg:border-[#0e7c55]/12 lg:pl-10 space-y-3">
+              <div className="flex items-center gap-2.5 mb-4">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                  <Database size={16} />
                 </div>
-              ))}
+                <span className="text-sm font-extrabold text-[#0b1320]">
+                  {t('Supported Legacy Platforms for Direct Import:', 'أنظمة المحاسبة المتاحة للاستيراد المباشر:')}
+                </span>
+              </div>
+
+              {migrationSources.map((src, idx) => {
+                const badgeStyle =
+                  src.icon === 'QB'
+                    ? 'bg-[#2ca01c] text-white'
+                    : src.icon === 'ODOO'
+                      ? 'bg-[#714b67] text-white'
+                      : src.icon === 'ZOHO'
+                        ? 'bg-[#e42527] text-white'
+                        : src.icon === 'XLS'
+                          ? 'bg-[#1d6f42] text-white'
+                          : 'bg-[#0e7c55] text-white';
+
+                return (
+                  <Link
+                    key={idx}
+                    href={isSignedIn ? '/home' : '/sign-up'}
+                    className="group flex items-center justify-between gap-3 rounded-2xl border border-[#e3efe9] bg-white px-4 py-3.5 shadow-[0_4px_16px_-4px_rgba(11,19,32,0.06)] hover:border-[#0e7c55]/40 hover:shadow-[0_8px_24px_-6px_rgba(14,124,85,0.16)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-black tracking-tight shadow-xs ${badgeStyle}`}>
+                        {src.icon === 'ERP' ? <Database size={18} /> : src.icon === 'XLS' ? <FileSpreadsheet size={18} /> : src.icon}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold text-[#0b1320] truncate">{src.name}</div>
+                        <div className="text-xs font-medium text-[#374151] truncate">{isRtl ? src.descAr : src.descEn}</div>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 shrink-0 rounded-full bg-[#e6f6ef] text-[#0b5d42] group-hover:bg-[#0e7c55] group-hover:text-white text-[11px] font-bold px-3 py-1.5 transition-colors">
+                      <span>{t('Ready to Import', 'جاهز للاستيراد')}</span>
+                      <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
 
           </div>
@@ -514,60 +468,143 @@ export function PublicHome() {
       </section>
 
       {/* SAUDI DATA SOVEREIGNTY, SECURITY & RESILIENCY */}
-      <section className="py-20 lg:py-24 bg-[#071f19] text-white relative overflow-hidden">
-        <div className="absolute top-0 right-1/4 w-96 h-96 rounded-full bg-[#176752]/20 blur-3xl pointer-events-none" />
-        <div className="mx-auto max-w-[1280px] px-6 lg:px-10 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/30 px-4 py-1 text-xs font-bold text-[#fde68a] badge-glow">
-              <Server size={14} />
-              <span>{t('Saudi Data Hosting & Enterprise Resiliency', 'مراكز بيانات سعودية وأمان عالي')}</span>
-            </span>
-            <h2 className="mt-4 text-3xl font-black text-white sm:text-4xl">
-              {t('Bank-Grade Security & Local Data Sovereignty', 'أمان بمستوى البنوك واستضافة بيانات داخل المملكة')}
-            </h2>
-          </div>
+      <section className="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-br from-[#f3fbf7] via-[#ffffff] to-[#ddf2e8] border-b border-[#0e7c55]/10">
+        <div className="pointer-events-none absolute -top-24 right-0 h-[440px] w-[520px] rounded-full bg-[#10b981]/12 blur-[110px]" />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="glow-card rounded-2xl border border-white/10 bg-white/5 p-8 shadow-xl cursor-pointer">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#d4af37]/20 text-[#d4af37] shadow-inner">
-                <Server size={24} />
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
+            {/* Left Column */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#0e7c55]/20 bg-[#e6f6ef] px-3.5 py-1.5 text-xs font-bold text-[#0b5d42]">
+                <ShieldCheck size={14} className="text-[#0e7c55]" />
+                <span>{t('Saudi Data Hosting & Enterprise Resiliency', 'استضافة سحابية سعودية وأمان مؤسسي')}</span>
               </div>
-              <h3 className="mt-6 text-lg font-bold text-white">{t('Local KSA Cloud Hosting', 'استضافة سحابية داخل السعودية')}</h3>
-              <p className="text-xs font-semibold text-[#6ee7b7] mt-0.5">{t('NCA Cybersecurity Compliant', 'متوافق مع أنظمة الأمن السيبراني (NCA)')}</p>
-              <p className="mt-3 text-xs leading-relaxed text-[#a4c0b6]">
+
+              <h2 className="text-3xl sm:text-4xl font-black text-[#0b1320] leading-[1.12] tracking-tight">
+                {t('Bank-Grade Security &', 'أمان بمستوى البنوك')} <br />
+                <span className="text-[#0e7c55]">{t('Local Data Sovereignty', 'واستضافة بيانات داخل المملكة')}</span>
+              </h2>
+
+              <p className="text-sm sm:text-[15px] font-medium text-[#111827] leading-relaxed max-w-[460px]">
                 {t(
                   'Compliant with National Cybersecurity Authority regulations within Saudi Arabia.',
-                  'تستضيف المنصة بياناتك في مراكز بيانات سحابية عالية الأمان داخل حدود المملكة العربية السعودية.'
+                  'متوافق مع ضوابط الهيئة الوطنية للأمن السيبراني داخل المملكة العربية السعودية.'
                 )}
               </p>
+
+              {/* 3 Compact Feature Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+                <div className="rounded-2xl border border-[#dceae3] bg-white p-4 text-center shadow-[0_6px_20px_-6px_rgba(11,19,32,0.08)] hover:-translate-y-0.5 transition-all">
+                  <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                    <Server size={18} />
+                  </div>
+                  <h3 className="text-xs font-extrabold text-[#0b1320] leading-snug">{t('Local KSA Cloud Hosting', 'استضافة سحابية سعودية')}</h3>
+                  <p className="mt-1 text-[11px] font-medium text-[#374151]">{t('NCA Cybersecurity Compliant', 'متوافق مع NCA')}</p>
+                </div>
+
+                <div className="rounded-2xl border border-[#dceae3] bg-white p-4 text-center shadow-[0_6px_20px_-6px_rgba(11,19,32,0.08)] hover:-translate-y-0.5 transition-all">
+                  <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                    <Lock size={18} />
+                  </div>
+                  <h3 className="text-xs font-extrabold text-[#0b1320] leading-snug">{t('256-Bit AES Encryption', 'تشفير 256-Bit AES')}</h3>
+                  <p className="mt-1 text-[11px] font-medium text-[#374151]">{t('Military-Grade Protection', 'حماية فائقة للبيانات')}</p>
+                </div>
+
+                <div className="rounded-2xl border border-[#dceae3] bg-white p-4 text-center shadow-[0_6px_20px_-6px_rgba(11,19,32,0.08)] hover:-translate-y-0.5 transition-all">
+                  <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                    <Cpu size={18} />
+                  </div>
+                  <h3 className="text-xs font-extrabold text-[#0b1320] leading-snug">{t('99.99% Uptime Guarantee', 'تشغيل مستمر 99.99%')}</h3>
+                  <p className="mt-1 text-[11px] font-medium text-[#374151]">{t('High-Availability Architecture', 'بنية سحابية فائقة')}</p>
+                </div>
+              </div>
+
+              {/* Checkmark Note */}
+              <div className="flex items-start gap-2.5 border-l-2 border-[#0e7c55] pl-3.5 py-0.5">
+                <CheckCircle2 size={17} className="text-[#0e7c55] shrink-0 mt-0.5" />
+                <p className="text-xs sm:text-[13px] font-medium text-[#111827] leading-relaxed">
+                  {t(
+                    'End-to-end 256-bit AES encryption at rest and TLS 1.3 in transit with automated nightly offsite database backups.',
+                    'تشفير كامل 256-bit AES للبيانات أثناء التخزين والنقل عبر TLS 1.3 مع نسخ احتياطي آلي يومي.'
+                  )}
+                </p>
+              </div>
+
+              {/* Animated Learn More CTA */}
+              <div className="pt-1">
+                <Link
+                  href="/security"
+                  className="group relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0a6847] via-[#0e8a5f] to-[#085a3e] px-7 py-3 text-sm font-bold !text-white shadow-[0_10px_25px_-5px_rgba(14,124,85,0.45)] hover:shadow-[0_14px_30px_-5px_rgba(14,124,85,0.6)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                >
+                  <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                  <span className="relative z-10">{t('Learn More', 'اعرف المزيد')}</span>
+                  {isRtl ? (
+                    <ArrowLeft size={15} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                  ) : (
+                    <ArrowRight size={15} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                  )}
+                </Link>
+              </div>
             </div>
 
-            <div className="glow-card rounded-2xl border border-white/10 bg-white/5 p-8 shadow-xl cursor-pointer">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#d4af37]/20 text-[#d4af37] shadow-inner">
-                <Lock size={24} />
-              </div>
-              <h3 className="mt-6 text-lg font-bold text-white">{t('256-Bit AES Encryption', 'تشفير كامل AES 256-Bit')}</h3>
-              <p className="text-xs font-semibold text-[#6ee7b7] mt-0.5">{t('Military-Grade Encryption', 'تشفير عالي الأمان لحماية البيانات')}</p>
-              <p className="mt-3 text-xs leading-relaxed text-[#a4c0b6]">
-                {t(
-                  'End-to-end 256-bit AES encryption at rest and TLS 1.3 in transit with automated nightly offsite database backups.',
-                  'تشفير كامل للبيانات والسجلات المالية أثناء التخزين والنقل مع نسخ احتياطي آلي يومي.'
-                )}
-              </p>
+            {/* Right Column: Large Full-Bleed Blended Saudi Security Visual */}
+            <div className="lg:col-span-7 flex items-center justify-center lg:justify-end lg:-mr-14">
+              <img
+                src="/images/security-ksa.jpg"
+                alt={t('Saudi Data Sovereignty & Bank-Grade Cloud Security', 'أمان السحابة السعودية واستضافة البيانات')}
+                className="w-full lg:w-[112%] max-w-none object-contain"
+                style={{
+                  WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 18%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+                  WebkitMaskComposite: 'source-in',
+                  maskImage: 'linear-gradient(to right, transparent 0%, black 18%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+                  maskComposite: 'intersect',
+                }}
+              />
             </div>
+          </div>
 
-            <div className="glow-card rounded-2xl border border-white/10 bg-white/5 p-8 shadow-xl cursor-pointer">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#d4af37]/20 text-[#d4af37] shadow-inner">
-                <Cpu size={24} />
+          {/* Bottom Floating Compliance Strip */}
+          <div className="mt-10 rounded-3xl lg:rounded-full border border-[#d6e7df] bg-white/95 px-6 py-4 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.08)]">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+              <div className="flex items-center justify-center gap-3 lg:border-r lg:border-[#0e7c55]/12 lg:pr-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                  <ShieldCheck size={20} />
+                </div>
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold text-[#0b1320]">NCA</div>
+                  <div className="text-[11px] font-medium text-[#374151]">{t('Cybersecurity Authority', 'الأمن السيبراني')}</div>
+                </div>
               </div>
-              <h3 className="mt-6 text-lg font-bold text-white">{t('99.99% Uptime Guarantee', 'ضمان تشغيل بنسبة 99.99%')}</h3>
-              <p className="text-xs font-semibold text-[#6ee7b7] mt-0.5">{t('High-Availability Architecture', 'استقرار واستجابة مستمرة للأعمال')}</p>
-              <p className="mt-3 text-xs leading-relaxed text-[#a4c0b6]">
-                {t(
-                  'High-resiliency architecture engineered to handle peak invoicing volumes during tax deadlines without slowdown.',
-                  'بنية سحابية عالية الاعتمادية تضمن استمرار العمل وإصدار الفواتير بدون أي توقف.'
-                )}
-              </p>
+
+              <div className="flex items-center justify-center gap-3 lg:border-r lg:border-[#0e7c55]/12 lg:pr-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                  <QrCode size={20} />
+                </div>
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold text-[#0b1320]">ZATCA</div>
+                  <div className="text-[11px] font-medium text-[#374151]">{t('Phase 1 & 2 Compliant', 'معتمد المرحلة 1 و 2')}</div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center gap-3 lg:border-r lg:border-[#0e7c55]/12 lg:pr-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e3f6ed] text-[#0e7c55]">
+                  <Scale size={20} />
+                </div>
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold text-[#0b1320]">SOCPA</div>
+                  <div className="text-[11px] font-medium text-[#374151]">{t('Accounting Standard', 'المعايير المحاسبية')}</div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0e7c55] text-white">
+                  <CheckCircle2 size={20} />
+                </div>
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold text-[#0b1320]">{t('100% ZATCA', 'مطابق 100%')}</div>
+                  <div className="text-[11px] font-medium text-[#374151]">{t('VAT Form 21 Ready', 'إقرار نموذج 21')}</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -700,68 +737,158 @@ export function PublicHome() {
       )}
 
       {/* CORE PLATFORM FEATURES */}
-      <section id="features" className="py-20 lg:py-24">
-        <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div>
-              <div className="eyebrow">{t('Platform Capabilities', 'مميزات وإمكانيات النظام')}</div>
-              <h2 className="mt-2 text-3xl font-black text-[#071f19] sm:text-4xl">
-                {t('Engineered for Saudi business requirements.', 'مصمم خصيصاً لتلبية متطلبات الأعمال والأنظمة السعودية.')}
-              </h2>
+      <section id="features" className="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-[#f4fbf8] via-[#ffffff] to-[#e6f6ef] border-b border-[#0e7c55]/10">
+        <div className="pointer-events-none absolute -top-24 -left-24 h-[380px] w-[420px] rounded-full bg-[#10b981]/10 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 h-[380px] w-[420px] rounded-full bg-[#0e7c55]/10 blur-[100px]" />
+
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+          {/* Centered Header */}
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#0e7c55]/20 bg-[#e6f6ef] px-4 py-1.5 text-xs font-bold text-[#0b5d42]">
+              <ShieldCheck size={14} className="text-[#0e7c55]" />
+              <span>{t('Platform Capabilities', 'مميزات وإمكانيات النظام')}</span>
             </div>
-            <Link href={isSignedIn ? "/home" : "/sign-up"} className="btn-primary inline-flex items-center gap-2 text-xs font-bold py-3 px-5 shadow-md cursor-pointer hover:scale-[1.04] transition-all">
-              <span>{isSignedIn ? t("Go to Workspace", "الانتقال إلى مساحة العمل") : t("Explore Full Platform", "استكشف المنصة بالكامل")}</span>
-              {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
-            </Link>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#0b1320] leading-[1.12] tracking-tight">
+              {t('Engineered for', 'مصمم خصيصاً لتلبية')}{' '}
+              <span className="text-[#0e7c55]">{t('Saudi', 'متطلبات الأعمال')}</span>
+              <br />
+              <span className="text-[#0e7c55]">{t('business requirements.', 'والأنظمة السعودية.')}</span>
+            </h2>
+
+            <p className="text-sm sm:text-[15px] font-medium text-[#111827] leading-relaxed">
+              {t(
+                'Powerful features to meet ZATCA and SOCPA standards with complete accounting, invoicing, and business management tools.',
+                'أدوات محاسبية متكاملة تلبي متطلبات هيئة الزكاة ومعايير SOCPA للفوترة الإلكترونية وإدارة المنشآت.'
+              )}
+            </p>
+
+            <div className="pt-1">
+              <Link
+                href={isSignedIn ? '/home' : '/sign-up'}
+                className="group relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0a6847] via-[#0e8a5f] to-[#085a3e] px-7 py-3 text-sm font-bold !text-white shadow-[0_10px_25px_-5px_rgba(14,124,85,0.45)] hover:shadow-[0_14px_30px_-5px_rgba(14,124,85,0.6)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+              >
+                <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                <span className="relative z-10">{isSignedIn ? t('Go to Workspace', 'الانتقال إلى مساحة العمل') : t('Explore Full Platform', 'استكشف المنصة بالكامل')}</span>
+                {isRtl ? (
+                  <ArrowLeft size={15} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                ) : (
+                  <ArrowRight size={15} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                )}
+              </Link>
+            </div>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-3">
-            {/* Feature 1 */}
-            <div className="glow-card group rounded-2xl border border-[#e0d9ca] bg-white p-8 shadow-sm hover:border-[#176752] transition-all duration-300 cursor-pointer">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#176752]/10 text-[#176752] group-hover:bg-[#176752] group-hover:text-white transition-colors">
-                <QrCode size={24} />
+          {/* 3 Modern Capability Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Card 1: ZATCA E-Invoicing */}
+            <div className="group relative flex flex-col justify-between rounded-3xl border border-[#dceae3] bg-white p-6 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.08)] hover:border-[#0e7c55]/40 hover:shadow-[0_16px_36px_-10px_rgba(14,124,85,0.18)] hover:-translate-y-1 transition-all duration-300">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e3f6ed] text-[#0e7c55]">
+                    <Receipt size={21} />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
+                    {t('ZATCA E-Invoicing Phase 1 & 2', 'الفوترة الإلكترونية المرحلة 1 و 2')}
+                  </h3>
+                  <p className="mt-2.5 text-xs font-medium leading-relaxed text-[#1f2937]">
+                    {t(
+                      'Generates Base64 TLV QR Codes, cryptographic signatures, XML formatting, and direct ZATCA FATOORA portal sync.',
+                      'إنشاء رموز QR بمعيار Base64 TLV، التوقيع التشفيري، ملفات XML، والربط المباشر مع منصة فاتورة.'
+                    )}
+                  </p>
+                </div>
+                {/* Mini Tax Invoice Visual */}
+                <div className="hidden sm:flex flex-col items-center justify-between w-28 shrink-0 rounded-2xl border border-[#d6e7df] bg-gradient-to-b from-[#f7fcf9] to-[#e9f7f1] p-3 shadow-sm group-hover:rotate-1 transition-transform">
+                  <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#0b1320]">Tax Invoice</div>
+                  <div className="my-2 flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-[#d6e7df] text-[#0b1320]">
+                    <QrCode size={28} />
+                  </div>
+                  <div className="inline-flex items-center gap-1 rounded-full bg-[#0e7c55] px-2 py-0.5 text-[8px] font-bold text-white">
+                    <Check size={9} /> ZATCA
+                  </div>
+                </div>
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#071f19]">{t('ZATCA E-Invoicing Phase 1 & 2', 'الفوترة الإلكترونية (ZATCA 1 & 2)')}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#566861]">
-                {t(
-                  'Generates Base64 TLV QR Codes, cryptographic signatures, XML formatting, and direct ZATCA FATOORA portal sync.',
-                  'توليد رموز QR مشفرة بصيغة TLV Base64، والتوقيع الرقمي، وملفات XML، والربط المباشر مع منصة فاتورة.'
-                )}
-              </p>
+              <div className="mt-5 pt-3 border-t border-[#eef5f1] flex items-center justify-between">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0e7c55] text-white">
+                  <Check size={13} />
+                </span>
+                <span className="text-[11px] font-bold text-[#0e7c55]">{t('FATOORA Ready', 'جاهز لمنصة فاتورة')}</span>
+              </div>
             </div>
 
-            {/* Feature 2 */}
-            <div className="glow-card group rounded-2xl border border-[#e0d9ca] bg-white p-8 shadow-sm hover:border-[#176752] transition-all duration-300 cursor-pointer">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#176752]/10 text-[#176752] group-hover:bg-[#176752] group-hover:text-white transition-colors">
-                <Scale size={24} />
+            {/* Card 2: Double-Entry SOCPA Ledger */}
+            <div className="group relative flex flex-col justify-between rounded-3xl border border-[#dceae3] bg-white p-6 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.08)] hover:border-[#0e7c55]/40 hover:shadow-[0_16px_36px_-10px_rgba(14,124,85,0.18)] hover:-translate-y-1 transition-all duration-300">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e3f6ed] text-[#0e7c55]">
+                    <Scale size={21} />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
+                    {t('Double-Entry SOCPA Ledger', 'دفتر الأستاذ المزدوج SOCPA')}
+                  </h3>
+                  <p className="mt-2.5 text-xs font-medium leading-relaxed text-[#1f2937]">
+                    {t(
+                      'Complete Chart of Accounts, Journal Vouchers, Account Ledgers, Trial Balance, Profit & Loss, and Balance Sheet.',
+                      'شجرة حسابات متكاملة، قيود اليومية، دفاتر الأستاذ، ميزان المراجعة، الأرباح والخسائر، والميزانية.'
+                    )}
+                  </p>
+                </div>
+                {/* Mini SOCPA Ledger Book Visual */}
+                <div className="hidden sm:flex flex-col items-center justify-center w-28 shrink-0 rounded-2xl bg-gradient-to-br from-[#0e7c55] to-[#073a29] p-3.5 text-center shadow-md border-l-4 border-[#d4af37] group-hover:-rotate-1 transition-transform">
+                  <Scale size={26} className="text-[#f3d06b] mb-1.5" />
+                  <div className="text-[10px] font-black tracking-widest text-[#f3d06b]">SOCPA</div>
+                  <div className="mt-1.5 h-1 w-10 rounded-full bg-[#34d399]/70" />
+                </div>
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#071f19]">{t('Double-Entry SOCPA Ledger', 'المحاسبة المزدوجة وفق معايير SOCPA')}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#566861]">
-                {t(
-                  'Complete Chart of Accounts, Journal Vouchers, Account Ledgers, Trial Balance, Profit & Loss, and Balance Sheet.',
-                  'شجرة حسابات متكاملة، قيود يومية، دفاتر استاد، ميزان مراجعة، تقارير الأرباح والخسائر والميزانية العمومية.'
-                )}
-              </p>
+              <div className="mt-5 pt-3 border-t border-[#eef5f1] flex items-center justify-between">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0e7c55] text-white">
+                  <Check size={13} />
+                </span>
+                <span className="text-[11px] font-bold text-[#0e7c55]">{t('GAAP & IFRS Aligned', 'متوافق مع المعايير')}</span>
+              </div>
             </div>
 
-            {/* Feature 3 */}
-            <div className="glow-card group rounded-2xl border border-[#e0d9ca] bg-white p-8 shadow-sm hover:border-[#176752] transition-all duration-300 cursor-pointer">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#176752]/10 text-[#176752] group-hover:bg-[#176752] group-hover:text-white transition-colors">
-                <Building2 size={24} />
+            {/* Card 3: Multi-Branch & Catalog */}
+            <div className="group relative flex flex-col justify-between rounded-3xl border border-[#dceae3] bg-white p-6 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.08)] hover:border-[#0e7c55]/40 hover:shadow-[0_16px_36px_-10px_rgba(14,124,85,0.18)] hover:-translate-y-1 transition-all duration-300">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e3f6ed] text-[#0e7c55]">
+                    <Building2 size={21} />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
+                    {t('Multi-Branch & Catalog', 'إدارة الفروع والكتالوج')}
+                  </h3>
+                  <p className="mt-2.5 text-xs font-medium leading-relaxed text-[#1f2937]">
+                    {t(
+                      'Manage multiple Saudi branches, CR numbers, commercial catalogs, VAT rates, customer and supplier directories.',
+                      'إدارة فروع متعددة وسجلات تجارية، كتالوج الأصناف، نسب الضريبة، ودليل العملاء والموردين.'
+                    )}
+                  </p>
+                </div>
+                {/* Mini Multi-Branch Visual */}
+                <div className="hidden sm:flex flex-col items-center justify-center w-28 shrink-0 rounded-2xl border border-[#d6e7df] bg-gradient-to-b from-[#f7fcf9] to-[#e3f6ed] p-3 shadow-sm group-hover:rotate-1 transition-transform">
+                  <div className="flex items-end gap-1.5 text-[#0e7c55]">
+                    <Building2 size={18} className="opacity-70" />
+                    <Building2 size={28} />
+                    <Building2 size={18} className="opacity-70" />
+                  </div>
+                  <div className="mt-2 rounded-full bg-white border border-[#cde0d8] px-2 py-0.5 text-[8px] font-extrabold text-[#0b1320]">
+                    Multi-CR
+                  </div>
+                </div>
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#071f19]">{t('Multi-Branch & Catalog', 'إدارة الفروع والسجلات التجارية')}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#566861]">
-                {t(
-                  'Manage multiple Saudi branches, CR numbers, commercial catalogs, VAT rates, customer and supplier directories.',
-                  'إدارة الفروع والسجلات التجارية متعددة الأصناف، وقواعد الضريبة، ودليل العملاء والموردين الشامل.'
-                )}
-              </p>
+              <div className="mt-5 pt-3 border-t border-[#eef5f1] flex items-center justify-between">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0e7c55] text-white">
+                  <Check size={13} />
+                </span>
+                <span className="text-[11px] font-bold text-[#0e7c55]">{t('Branch Isolation', 'عزل كامل للفروع')}</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* LIVE INTERACTIVE SAUDI VAT CALCULATOR */}
       <section id="zatca" className="border-t border-[#e2dcce] bg-[#f4f0e6] py-20 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
