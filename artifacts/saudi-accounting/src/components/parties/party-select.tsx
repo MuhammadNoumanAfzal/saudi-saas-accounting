@@ -1,4 +1,0 @@
-import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from '@/components/ui/select';
-export function PartySelect({value,onChange,options,label,className=''}:{value:string;onChange:(value:string)=>void;options:{value:string;label:string}[];label:string;className?:string}) {
- return <Select value={value||'all'} onValueChange={v=>onChange(v==='all'?'':v)}><SelectTrigger aria-label={label} className={`h-10 rounded-xl border-border bg-background text-sm font-medium ${className}`}><SelectValue placeholder={label}/></SelectTrigger><SelectContent className="rounded-xl border-border bg-popover shadow-lg">{options.map(option=><SelectItem key={option.value||'all'} value={option.value||'all'} className="cursor-pointer rounded-lg py-2.5">{option.label}</SelectItem>)}</SelectContent></Select>;
-}

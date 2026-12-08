@@ -1,0 +1,2853 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: session
+    description: Authenticated session operations
+  - name: organizations
+    description: Organization and workspace operations
+  - name: dashboard
+    description: Dashboard summaries
+  - name: modules
+    description: Platform module registry and organization entitlements
+  - name: catalog
+    description: Products and services catalog
+  - name: quotations
+    description: Sales quotations and price estimates
+  - name: invoices
+    description: Sales invoices and ZATCA Phase 1 E-Invoicing
+  - name: purchase-bills
+    description: Vendor purchase bills and supplier invoices
+  - name: expenses
+    description: Daily business operational expenses
+  - name: accounting
+    description: Chart of Accounts and Trial Balance
+  - name: journal-entries
+    description: Manual Double-Entry Journal Vouchers
+  - name: reports
+    description: Financial Statements and ZATCA VAT Return Reports
+  - name: dashboard
+    description: Realtime Executive Dashboard Analytics
+  - name: audit-logs
+    description: System Audit Log Trail and Activity Governance
+
+paths:
+  /organizations/{organizationId}/reports/customer-statement:
+    get:
+      operationId: getAdvancedCustomerStatement
+      summary: Posted customer statement with as-of aging and exports
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: customerId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: startDate, in: query, schema: { type: string, format: date } }
+        - { name: endDate, in: query, schema: { type: string, format: date } }
+        - { name: currency, in: query, schema: { type: string, default: SAR, pattern: '^[A-Z]{3}$' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: overduePage, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: unappliedPage, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: branchId, in: query, schema: { type: string, format: uuid } }
+        - { name: format, in: query, schema: { type: string, enum: [json, csv, xlsx, pdf], default: json } }
+      responses:
+        '200':
+          description: Paginated statement or bounded full-period export
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+            text/csv:
+              schema: { type: string }
+            application/pdf:
+              schema: { type: string, format: binary }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        '400': { description: Invalid filters }
+        '401': { description: Authentication required }
+        '403': { description: Organization or reports access denied }
+        '404': { description: Party not found in permitted scope }
+        '422': { description: Export exceeds safe row limit }
+        '503': { description: Statement generation unavailable }
+  /organizations/{organizationId}/reports/supplier-statement:
+    get:
+      operationId: getAdvancedSupplierStatement
+      summary: Posted supplier statement with as-of aging and exports
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: supplierId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: startDate, in: query, schema: { type: string, format: date } }
+        - { name: endDate, in: query, schema: { type: string, format: date } }
+        - { name: currency, in: query, schema: { type: string, default: SAR, pattern: '^[A-Z]{3}$' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: overduePage, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: unappliedPage, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: branchId, in: query, schema: { type: string, format: uuid } }
+        - { name: format, in: query, schema: { type: string, enum: [json, csv, xlsx, pdf], default: json } }
+      responses:
+        '200':
+          description: Paginated statement or bounded full-period export; supplier balances use credit minus debit
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+            text/csv:
+              schema: { type: string }
+            application/pdf:
+              schema: { type: string, format: binary }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        '400': { description: Invalid filters }
+        '401': { description: Authentication required }
+        '403': { description: Organization or reports access denied }
+        '404': { description: Party not found in permitted scope }
+        '422': { description: Export exceeds safe row limit }
+        '503': { description: Statement generation unavailable }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /me:
+    get:
+      operationId: getCurrentSession
+      tags: [session]
+      summary: Get the current authenticated session
+      responses:
+        "200":
+          description: Current session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentSession"
+        "401":
+          description: Unauthorized
+  /me/preferences:
+    patch:
+      operationId: updateUserPreferences
+      tags: [session]
+      summary: Update the current user's workspace preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserPreferencesInput"
+      responses:
+        "200":
+          description: Updated user preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPreferences"
+        "400":
+          description: Invalid preferences
+        "401":
+          description: Unauthorized
+  /organizations:
+    post:
+      operationId: createOrganization
+      tags: [organizations]
+      summary: Create an organization for the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationInput"
+      responses:
+        "201":
+          description: Created organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+        "400":
+          description: Invalid organization data
+        "401":
+          description: Unauthorized
+  /organizations/{organizationId}:
+    get:
+      operationId: getOrganization
+      tags: [organizations]
+      summary: Get an organization the current user belongs to
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200":
+          description: Organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+        "403":
+          description: Organization access denied
+        "404":
+          description: Organization not found
+    patch:
+      operationId: updateOrganization
+      tags: [organizations]
+      summary: Update an organization
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationUpdate"
+      responses:
+        "200":
+          description: Updated organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+        "400":
+          description: Invalid organization data
+        "403":
+          description: Organization access denied
+        "404":
+          description: Organization not found
+  /organizations/{organizationId}/dashboard:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get an empty-safe dashboard summary
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+        "403":
+          description: Organization access denied
+        "404":
+          description: Organization not found
+  /organizations/{organizationId}/audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags: [organizations]
+      summary: List recent organization audit logs
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+        "403":
+          description: Organization access denied
+  /modules:
+    get:
+      operationId: listModules
+      tags: [modules]
+      summary: List the platform module registry
+      responses:
+        "200":
+          description: Platform modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModuleDefinition"
+  /organizations/{organizationId}/modules:
+    get:
+      operationId: listOrganizationModules
+      tags: [modules]
+      summary: List module entitlements for an organization
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200":
+          description: Organization module entitlements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrganizationModule"
+        "403":
+          description: Organization access denied
+  /organizations/{organizationId}/customers:
+    get:
+      operationId: getCustomers
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartySearch"
+        - $ref: "#/components/parameters/PartyPage"
+        - $ref: "#/components/parameters/PartyPageSize"
+        - $ref: "#/components/parameters/PartySort"
+        - $ref: "#/components/parameters/PartyStatus"
+        - $ref: "#/components/parameters/PartyType"
+        - $ref: "#/components/parameters/PartyVatRegistered"
+        - $ref: "#/components/parameters/PartyCity"
+        - $ref: "#/components/parameters/PartyTag"
+      responses:
+        "200":
+          description: Customer list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyListResponse"
+    post:
+      operationId: createCustomer
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyCreateInput"
+      responses:
+        "201":
+          description: Created customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyDetail"
+  /organizations/{organizationId}/suppliers:
+    get:
+      operationId: getSuppliers
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartySearch"
+        - $ref: "#/components/parameters/PartyPage"
+        - $ref: "#/components/parameters/PartyPageSize"
+        - $ref: "#/components/parameters/PartySort"
+        - $ref: "#/components/parameters/PartyStatus"
+        - $ref: "#/components/parameters/PartyType"
+        - $ref: "#/components/parameters/PartyVatRegistered"
+        - $ref: "#/components/parameters/PartyCity"
+        - $ref: "#/components/parameters/PartyTag"
+      responses:
+        "200":
+          description: Supplier list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyListResponse"
+    post:
+      operationId: createSupplier
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyCreateInput"
+      responses:
+        "201":
+          description: Created supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyDetail"
+  /organizations/{organizationId}/customers/{partyId}:
+    get:
+      operationId: getCustomer
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      responses:
+        "200":
+          description: Customer detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyDetail"
+    patch:
+      operationId: updateCustomer
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyUpdateInput"
+      responses:
+        "200":
+          description: Updated customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyDetail"
+  /organizations/{organizationId}/suppliers/{partyId}:
+    get:
+      operationId: getSupplier
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      responses:
+        "200":
+          description: Supplier detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyDetail"
+    patch:
+      operationId: updateSupplier
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyUpdateInput"
+      responses:
+        "200":
+          description: Updated supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyDetail"
+  /organizations/{organizationId}/parties/{partyId}/status:
+    patch:
+      operationId: updatePartyStatus
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyStatusInput"
+      responses:
+        "200":
+          description: Updated party status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyDetail"
+  /organizations/{organizationId}/parties/{partyId}/roles/{role}:
+    post:
+      operationId: addPartyRole
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - name: role
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [customer, supplier]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyRoleInput"
+      responses:
+        "201":
+          description: Added party role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyRole"
+  /organizations/{organizationId}/parties/{partyId}/duplicates:
+    post:
+      operationId: checkPartyDuplicates
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyDuplicateInput"
+      responses:
+        "200":
+          description: Duplicate warnings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DuplicateWarning"
+  /organizations/{organizationId}/parties/{partyId}/contacts:
+    get:
+      operationId: listPartyContacts
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      responses:
+        "200":
+          description: Contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PartyContact"
+    post:
+      operationId: createPartyContact
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyContactInput"
+      responses:
+        "201":
+          description: Contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyContact"
+  /organizations/{organizationId}/parties/{partyId}/contacts/{contactId}:
+    patch:
+      operationId: updatePartyContact
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - $ref: "#/components/parameters/ContactId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyContactInput"
+      responses:
+        "200":
+          description: Contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyContact"
+    delete:
+      operationId: deletePartyContact
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - $ref: "#/components/parameters/ContactId"
+      responses:
+        "204":
+          description: Deleted
+  /organizations/{organizationId}/parties/{partyId}/addresses:
+    get:
+      operationId: listPartyAddresses
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      responses:
+        "200":
+          description: Addresses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PartyAddress"
+    post:
+      operationId: createPartyAddress
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyAddressInput"
+      responses:
+        "201":
+          description: Address
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyAddress"
+  /organizations/{organizationId}/parties/{partyId}/addresses/{addressId}:
+    patch:
+      operationId: updatePartyAddress
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - $ref: "#/components/parameters/AddressId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyAddressInput"
+      responses:
+        "200":
+          description: Address
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyAddress"
+    delete:
+      operationId: deletePartyAddress
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - $ref: "#/components/parameters/AddressId"
+      responses:
+        "204":
+          description: Deleted
+  /organizations/{organizationId}/tags:
+    get:
+      operationId: listPartyTags
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200":
+          description: Tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PartyTag"
+    post:
+      operationId: createPartyTag
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyTagInput"
+      responses:
+        "201":
+          description: Tag
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyTag"
+  /organizations/{organizationId}/parties/{partyId}/tags/{tagId}:
+    put:
+      operationId: assignPartyTag
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - name: tagId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Assigned
+    delete:
+      operationId: removePartyTag
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - name: tagId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Removed
+  /organizations/{organizationId}/party-search:
+    get:
+      operationId: findParties
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Party search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PartyListItem"
+  /organizations/{organizationId}/{role}/import/template:
+    get:
+      operationId: downloadPartyImportTemplate
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyRolePath"
+      responses:
+        "200":
+          description: CSV template
+          content:
+            text/csv: { schema: { type: string } }
+  /organizations/{organizationId}/{role}/import/preview:
+    post:
+      operationId: previewPartyImport
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyRolePath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartyImportInput" }
+      responses:
+        "200":
+          description: Import validation preview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartyImportPreview" }
+  /organizations/{organizationId}/{role}/import/confirm:
+    post:
+      operationId: confirmPartyImport
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyRolePath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartyImportInput" }
+      responses:
+        "201":
+          description: Import result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartyImportResult" }
+  /organizations/{organizationId}/{role}/export:
+    get:
+      operationId: exportParties
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyRolePath"
+        - $ref: "#/components/parameters/PartySearch"
+        - $ref: "#/components/parameters/PartyStatus"
+      responses:
+        "200":
+          description: CSV export
+          content:
+            text/csv: { schema: { type: string } }
+  /storage/uploads/request-url:
+    post:
+      operationId: requestStorageUploadUrl
+      tags: [storage]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RequestUploadUrlInput" }
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestUploadUrlResponse" }
+  /storage/objects/{objectPath}:
+    get:
+      operationId: downloadStorageObject
+      tags: [storage]
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Object bytes }
+  /organizations/{organizationId}/parties/{partyId}/documents/{documentId}/download:
+    get:
+      operationId: downloadPartyDocument
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Document bytes }
+  /organizations/{organizationId}/parties/{partyId}/documents:
+    get:
+      operationId: listPartyDocuments
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      responses:
+        "200":
+          description: Party documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PartyDocument" }
+    post:
+      operationId: createPartyDocument
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartyDocumentInput" }
+      responses:
+        "201":
+          description: Registered document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartyDocument" }
+  /organizations/{organizationId}/parties/{partyId}/documents/{documentId}:
+    patch:
+      operationId: updatePartyDocument
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartyDocumentUpdateInput" }
+      responses:
+        "200":
+          description: Updated document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartyDocument" }
+    delete:
+      operationId: deletePartyDocument
+      tags: [parties]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/PartyId"
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Document removed }
+  /organizations/{organizationId}/catalog/items:
+    get:
+      operationId: listCatalogItems
+      tags: [catalog]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/CatalogItemType" } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/CatalogItemStatus" } }
+        - { name: taxCategory, in: query, schema: { $ref: "#/components/schemas/TaxCategory" } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: sort, in: query, schema: { type: string, enum: [name, code, created, updated], default: name } }
+      responses:
+        "200": { description: Catalog items, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogListResponse" } } } }
+    post:
+      operationId: createCatalogItem
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogItemInput" } } } }
+      responses:
+        "201": { description: Created item, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogItem" } } } }
+  /organizations/{organizationId}/catalog/items/{itemId}:
+    get:
+      operationId: getCatalogItem
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/CatalogItemId" }]
+      responses:
+        "200": { description: Item, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogItem" } } } }
+    patch:
+      operationId: updateCatalogItem
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/CatalogItemId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogItemUpdate" } } } }
+      responses:
+        "200": { description: Updated item, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogItem" } } } }
+  /organizations/{organizationId}/catalog/items/{itemId}/status:
+    patch:
+      operationId: updateCatalogItemStatus
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/CatalogItemId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogItemStatusInput" } } } }
+      responses:
+        "200": { description: Updated status, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogItem" } } } }
+  /organizations/{organizationId}/catalog/units:
+    get:
+      operationId: listCatalogUnits
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      responses:
+        "200": { description: Units, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CatalogUnit" } } } } }
+  /organizations/{organizationId}/catalog/tax-definitions:
+    get:
+      operationId: listCatalogTaxDefinitions
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      responses:
+        "200": { description: Tax definitions, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/TaxDefinition" } } } } }
+  /organizations/{organizationId}/catalog/import/template:
+    get:
+      operationId: downloadCatalogImportTemplate
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      responses:
+        "200": { description: CSV template, content: { text/csv: { schema: { type: string } } } }
+  /organizations/{organizationId}/catalog/import/preview:
+    post:
+      operationId: previewCatalogImport
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogImportInput" } } } }
+      responses:
+        "200": { description: Import validation preview, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogImportPreview" } } } }
+  /organizations/{organizationId}/catalog/import/confirm:
+    post:
+      operationId: confirmCatalogImport
+      tags: [catalog]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogImportInput" } } } }
+      responses:
+        "201": { description: Import result, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogImportResult" } } } }
+  /organizations/{organizationId}/catalog/export:
+    get:
+      operationId: exportCatalogItems
+      tags: [catalog]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/CatalogItemType" } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/CatalogItemStatus" } }
+        - { name: taxCategory, in: query, schema: { $ref: "#/components/schemas/TaxCategory" } }
+      responses:
+        "200": { description: CSV export, content: { text/csv: { schema: { type: string } } } }
+  /organizations/{organizationId}/quotations:
+    get:
+      operationId: listQuotations
+      tags: [quotations]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, SENT, ACCEPTED, DECLINED, EXPIRED, CONVERTED] } }
+        - { name: customerId, in: query, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200": { description: Quotations list, content: { application/json: { schema: { $ref: "#/components/schemas/QuotationListResponse" } } } }
+    post:
+      operationId: createQuotation
+      tags: [quotations]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/QuotationInput" } } } }
+      responses:
+        "201": { description: Created quotation, content: { application/json: { schema: { $ref: "#/components/schemas/Quotation" } } } }
+  /organizations/{organizationId}/quotations/{quotationId}:
+    get:
+      operationId: getQuotation
+      tags: [quotations]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/QuotationId" }]
+      responses:
+        "200": { description: Quotation, content: { application/json: { schema: { $ref: "#/components/schemas/Quotation" } } } }
+    patch:
+      operationId: updateQuotation
+      tags: [quotations]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/QuotationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/QuotationUpdateInput" } } } }
+      responses:
+        "200": { description: Updated quotation, content: { application/json: { schema: { $ref: "#/components/schemas/Quotation" } } } }
+  /organizations/{organizationId}/quotations/{quotationId}/status:
+    post:
+      operationId: updateQuotationStatus
+      tags: [quotations]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/QuotationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/QuotationStatusUpdateInput" } } } }
+  /organizations/{organizationId}/quotations/{quotationId}/convert:
+    post:
+      operationId: convertQuotationToInvoice
+      tags: [quotations]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/QuotationId" }]
+      responses:
+        "201": { description: Converted tax invoice, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+  /organizations/{organizationId}/invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, ISSUED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED] } }
+        - { name: invoiceType, in: query, schema: { type: string, enum: [STANDARD, SIMPLIFIED] } }
+        - { name: customerId, in: query, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200": { description: Invoices list, content: { application/json: { schema: { $ref: "#/components/schemas/InvoiceListResponse" } } } }
+    post:
+      operationId: createInvoice
+      tags: [invoices]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvoiceInput" } } } }
+      responses:
+        "201": { description: Created invoice, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+  /organizations/{organizationId}/invoices/{invoiceId}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/InvoiceId" }]
+      responses:
+        "200": { description: Invoice, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+    patch:
+      operationId: updateInvoice
+      tags: [invoices]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/InvoiceId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvoiceUpdateInput" } } } }
+      responses:
+        "200": { description: Updated invoice, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+    delete:
+      operationId: deleteInvoice
+      tags: [invoices]
+      description: Deletes an unposted draft with no linked document history and records an audit event.
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/InvoiceId" }]
+      responses:
+        "204": { description: Draft invoice and its lines deleted }
+        "403": { description: Invoice deletion permission required }
+        "404": { description: Invoice not found in this organization or branch }
+        "409": { description: Issued invoice or linked accounting/document history prevents deletion }
+  /organizations/{organizationId}/invoices/{invoiceId}/pdf:
+    get:
+      operationId: downloadInvoicePdf
+      tags: [invoices]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/InvoiceId" }]
+      responses:
+        "200":
+          description: Bilingual server-generated PDF attachment
+          headers:
+            Content-Disposition: { schema: { type: string } }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "400": { description: Invalid document ID }
+        "401": { description: Authentication required }
+        "403": { description: Organization access denied }
+        "404": { description: Invoice not found in the organization or active branch }
+        "503": { description: Renderer busy or unavailable }
+  /organizations/{organizationId}/invoices/{invoiceId}/notes:
+    post:
+      operationId: createLinkedInvoiceNote
+      tags: [invoices]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/InvoiceId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [noteType, reason, idempotencyKey]
+              properties:
+                noteType: { type: string, enum: [CREDIT_NOTE, DEBIT_NOTE] }
+                reason: { type: string, minLength: 1, maxLength: 1000 }
+                idempotencyKey: { type: string, format: uuid }
+                percentage: { type: number, exclusiveMinimum: 0, maximum: 100, default: 100 }
+                items: { type: array, minItems: 1, maxItems: 200, items: { $ref: "#/components/schemas/InvoiceItemInput" } }
+      responses:
+        "201": { description: Linked draft note (same note on retry), content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+        "400": { description: Invalid note data }
+        "409": { description: "Invalid reference, insufficient remaining credit, or conflicting retry" }
+  /organizations/{organizationId}/invoices/{invoiceId}/status:
+    post:
+      operationId: updateInvoiceStatus
+      tags: [invoices]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/InvoiceId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvoiceStatusUpdateInput" } } } }
+  /organizations/{organizationId}/purchase-bills:
+    get:
+      operationId: listPurchaseBills
+      tags: [purchase-bills]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, RECEIVED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED] } }
+        - { name: supplierId, in: query, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200": { description: Purchase bills list, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBillListResponse" } } } }
+    post:
+      operationId: createPurchaseBill
+      tags: [purchase-bills]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBillInput" } } } }
+      responses:
+        "201": { description: Created purchase bill, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBill" } } } }
+  /organizations/{organizationId}/purchase-bills/{billId}:
+    get:
+      operationId: getPurchaseBill
+      tags: [purchase-bills]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/BillId" }]
+      responses:
+        "200": { description: Purchase bill, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBill" } } } }
+    patch:
+      operationId: updatePurchaseBill
+      tags: [purchase-bills]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/BillId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBillUpdateInput" } } } }
+      responses:
+        "200": { description: Updated bill, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBill" } } } }
+    delete:
+      operationId: deletePurchaseBill
+      tags: [purchase-bills]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/BillId" }]
+      responses:
+        "204": { description: Deleted purchase bill }
+  /organizations/{organizationId}/purchase-bills/{billId}/status:
+    patch:
+      operationId: updatePurchaseBillStatus
+      tags: [purchase-bills]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/BillId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBillStatusUpdateInput" } } } }
+      responses:
+        "200": { description: Updated status, content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseBill" } } } }
+  /organizations/{organizationId}/expenses:
+    get:
+      operationId: listExpenses
+      tags: [expenses]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200": { description: Expenses list, content: { application/json: { schema: { $ref: "#/components/schemas/ExpenseListResponse" } } } }
+    post:
+      operationId: createExpense
+      tags: [expenses]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ExpenseInput" } } } }
+      responses:
+        "201": { description: Created expense, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }
+  /organizations/{organizationId}/expenses/{expenseId}:
+    get:
+      operationId: getExpense
+      tags: [expenses]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/ExpenseId" }]
+      responses:
+        "200": { description: Expense, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }
+    patch:
+      operationId: updateExpense
+      tags: [expenses]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/ExpenseId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ExpenseUpdateInput" } } } }
+      responses:
+        "200": { description: Updated expense, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }
+    delete:
+      operationId: deleteExpense
+      tags: [expenses]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/ExpenseId" }]
+      responses:
+        "204": { description: Deleted expense }
+  /organizations/{organizationId}/accounting/accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounting]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string, enum: [ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE] } }
+      responses:
+        "200": { description: Chart of Accounts list, content: { application/json: { schema: { $ref: "#/components/schemas/AccountListResponse" } } } }
+    post:
+      operationId: createAccount
+      tags: [accounting]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AccountInput" } } } }
+      responses:
+        "201": { description: Created account, content: { application/json: { schema: { $ref: "#/components/schemas/Account" } } } }
+  /organizations/{organizationId}/accounting/trial-balance:
+    get:
+      operationId: getTrialBalance
+      tags: [accounting]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: asOfDate, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: Trial Balance, content: { application/json: { schema: { $ref: "#/components/schemas/TrialBalanceResponse" } } } }
+  /organizations/{organizationId}/accounting/journal-entries:
+    get:
+      operationId: listJournalEntries
+      tags: [journal-entries]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: search, in: query, schema: { type: string } }
+        - { name: sourceDocumentType, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200": { description: Journal entries list, content: { application/json: { schema: { $ref: "#/components/schemas/JournalEntryListResponse" } } } }
+    post:
+      operationId: createJournalEntry
+      tags: [journal-entries]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/JournalEntryInput" } } } }
+      responses:
+        "201": { description: Created journal entry, content: { application/json: { schema: { $ref: "#/components/schemas/JournalEntry" } } } }
+  /organizations/{organizationId}/accounting/journal-entries/{entryId}:
+    get:
+      operationId: getJournalEntry
+      tags: [journal-entries]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/JournalEntryId" }]
+      responses:
+        "200": { description: Journal Entry, content: { application/json: { schema: { $ref: "#/components/schemas/JournalEntry" } } } }
+  /organizations/{organizationId}/accounting/journal-entries/{entryId}/reverse:
+    post:
+      operationId: reverseManualJournal
+      tags: [journal-entries]
+      parameters: [{ $ref: "#/components/parameters/OrganizationId" }, { $ref: "#/components/parameters/JournalEntryId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entryDate, reason]
+              properties:
+                entryDate: { type: string, format: date }
+                reason: { type: string, minLength: 5, maxLength: 1000 }
+      responses:
+        "201": { description: Linked reversal voucher, content: { application/json: { schema: { $ref: "#/components/schemas/JournalEntry" } } } }
+        "409": { description: Already reversed or posting period unavailable }
+  /organizations/{organizationId}/accounting/periods/posting-check:
+    get:
+      operationId: checkJournalPostingPeriod
+      tags: [journal-entries]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: entryDate, in: query, required: true, schema: { type: string, format: date } }
+        - { name: postingDate, in: query, schema: { type: string, format: date } }
+      responses:
+        "200": { description: Dates covered by open periods, content: { application/json: { schema: { type: object, required: [allowed], properties: { allowed: { type: boolean } } } } } }
+        "409": { description: Closed period or no open period covering the date }
+  /organizations/{organizationId}/reports/profit-and-loss:
+    get:
+      operationId: getProfitAndLoss
+      tags: [reports]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: startDate, in: query, schema: { type: string, format: date-time } }
+        - { name: endDate, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: Profit and Loss Report, content: { application/json: { schema: { $ref: "#/components/schemas/ProfitAndLossReport" } } } }
+  /organizations/{organizationId}/reports/balance-sheet:
+    get:
+      operationId: getBalanceSheet
+      tags: [reports]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: asOfDate, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: Balance Sheet Report, content: { application/json: { schema: { $ref: "#/components/schemas/BalanceSheetReport" } } } }
+  /organizations/{organizationId}/reports/zatca-vat-return:
+    get:
+      operationId: getZatcaVatReturn
+      tags: [reports]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: startDate, in: query, schema: { type: string, format: date-time } }
+        - { name: endDate, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: ZATCA VAT Return Report, content: { application/json: { schema: { $ref: "#/components/schemas/ZatcaVatReturnReport" } } } }
+  /organizations/{organizationId}/reports/account-ledger:
+    get:
+      operationId: getAccountLedger
+      tags: [reports]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: accountId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: startDate, in: query, schema: { type: string, format: date-time } }
+        - { name: endDate, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: Account Ledger Statement, content: { application/json: { schema: { $ref: "#/components/schemas/AccountLedgerReport" } } } }
+  /organizations/{organizationId}/dashboard/analytics:
+    get:
+      operationId: getDashboardAnalytics
+      tags: [dashboard]
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200": { description: Executive Dashboard Analytics, content: { application/json: { schema: { $ref: "#/components/schemas/ExecutiveDashboardAnalytics" } } } }
+
+components:
+  parameters:
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    JournalEntryId:
+      name: entryId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+    BillId:
+      name: billId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ExpenseId:
+      name: expenseId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    InvoiceId:
+      name: invoiceId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    QuotationId:
+      name: quotationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CatalogItemId:
+      name: itemId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PartyId:
+      name: partyId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ContactId:
+      name: contactId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AddressId:
+      name: addressId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PartySearch:
+      name: search
+      in: query
+      schema: { type: string }
+    PartyPage:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PartyPageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+    PartySort:
+      name: sort
+      in: query
+      schema: { type: string, enum: [name, number, created, updated], default: name }
+    PartyStatus:
+      name: status
+      in: query
+      schema: { type: string, enum: [active, inactive] }
+    PartyType:
+      name: partyType
+      in: query
+      schema: { type: string, enum: [organization, individual] }
+    PartyVatRegistered:
+      name: vatRegistered
+      in: query
+      schema: { type: boolean }
+    PartyCity:
+      name: city
+      in: query
+      schema: { type: string }
+    PartyTag:
+      name: tagId
+      in: query
+      schema: { type: string, format: uuid }
+    PartyRolePath:
+      name: role
+      in: path
+      required: true
+      schema: { type: string, enum: [customers, suppliers] }
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    User:
+      type: object
+      required: [id, email, displayName]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+    Organization:
+      type: object
+      required:
+        - id
+        - legalNameEnglish
+        - country
+        - currency
+        - timezone
+        - defaultLanguage
+        - vatRegistered
+      properties:
+        id:
+          type: string
+          format: uuid
+        legalNameEnglish:
+          type: string
+        legalNameArabic:
+          type: ["string", "null"]
+        tradingNameEnglish:
+          type: ["string", "null"]
+        tradingNameArabic:
+          type: ["string", "null"]
+        businessType:
+          type: ["string", "null"]
+          enum:
+            - establishment
+            - limited_liability_company
+            - joint_stock_company
+            - professional_company
+            - non_profit
+            - other
+            - null
+        vatNumber:
+          type: ["string", "null"]
+        commercialRegistrationNumber:
+          type: ["string", "null"]
+        country:
+          type: string
+        city:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        streetName:
+          type: ["string", "null"]
+        postalCode:
+          type: ["string", "null"]
+        additionalNumber:
+          type: ["string", "null"]
+        buildingNumber:
+          type: ["string", "null"]
+        district:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        logoUrl:
+          type: ["string", "null"]
+        currency:
+          type: string
+        fiscalYearStart:
+          type: string
+        defaultLanguage:
+          type: string
+          enum: [en, ar]
+        timezone:
+          type: string
+        vatRegistered:
+          type: boolean
+        numberFormat:
+          type: string
+          enum: [western, arabic]
+        invoiceLanguage:
+          type: string
+          enum: [en, ar, bilingual]
+        onboardingCompleted:
+          type: boolean
+        onboardingCurrentStep:
+          type: integer
+          minimum: 1
+          maximum: 5
+        createdAt:
+          type: string
+          format: date-time
+    OrganizationInput:
+      type: object
+      required: [legalNameEnglish]
+      properties:
+        legalNameEnglish:
+          type: string
+          minLength: 1
+        legalNameArabic:
+          type: ["string", "null"]
+        tradingNameEnglish:
+          type: ["string", "null"]
+        tradingNameArabic:
+          type: ["string", "null"]
+        businessType:
+          type: ["string", "null"]
+          enum:
+            - establishment
+            - limited_liability_company
+            - joint_stock_company
+            - professional_company
+            - non_profit
+            - other
+            - null
+        vatNumber:
+          type: ["string", "null"]
+        commercialRegistrationNumber:
+          type: ["string", "null"]
+        country:
+          type: string
+          default: Saudi Arabia
+        city:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        streetName:
+          type: ["string", "null"]
+        postalCode:
+          type: ["string", "null"]
+        additionalNumber:
+          type: ["string", "null"]
+        buildingNumber:
+          type: ["string", "null"]
+        district:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        currency:
+          type: string
+          default: SAR
+        fiscalYearStart:
+          type: string
+          default: "01-01"
+        defaultLanguage:
+          type: string
+          enum: [en, ar]
+          default: en
+        timezone:
+          type: string
+          default: Asia/Riyadh
+        vatRegistered:
+          type: boolean
+          default: false
+        numberFormat:
+          type: string
+          enum: [western, arabic]
+          default: western
+        invoiceLanguage:
+          type: string
+          enum: [en, ar, bilingual]
+          default: bilingual
+        onboardingCompleted:
+          type: boolean
+          default: false
+        onboardingCurrentStep:
+          type: integer
+          minimum: 1
+          maximum: 5
+          default: 1
+    OrganizationUpdate:
+      allOf:
+        - $ref: "#/components/schemas/OrganizationInput"
+    OrganizationMembership:
+      type: object
+      required: [organization, role]
+      properties:
+        branchId: { type: [string, "null"], format: uuid }
+        organization:
+          $ref: "#/components/schemas/Organization"
+        role:
+          type: string
+          enum: [owner, admin, accountant, sales, purchasing, viewer]
+    CurrentSession:
+      type: object
+      required: [user, organizations, preferences]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationMembership"
+        preferences:
+          $ref: "#/components/schemas/UserPreferences"
+    UserPreferences:
+      type: object
+      required: [language, appearance, density, sidebarCollapsed]
+      properties:
+        currentBranchId: { type: [string, "null"], format: uuid }
+        language:
+          type: string
+          enum: [en, ar]
+        appearance:
+          type: string
+          enum: [light, dark, system]
+        density:
+          type: string
+          enum: [compact, comfortable]
+        sidebarCollapsed:
+          type: boolean
+        currentOrganizationId:
+          type: ["string", "null"]
+          format: uuid
+    UserPreferencesInput:
+      type: object
+      properties:
+        currentBranchId: { type: [string, "null"], format: uuid }
+        language:
+          type: string
+          enum: [en, ar]
+        appearance:
+          type: string
+          enum: [light, dark, system]
+        density:
+          type: string
+          enum: [compact, comfortable]
+        sidebarCollapsed:
+          type: boolean
+        currentOrganizationId:
+          type: ["string", "null"]
+          format: uuid
+    DashboardSummary:
+      type: object
+      required: [currency, revenue, receivables, expenses, netProfit, hasComparativeData, recentTransactions, customerCount, supplierCount, customerChecklist, itemCount, itemChecklist]
+      properties:
+        currency:
+          type: string
+        revenue:
+          type: string
+        receivables:
+          type: string
+        expenses:
+          type: string
+        netProfit:
+          type: string
+        hasComparativeData:
+          type: boolean
+        recentTransactions:
+          type: array
+          items:
+            type: object
+            required: [id, label, amount]
+            properties:
+              id:
+                type: string
+              label:
+                type: string
+              amount:
+                type: string
+        customerCount: { type: integer }
+        supplierCount: { type: integer }
+        customerChecklist:
+          type: object
+          required: [hasCustomers, complete]
+          properties:
+            hasCustomers: { type: boolean }
+            complete: { type: boolean }
+        itemCount: { type: integer }
+        itemChecklist:
+          type: object
+          required: [hasItems, complete]
+          properties:
+            hasItems: { type: boolean }
+            complete: { type: boolean }
+    CatalogItemType: { type: string, enum: [PRODUCT, SERVICE] }
+    CatalogItemStatus: { type: string, enum: [ACTIVE, INACTIVE] }
+    TaxCategory: { type: string, enum: [STANDARD, ZERO_RATED, EXEMPT, OUT_OF_SCOPE] }
+    CatalogItemInput:
+      type: object
+      required: [type, name, nameAr, unitId, salesPrice, purchasePrice, taxCategory, taxRate]
+      properties:
+        type: { $ref: "#/components/schemas/CatalogItemType" }
+        name: { type: string, minLength: 1 }
+        nameAr: { type: string, minLength: 1 }
+        description: { type: [string, "null"] }
+        descriptionAr: { type: [string, "null"] }
+        unitId: { type: string, format: uuid }
+        salesPrice: { type: string, pattern: "^\\d+(\\.\\d{1,2})?$" }
+        purchasePrice: { type: string, pattern: "^\\d+(\\.\\d{1,2})?$" }
+        taxCategory: { $ref: "#/components/schemas/TaxCategory" }
+        taxRate: { type: string, pattern: "^\\d+(\\.\\d{1,2})?$" }
+        sku: { type: [string, "null"] }
+        barcode: { type: [string, "null"] }
+        trackInventory: { type: boolean, default: false }
+    CatalogItemUpdate:
+      allOf:
+        - $ref: "#/components/schemas/CatalogItemInput"
+    CatalogItemStatusInput:
+      type: object
+      required: [status]
+      properties: { status: { $ref: "#/components/schemas/CatalogItemStatus" } }
+    CatalogUnit:
+      type: object
+      required: [id, code, name, nameAr]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        nameAr: { type: string }
+    CatalogItem:
+      allOf:
+        - $ref: "#/components/schemas/CatalogItemInput"
+        - type: object
+          required: [id, organizationId, code, status, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            organizationId: { type: string, format: uuid }
+            code: { type: string }
+            status: { $ref: "#/components/schemas/CatalogItemStatus" }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    CatalogListResponse:
+      type: object
+      required: [items, page, pageSize, total, summary]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CatalogItem" } }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        summary:
+          type: object
+          required: [total, products, services, active]
+          properties:
+            total: { type: integer }
+            products: { type: integer }
+            services: { type: integer }
+            active: { type: integer }
+    TaxDefinition:
+      type: object
+      required: [category, rate, name, nameAr]
+      properties:
+        category: { $ref: "#/components/schemas/TaxCategory" }
+        rate: { type: string }
+        name: { type: string }
+        nameAr: { type: string }
+    CatalogImportInput:
+      type: object
+      properties:
+        csv: { type: [string, "null"] }
+        rows: { type: array, items: { type: object, additionalProperties: true } }
+    CatalogImportPreview:
+      type: object
+      required: [totalRows, validRows, errors, rows]
+      properties:
+        totalRows: { type: integer }
+        validRows: { type: integer }
+        errors: { type: array, items: { type: object, additionalProperties: true } }
+        rows: { type: array, items: { type: object, additionalProperties: true } }
+    CatalogImportResult:
+      type: object
+      required: [imported, skipped]
+      properties:
+        imported: { type: integer }
+        skipped: { type: integer }
+    AuditLog:
+      type: object
+      required: [id, action, entityType, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: ["string", "null"]
+        actorName:
+          type: ["string", "null"]
+        previousValues:
+          type: ["object", "null"]
+          additionalProperties: true
+        newValues:
+          type: ["object", "null"]
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+    ModuleDefinition:
+      type: object
+      required:
+        - key
+        - name
+        - nameAr
+        - description
+        - descriptionAr
+        - category
+        - icon
+        - route
+        - status
+        - sortOrder
+        - dependencies
+        - availableForActivation
+        - features
+      properties:
+        key:
+          type: string
+          enum: [finance, sales, purchases, catalog, accounting, reports, zatca, inventory, banking, users, branches, fleet, projects, assets, intelligence, automate]
+        name:
+          type: string
+        nameAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        category:
+          type: string
+          enum: [business, intelligence, automation]
+        icon:
+          type: string
+        route:
+          type: string
+        status:
+          type: string
+          enum: [AVAILABLE, COMING_SOON, BETA, DISABLED]
+        sortOrder:
+          type: integer
+        dependencies:
+          type: array
+          items:
+            type: string
+        availableForActivation:
+          type: boolean
+        features:
+          type: array
+          items:
+            type: string
+    OrganizationModule:
+      type: object
+      required: [module, enabled]
+      properties:
+        module:
+          $ref: "#/components/schemas/ModuleDefinition"
+        enabled:
+          type: boolean
+        activatedAt:
+          type: ["string", "null"]
+          format: date-time
+    PartyCreateInput:
+      type: object
+      required: [partyType]
+      properties:
+        partyType: { type: string, enum: [organization, individual] }
+        businessNameEnglish: { type: [string, "null"] }
+        businessNameArabic: { type: [string, "null"] }
+        legalNameEnglish: { type: [string, "null"] }
+        legalNameArabic: { type: [string, "null"] }
+        firstName: { type: [string, "null"] }
+        lastName: { type: [string, "null"] }
+        arabicName: { type: [string, "null"] }
+        commercialRegistrationNumber: { type: [string, "null"] }
+        vatRegistered: { type: boolean, default: false }
+        vatNumber: { type: [string, "null"] }
+        primaryEmail: { type: [string, "null"], format: email }
+        primaryPhone: { type: [string, "null"] }
+        website: { type: [string, "null"], format: uri }
+        defaultCurrency: { type: string, default: SAR }
+        defaultLanguage: { type: string, enum: [en, ar], default: en }
+        notes: { type: [string, "null"] }
+        paymentTerms: { type: [string, "null"] }
+        creditLimit: { type: [string, "null"] }
+        taxTreatment: { type: [string, "null"] }
+    PartyUpdateInput:
+      allOf:
+        - $ref: "#/components/schemas/PartyCreateInput"
+    PartyStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [active, inactive] }
+    PartyRoleInput:
+      type: object
+      properties:
+        paymentTerms: { type: [string, "null"] }
+        creditLimit: { type: [string, "null"] }
+        taxTreatment: { type: [string, "null"] }
+    PartyRole:
+      type: object
+      required: [id, role, partyNumber]
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string, enum: [customer, supplier] }
+        partyNumber: { type: string }
+        paymentTerms: { type: [string, "null"] }
+        creditLimit: { type: [string, "null"] }
+        taxTreatment: { type: [string, "null"] }
+    PartyListItem:
+      type: object
+      required: [id, displayName, partyType, status, roles, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        businessNameArabic: { type: [string, "null"] }
+        partyType: { type: string }
+        status: { type: string }
+        partyNumber: { type: [string, "null"] }
+        vatNumber: { type: [string, "null"] }
+        primaryEmail: { type: [string, "null"] }
+        primaryPhone: { type: [string, "null"] }
+        city: { type: [string, "null"] }
+        primaryContact: { type: [string, "null"] }
+        roles:
+          type: array
+          items: { $ref: "#/components/schemas/PartyRole" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PartyListResponse:
+      type: object
+      required: [items, page, pageSize, total, summary]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PartyListItem" }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        summary:
+          type: object
+          required: [total, active, withBalance]
+          properties:
+            total: { type: integer }
+            active: { type: integer }
+            withBalance: { type: integer }
+    PartyDetail:
+      allOf:
+        - $ref: "#/components/schemas/PartyListItem"
+        - type: object
+          required: [roles, contacts, addresses, tags, documents]
+          properties:
+            roles:
+              type: array
+              items: { $ref: "#/components/schemas/PartyRole" }
+            contacts:
+              type: array
+              items: { $ref: "#/components/schemas/PartyContact" }
+            addresses:
+              type: array
+              items: { $ref: "#/components/schemas/PartyAddress" }
+            tags:
+              type: array
+              items: { $ref: "#/components/schemas/PartyTag" }
+            documents:
+              type: array
+              items: { $ref: "#/components/schemas/PartyDocument" }
+    PartyDuplicateInput:
+      type: object
+      properties:
+        businessNameEnglish: { type: [string, "null"] }
+        vatNumber: { type: [string, "null"] }
+        commercialRegistrationNumber: { type: [string, "null"] }
+        primaryEmail: { type: [string, "null"] }
+        primaryPhone: { type: [string, "null"] }
+    DuplicateWarning:
+      type: object
+      required: [partyId, displayName, strength, reason]
+      properties:
+        partyId: { type: string, format: uuid }
+        displayName: { type: string }
+        strength: { type: string, enum: [exact, possible] }
+        reason: { type: string }
+    PartyContactInput:
+      type: object
+      required: [firstName]
+      properties:
+        firstName: { type: string, minLength: 1 }
+        lastName: { type: [string, "null"] }
+        jobTitle: { type: [string, "null"] }
+        department: { type: [string, "null"] }
+        email: { type: [string, "null"], format: email }
+        phone: { type: [string, "null"] }
+        mobile: { type: [string, "null"] }
+        preferredLanguage: { type: string, enum: [en, ar] }
+        notes: { type: [string, "null"] }
+        isPrimary: { type: boolean, default: false }
+    PartyContact:
+      allOf:
+        - $ref: "#/components/schemas/PartyContactInput"
+        - type: object
+          required: [id, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    PartyAddressInput:
+      type: object
+      properties:
+        label: { type: [string, "null"] }
+        addressType: { type: string, enum: [billing, shipping, registered, other] }
+        buildingNumber: { type: [string, "null"] }
+        street: { type: [string, "null"] }
+        district: { type: [string, "null"] }
+        city: { type: [string, "null"] }
+        province: { type: [string, "null"] }
+        postalCode: { type: [string, "null"] }
+        additionalNumber: { type: [string, "null"] }
+        country: { type: string, default: Saudi Arabia }
+        isDefaultBilling: { type: boolean, default: false }
+        isDefaultShipping: { type: boolean, default: false }
+    PartyAddress:
+      allOf:
+        - $ref: "#/components/schemas/PartyAddressInput"
+        - type: object
+          required: [id, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    PartyTagInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        color: { type: [string, "null"] }
+    PartyTag:
+      allOf:
+        - $ref: "#/components/schemas/PartyTagInput"
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+    PartyDocument:
+      type: object
+      required: [id, fileName, documentType, objectPath, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        fileName: { type: string }
+        documentType: { type: string }
+        objectPath: { type: string }
+        contentType: { type: [string, "null"] }
+        size: { type: [integer, "null"] }
+        createdAt: { type: string, format: date-time }
+    PartyDocumentInput:
+      type: object
+      required: [fileName, documentType, objectPath]
+      properties:
+        fileName: { type: string, minLength: 1, maxLength: 255 }
+        documentType: { type: string, minLength: 1, maxLength: 80 }
+        objectPath: { type: string, pattern: "^/objects/" }
+        contentType: { type: [string, "null"], maxLength: 160 }
+        size: { type: [integer, "null"], minimum: 0 }
+    PartyDocumentUpdateInput:
+      type: object
+      required: [fileName]
+      properties:
+        fileName: { type: string, minLength: 1, maxLength: 255 }
+    PartyImportInput:
+      type: object
+      properties:
+        csv: { type: [string, "null"] }
+        rows:
+          type: array
+          items: { type: object, additionalProperties: true }
+    PartyImportPreview:
+      type: object
+      required: [role, totalRows, validRows, errors, rows]
+      properties:
+        role: { type: string, enum: [customer, supplier] }
+        totalRows: { type: integer }
+        validRows: { type: integer }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              row: { type: integer }
+              field: { type: string }
+              error: { type: string }
+        rows:
+          type: array
+          items: { type: object, additionalProperties: true }
+    PartyImportResult:
+      type: object
+      required: [imported, skipped]
+      properties:
+        imported: { type: integer }
+        skipped: { type: integer }
+    RequestUploadUrlInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string }
+        size: { type: integer, minimum: 0 }
+        contentType: { type: string }
+    RequestUploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string }
+        metadata: { type: object, additionalProperties: true }
+    QuotationItemInput:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        catalogItemId: { type: [string, "null"], format: uuid }
+        itemCode: { type: [string, "null"] }
+        description: { type: string, minLength: 1 }
+        descriptionAr: { type: [string, "null"] }
+        unitId: { type: [string, "null"], format: uuid }
+        quantity: { type: string, default: "1.0000" }
+        unitPrice: { type: string, default: "0.00" }
+        discountAmount: { type: string, default: "0.00" }
+        taxCategory: { type: string, enum: [STANDARD, ZERO, EXEMPT, OUT_OF_SCOPE], default: "STANDARD" }
+        taxRate: { type: string, default: "15.00" }
+    QuotationItem:
+      type: object
+      required: [id, quotationId, description, quantity, unitPrice, discountAmount, taxCategory, taxRate, taxAmount, lineTotal, sortOrder]
+      properties:
+        id: { type: string, format: uuid }
+        quotationId: { type: string, format: uuid }
+        catalogItemId: { type: [string, "null"], format: uuid }
+        itemCode: { type: [string, "null"] }
+        description: { type: string }
+        descriptionAr: { type: [string, "null"] }
+        unitId: { type: [string, "null"], format: uuid }
+        quantity: { type: string }
+        unitPrice: { type: string }
+        discountAmount: { type: string }
+        taxCategory: { type: string }
+        taxRate: { type: string }
+        taxAmount: { type: string }
+        lineTotal: { type: string }
+        sortOrder: { type: integer }
+    QuotationInput:
+      type: object
+      required: [customerId, items]
+      properties:
+        customerId: { type: string, format: uuid }
+        issueDate: { type: [string, "null"], format: date-time }
+        validUntilDate: { type: [string, "null"], format: date-time }
+        currency: { type: string, default: "SAR" }
+        notes: { type: [string, "null"] }
+        terms: { type: [string, "null"] }
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/QuotationItemInput" }
+    QuotationUpdateInput:
+      type: object
+      properties:
+        customerId: { type: [string, "null"], format: uuid }
+        issueDate: { type: [string, "null"], format: date-time }
+        validUntilDate: { type: [string, "null"], format: date-time }
+        currency: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+        terms: { type: [string, "null"] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/QuotationItemInput" }
+    QuotationStatusUpdateInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [DRAFT, SENT, ACCEPTED, DECLINED, EXPIRED, CONVERTED] }
+    Quotation:
+      type: object
+      required: [id, organizationId, quotationNumber, customerId, issueDate, currency, subtotal, discountAmount, taxAmount, totalAmount, status, items, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        quotationNumber: { type: string }
+        customerId: { type: string, format: uuid }
+        customerName: { type: [string, "null"] }
+        issueDate: { type: string, format: date-time }
+        validUntilDate: { type: [string, "null"], format: date-time }
+        currency: { type: string }
+        subtotal: { type: string }
+        discountAmount: { type: string }
+        taxAmount: { type: string }
+        totalAmount: { type: string }
+        status: { type: string, enum: [DRAFT, SENT, ACCEPTED, DECLINED, EXPIRED, CONVERTED] }
+        notes: { type: [string, "null"] }
+        terms: { type: [string, "null"] }
+        convertedInvoiceId: { type: [string, "null"], format: uuid }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/QuotationItem" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    QuotationListResponse:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Quotation" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    InvoiceItemInput:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        catalogItemId: { type: [string, "null"], format: uuid }
+        itemCode: { type: [string, "null"] }
+        description: { type: string, minLength: 1 }
+        descriptionAr: { type: [string, "null"] }
+        unitId: { type: [string, "null"], format: uuid }
+        quantity: { type: string, default: "1.0000" }
+        unitPrice: { type: string, default: "0.00" }
+        discountAmount: { type: string, default: "0.00" }
+        taxCategory: { type: string, enum: [STANDARD, ZERO, EXEMPT, OUT_OF_SCOPE], default: "STANDARD" }
+        taxRate: { type: string, default: "15.00" }
+    InvoiceItem:
+      type: object
+      required: [id, invoiceId, description, quantity, unitPrice, discountAmount, taxCategory, taxRate, taxAmount, lineTotal, sortOrder]
+      properties:
+        id: { type: string, format: uuid }
+        invoiceId: { type: string, format: uuid }
+        catalogItemId: { type: [string, "null"], format: uuid }
+        itemCode: { type: [string, "null"] }
+        description: { type: string }
+        descriptionAr: { type: [string, "null"] }
+        unitId: { type: [string, "null"], format: uuid }
+        quantity: { type: string }
+        unitPrice: { type: string }
+        discountAmount: { type: string }
+        taxCategory: { type: string }
+        taxRate: { type: string }
+        taxAmount: { type: string }
+        lineTotal: { type: string }
+        sortOrder: { type: integer }
+    InvoiceInput:
+      type: object
+      required: [customerId, items]
+      properties:
+        invoiceType: { type: string, enum: [STANDARD, SIMPLIFIED, CREDIT_NOTE, DEBIT_NOTE], default: "STANDARD" }
+        customerId: { type: string, format: uuid }
+        issueDate: { type: [string, "null"], format: date-time }
+        dueDate: { type: [string, "null"], format: date-time }
+        currency: { type: string, default: "SAR" }
+        notes: { type: [string, "null"] }
+        terms: { type: [string, "null"] }
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/InvoiceItemInput" }
+    InvoiceUpdateInput:
+      type: object
+      properties:
+        invoiceType: { type: [string, "null"] }
+        customerId: { type: [string, "null"], format: uuid }
+        issueDate: { type: [string, "null"], format: date-time }
+        dueDate: { type: [string, "null"], format: date-time }
+        currency: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+        terms: { type: [string, "null"] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/InvoiceItemInput" }
+    InvoiceStatusUpdateInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [DRAFT, ISSUED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED] }
+    Invoice:
+      type: object
+      required: [id, organizationId, invoiceNumber, invoiceType, customerId, issueDate, currency, subtotal, discountAmount, taxAmount, totalAmount, status, items, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        invoiceNumber: { type: string }
+        invoiceType: { type: string, enum: [STANDARD, SIMPLIFIED, CREDIT_NOTE, DEBIT_NOTE] }
+        originalInvoiceId: { type: [string, "null"], format: uuid }
+        billingReference: { type: [string, "null"] }
+        adjustmentReason: { type: [string, "null"] }
+        originalInvoice:
+          type: [object, "null"]
+          properties:
+            id: { type: string, format: uuid }
+            invoiceNumber: { type: string }
+            invoiceType: { type: string }
+        linkedNotes:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required: [id, invoiceNumber, invoiceType, issueDate, totalAmount, status]
+            properties:
+              id: { type: string, format: uuid }
+              invoiceNumber: { type: string }
+              invoiceType: { type: string }
+              issueDate: { type: string, format: date-time }
+              totalAmount: { type: string }
+              status: { type: string }
+              adjustmentReason: { type: [string, "null"] }
+        quotationId: { type: [string, "null"], format: uuid }
+        customerId: { type: string, format: uuid }
+        customerName: { type: [string, "null"] }
+        customerVatNumber: { type: [string, "null"] }
+        issueDate: { type: string, format: date-time }
+        dueDate: { type: [string, "null"], format: date-time }
+        currency: { type: string }
+        subtotal: { type: string }
+        discountAmount: { type: string }
+        taxAmount: { type: string }
+        totalAmount: { type: string }
+        status: { type: string, enum: [DRAFT, ISSUED, SUBMITTED, CLEARED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED] }
+        zatcaQrCode: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+        terms: { type: [string, "null"] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/InvoiceItem" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    InvoiceListResponse:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Invoice" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    PurchaseBillItemInput:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        catalogItemId: { type: [string, "null"], format: uuid }
+        itemCode: { type: [string, "null"] }
+        description: { type: string, minLength: 1 }
+        descriptionAr: { type: [string, "null"] }
+        unitId: { type: [string, "null"], format: uuid }
+        quantity: { type: string, default: "1.0000" }
+        unitPrice: { type: string, default: "0.00" }
+        discountAmount: { type: string, default: "0.00" }
+        taxCategory: { type: string, enum: [STANDARD, ZERO, EXEMPT, OUT_OF_SCOPE], default: "STANDARD" }
+        taxRate: { type: string, default: "15.00" }
+    PurchaseBillItem:
+      type: object
+      required: [id, billId, description, quantity, unitPrice, discountAmount, taxCategory, taxRate, taxAmount, lineTotal, sortOrder]
+      properties:
+        id: { type: string, format: uuid }
+        billId: { type: string, format: uuid }
+        catalogItemId: { type: [string, "null"], format: uuid }
+        itemCode: { type: [string, "null"] }
+        description: { type: string }
+        descriptionAr: { type: [string, "null"] }
+        unitId: { type: [string, "null"], format: uuid }
+        quantity: { type: string }
+        unitPrice: { type: string }
+        discountAmount: { type: string }
+        taxCategory: { type: string }
+        taxRate: { type: string }
+        taxAmount: { type: string }
+        lineTotal: { type: string }
+        sortOrder: { type: integer }
+    PurchaseBillInput:
+      type: object
+      required: [supplierId, items]
+      properties:
+        supplierId: { type: string, format: uuid }
+        supplierBillNumber: { type: [string, "null"] }
+        issueDate: { type: [string, "null"], format: date-time }
+        dueDate: { type: [string, "null"], format: date-time }
+        currency: { type: string, default: "SAR" }
+        notes: { type: [string, "null"] }
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/PurchaseBillItemInput" }
+    PurchaseBillUpdateInput:
+      type: object
+      properties:
+        supplierId: { type: [string, "null"], format: uuid }
+        supplierBillNumber: { type: [string, "null"] }
+        issueDate: { type: [string, "null"], format: date-time }
+        dueDate: { type: [string, "null"], format: date-time }
+        currency: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PurchaseBillItemInput" }
+    PurchaseBillStatusUpdateInput:
+      type: object
+      required: [status]
+      properties:
+        amountPaid: { type: string, description: Total posted supplier payments for this bill }
+        status: { type: string, enum: [DRAFT, RECEIVED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED] }
+    PurchaseBill:
+      type: object
+      required: [id, organizationId, billNumber, supplierId, issueDate, currency, subtotal, discountAmount, taxAmount, totalAmount, status, items, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        billNumber: { type: string }
+        supplierId: { type: string, format: uuid }
+        supplierName: { type: [string, "null"] }
+        supplierVatNumber: { type: [string, "null"] }
+        supplierBillNumber: { type: [string, "null"] }
+        issueDate: { type: string, format: date-time }
+        dueDate: { type: [string, "null"], format: date-time }
+        currency: { type: string }
+        subtotal: { type: string }
+        discountAmount: { type: string }
+        taxAmount: { type: string }
+        totalAmount: { type: string }
+        status: { type: string, enum: [DRAFT, RECEIVED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED] }
+        notes: { type: [string, "null"] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PurchaseBillItem" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PurchaseBillListResponse:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PurchaseBill" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    ExpenseInput:
+      type: object
+      required: [category, description, amount]
+      properties:
+        category: { type: string, minLength: 1 }
+        description: { type: string, minLength: 1 }
+        amount: { type: string, default: "0.00" }
+        taxAmount: { type: string, default: "0.00" }
+        paymentMethod: { type: string, default: "CASH" }
+        expenseDate: { type: [string, "null"], format: date-time }
+        supplierId: { type: [string, "null"], format: uuid }
+        referenceNumber: { type: [string, "null"] }
+        receiptUrl: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+    ExpenseUpdateInput:
+      type: object
+      properties:
+        category: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        amount: { type: [string, "null"] }
+        taxAmount: { type: [string, "null"] }
+        paymentMethod: { type: [string, "null"] }
+        expenseDate: { type: [string, "null"], format: date-time }
+        supplierId: { type: [string, "null"], format: uuid }
+        referenceNumber: { type: [string, "null"] }
+        receiptUrl: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+    Expense:
+      type: object
+      required: [id, organizationId, expenseNumber, category, description, amount, taxAmount, paymentMethod, expenseDate, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        expenseNumber: { type: string }
+        category: { type: string }
+        description: { type: string }
+        amount: { type: string }
+        taxAmount: { type: string }
+        paymentMethod: { type: string }
+        expenseDate: { type: string, format: date-time }
+        supplierId: { type: [string, "null"], format: uuid }
+        supplierName: { type: [string, "null"] }
+        referenceNumber: { type: [string, "null"] }
+        receiptUrl: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+        status: { type: string, enum: [PAID, PENDING, REJECTED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ExpenseListResponse:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Expense" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    AccountInput:
+      type: object
+      required: [code, nameEnglish, nameArabic, type]
+      properties:
+        code: { type: string, minLength: 1 }
+        nameEnglish: { type: string, minLength: 1 }
+        nameArabic: { type: string, minLength: 1 }
+        type: { type: string, enum: [ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE] }
+        subtype: { type: string, default: "OTHER" }
+        parentAccountId: { type: [string, "null"], format: uuid }
+    Account:
+      type: object
+      required: [id, organizationId, code, nameEnglish, nameArabic, type, subtype, isSystemAccount, isControlAccount, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        code: { type: string }
+        nameEnglish: { type: string }
+        nameArabic: { type: string }
+        type: { type: string, enum: [ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE] }
+        subtype: { type: string }
+        parentAccountId: { type: [string, "null"], format: uuid }
+        isSystemAccount: { type: boolean }
+        isControlAccount: { type: boolean }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AccountListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Account" }
+        total: { type: integer }
+    JournalEntryLineInput:
+      type: object
+      required: [accountId]
+      properties:
+        accountId: { type: string, format: uuid }
+        partyId: { type: [string, "null"], format: uuid, description: Required for manual AR (10300) and AP (20100) lines. }
+        statementCurrency: { type: string, default: SAR, pattern: '^[A-Z]{3}$' }
+        description: { type: [string, "null"] }
+        debit: { type: string, default: "0.00" }
+        credit: { type: string, default: "0.00" }
+    JournalEntryLine:
+      type: object
+      required: [id, journalEntryId, accountId, debit, credit, sortOrder]
+      properties:
+        id: { type: string, format: uuid }
+        journalEntryId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        accountCode: { type: [string, "null"] }
+        accountName: { type: [string, "null"] }
+        partyId: { type: [string, "null"], format: uuid }
+        statementCurrency: { type: string }
+        description: { type: [string, "null"] }
+        debit: { type: string }
+        credit: { type: string }
+        sortOrder: { type: integer }
+    JournalEntryInput:
+      type: object
+      required: [description, lines]
+      properties:
+        entryDate: { type: [string, "null"], format: date-time }
+        postingDate: { type: [string, "null"], format: date-time }
+        referenceNumber: { type: [string, "null"] }
+        description: { type: string, minLength: 1 }
+        descriptionAr: { type: [string, "null"] }
+        lines:
+          type: array
+          minItems: 2
+          items: { $ref: "#/components/schemas/JournalEntryLineInput" }
+    JournalEntry:
+      type: object
+      required: [id, organizationId, entryNumber, entryDate, postingDate, sourceDocumentType, description, status, totalDebit, totalCredit, lines, createdAt, updatedAt]
+      properties:
+        reversal:
+          type: [object, "null"]
+          required: [id, entryNumber, status]
+          properties:
+            id: { type: string, format: uuid }
+            entryNumber: { type: string }
+            status: { type: string }
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        entryNumber: { type: string }
+        entryDate: { type: string, format: date-time }
+        postingDate: { type: string, format: date-time }
+        referenceNumber: { type: [string, "null"] }
+        sourceDocumentType: { type: string }
+        sourceDocumentId: { type: [string, "null"], format: uuid }
+        description: { type: string }
+        descriptionAr: { type: [string, "null"] }
+        status: { type: string }
+        totalDebit: { type: string }
+        totalCredit: { type: string }
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/JournalEntryLine" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    JournalEntryListResponse:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/JournalEntry" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    TrialBalanceItem:
+      type: object
+      required: [accountId, code, nameEnglish, nameArabic, type, debit, credit, netBalance]
+      properties:
+        accountId: { type: string, format: uuid }
+        code: { type: string }
+        nameEnglish: { type: string }
+        nameArabic: { type: string }
+        type: { type: string }
+        debit: { type: string }
+        credit: { type: string }
+        netBalance: { type: string }
+    TrialBalanceResponse:
+      type: object
+      required: [items, totalDebit, totalCredit, isBalanced, asOfDate]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/TrialBalanceItem" }
+        totalDebit: { type: string }
+        totalCredit: { type: string }
+        isBalanced: { type: boolean }
+        asOfDate: { type: string, format: date-time }
+    ProfitAndLossCategoryItem:
+      type: object
+      required: [accountId, code, nameEnglish, nameArabic, amount]
+      properties:
+        accountId: { type: string, format: uuid }
+        code: { type: string }
+        nameEnglish: { type: string }
+        nameArabic: { type: string }
+        amount: { type: string }
+    ProfitAndLossCategory:
+      type: object
+      required: [categoryKey, categoryNameEn, categoryNameAr, totalAmount, items]
+      properties:
+        categoryKey: { type: string }
+        categoryNameEn: { type: string }
+        categoryNameAr: { type: string }
+        totalAmount: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ProfitAndLossCategoryItem" }
+    ProfitAndLossReport:
+      type: object
+      required: [currency, startDate, endDate, totalRevenue, totalCostOfSales, grossProfit, totalExpenses, netOperatingIncome, netProfit, revenueCategories, expenseCategories]
+      properties:
+        currency: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        totalRevenue: { type: string }
+        totalCostOfSales: { type: string }
+        grossProfit: { type: string }
+        totalExpenses: { type: string }
+        netOperatingIncome: { type: string }
+        netProfit: { type: string }
+        revenueCategories:
+          type: array
+          items: { $ref: "#/components/schemas/ProfitAndLossCategory" }
+        expenseCategories:
+          type: array
+          items: { $ref: "#/components/schemas/ProfitAndLossCategory" }
+    BalanceSheetAccount:
+      type: object
+      required: [accountId, code, nameEnglish, nameArabic, balance]
+      properties:
+        accountId: { type: string, format: uuid }
+        code: { type: string }
+        nameEnglish: { type: string }
+        nameArabic: { type: string }
+        balance: { type: string }
+    BalanceSheetSection:
+      type: object
+      required: [sectionKey, titleEn, titleAr, totalBalance, accounts]
+      properties:
+        sectionKey: { type: string }
+        titleEn: { type: string }
+        titleAr: { type: string }
+        totalBalance: { type: string }
+        accounts:
+          type: array
+          items: { $ref: "#/components/schemas/BalanceSheetAccount" }
+    BalanceSheetReport:
+      type: object
+      required: [currency, asOfDate, totalAssets, totalLiabilities, totalEquity, totalLiabilitiesAndEquity, isBalanced, assetsSections, liabilitiesSections, equitySections]
+      properties:
+        currency: { type: string }
+        asOfDate: { type: string, format: date-time }
+        totalAssets: { type: string }
+        totalLiabilities: { type: string }
+        totalEquity: { type: string }
+        totalLiabilitiesAndEquity: { type: string }
+        isBalanced: { type: boolean }
+        assetsSections:
+          type: array
+          items: { $ref: "#/components/schemas/BalanceSheetSection" }
+        liabilitiesSections:
+          type: array
+          items: { $ref: "#/components/schemas/BalanceSheetSection" }
+        equitySections:
+          type: array
+          items: { $ref: "#/components/schemas/BalanceSheetSection" }
+    ZatcaVatBox:
+      type: object
+      required: [boxNumber, titleEn, titleAr, taxableAmount, vatAmount]
+      properties:
+        boxNumber: { type: string }
+        titleEn: { type: string }
+        titleAr: { type: string }
+        taxableAmount: { type: string }
+        vatAmount: { type: string }
+    ZatcaVatReturnReport:
+      type: object
+      required: [currency, startDate, endDate, totalSalesTaxable, totalOutputVat, totalPurchasesTaxable, totalInputVat, netVatPayable, isRefundable, salesBoxes, purchaseBoxes]
+      properties:
+        currency: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        totalSalesTaxable: { type: string }
+        totalOutputVat: { type: string }
+        totalPurchasesTaxable: { type: string }
+        totalInputVat: { type: string }
+        netVatPayable: { type: string }
+        isRefundable: { type: boolean }
+        salesBoxes:
+          type: array
+          items: { $ref: "#/components/schemas/ZatcaVatBox" }
+        purchaseBoxes:
+          type: array
+          items: { $ref: "#/components/schemas/ZatcaVatBox" }
+    AccountLedgerEntry:
+      type: object
+      required: [id, date, reference, source, description, debit, credit, runningBalance]
+      properties:
+        id: { type: string }
+        date: { type: string, format: date-time }
+        reference: { type: string }
+        source: { type: string }
+        description: { type: string }
+        debit: { type: string }
+        credit: { type: string }
+        runningBalance: { type: string }
+    AccountLedgerReport:
+      type: object
+      required: [accountId, accountCode, accountNameEn, accountNameAr, currency, startDate, endDate, openingBalance, totalDebit, totalCredit, closingBalance, entries]
+      properties:
+        accountId: { type: string, format: uuid }
+        accountCode: { type: string }
+        accountNameEn: { type: string }
+        accountNameAr: { type: string }
+        currency: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        openingBalance: { type: string }
+        totalDebit: { type: string }
+        totalCredit: { type: string }
+        closingBalance: { type: string }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/AccountLedgerEntry" }
+    AgingBucket:
+      type: object
+      required: [range, labelEn, labelAr, amount, percentage, count]
+      properties:
+        range: { type: string }
+        labelEn: { type: string }
+        labelAr: { type: string }
+        amount: { type: string }
+        percentage: { type: number }
+        count: { type: integer }
+    MonthlyTrendPoint:
+      type: object
+      required: [monthKey, monthNameEn, monthNameAr, revenue, expenses, netProfit]
+      properties:
+        monthKey: { type: string }
+        monthNameEn: { type: string }
+        monthNameAr: { type: string }
+        revenue: { type: string }
+        expenses: { type: string }
+        netProfit: { type: string }
+    ExecutiveDashboardAnalytics:
+      type: object
+      required: [currency, totalRevenueYtd, totalExpensesYtd, netProfitYtd, netMarginPercentage, totalReceivables, totalPayables, netVatLiability, arAging, apAging, monthlyTrends]
+      properties:
+        currency: { type: string }
+        totalRevenueYtd: { type: string }
+        totalExpensesYtd: { type: string }
+        netProfitYtd: { type: string }
+        netMarginPercentage: { type: number }
+        totalReceivables: { type: string }
+        totalPayables: { type: string }
+        netVatLiability: { type: string }
+        arAging:
+          type: array
+          items: { $ref: "#/components/schemas/AgingBucket" }
+        apAging:
+          type: array
+          items: { $ref: "#/components/schemas/AgingBucket" }
+        monthlyTrends:
+          type: array
+          items: { $ref: "#/components/schemas/MonthlyTrendPoint" }
+
+
+

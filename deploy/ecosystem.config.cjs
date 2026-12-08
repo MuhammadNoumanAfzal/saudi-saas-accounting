@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: "kbdaftar-api",
-      script: "./artifacts/api-server/dist/index.mjs",
+      script: "./apps/api/dist/index.mjs",
       cwd: "/var/www/kbdaftar",
       instances: 1,
       exec_mode: "fork",
