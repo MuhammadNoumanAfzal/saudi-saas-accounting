@@ -1,6 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowRight, Check, Eye, EyeOff, Lock, Mail, User, AlertCircle } from "lucide-react";
+import {
+  FaChevronRight,
+  FaChevronLeft,
+  FaCheck,
+  FaCircleCheck,
+  FaEye,
+  FaEyeSlash,
+  FaLock,
+  FaEnvelope,
+  FaUser,
+  FaUserPlus,
+  FaCircleExclamation,
+} from "react-icons/fa6";
 import { useLocalAuth } from "@/lib/auth";
 import { useTranslation } from "@/lib/utils";
 
@@ -28,88 +40,120 @@ export function CustomSignInForm() {
   };
 
   return (
-    <div className="w-full max-w-[440px] rounded-3xl border border-[#dceae3] bg-white p-7 sm:p-8 shadow-[0_20px_50px_-15px_rgba(7,31,25,0.12)]">
-      <div className="text-center mb-6">
-        <img
-          src="/kb-daftar-logo.png"
-          alt="KB Daftar"
-          className="mx-auto h-12 w-12 rounded-2xl shadow-md mb-3"
-        />
-        <h2 className="text-2xl font-black tracking-tight text-[#0b1320]">
-          {t("Sign in to KB Daftar", "تسجيل الدخول إلى KB Daftar")}
-        </h2>
-        <p className="mt-1 text-xs font-medium text-[#475569]">
-          {t("Access your ZATCA & SOCPA accounting workspace", "ادخل إلى مساحة عملك المحاسبية المعتمدة")}
-        </p>
-      </div>
+    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-5 sm:p-6 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
+      {/* Subtle top-left mint sheen matching target card design */}
+      <div
+        className="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-100/55 blur-2xl"
+        aria-hidden="true"
+      />
 
-      {error && (
-        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
-          <AlertCircle size={15} className="shrink-0 mt-0.5" />
-          <span>{error}</span>
+      <div className="relative z-10">
+        <div className="text-center mb-4">
+          <img
+            src="/kb-daftar-logo-full.png"
+            alt="KB Daftar"
+            className="mx-auto h-10 w-auto object-contain mb-2.5"
+          />
+          <h2 className="text-xl font-extrabold tracking-tight text-[#0b1320]">
+            {t("Sign in to KB Daftar", "تسجيل الدخول إلى KB Daftar")}
+          </h2>
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+            {t("Enter your credentials to access your account", "أدخل بياناتك للوصول إلى حسابك")}
+          </p>
         </div>
-      )}
 
-      <form onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <label className="block text-xs font-bold text-[#0b1320] mb-1.5">
-            {t("Email Address", "البريد الإلكتروني")}
-          </label>
-          <div className="relative">
-            <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@company.sa"
-              className="w-full rounded-xl border border-[#d6e4de] bg-[#fbfdfc] pl-10 pr-4 py-2.5 text-sm font-medium text-[#0b1320] outline-none focus:border-[#0e7c55] focus:bg-white transition"
-            />
+        {/* Segmented Login / Sign Up Navigation Pill */}
+        <div className="mb-4 grid grid-cols-2 rounded-full bg-slate-100/90 p-1 border border-slate-200/70">
+          <div className="flex items-center justify-center gap-1.5 rounded-full bg-[#027C45] py-1.5 text-xs font-bold text-white shadow-sm">
+            <FaUser size={11} />
+            <span>{t("Login", "دخول")}</span>
           </div>
+          <Link
+            href="/sign-up"
+            className="flex items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-bold text-slate-600 hover:text-[#027C45] transition"
+          >
+            <FaUserPlus size={12} />
+            <span>{t("Sign Up", "حساب جديد")}</span>
+          </Link>
         </div>
 
-        <div>
-          <label className="block text-xs font-bold text-[#0b1320] mb-1.5">
-            {t("Password", "كلمة المرور")}
-          </label>
-          <div className="relative">
-            <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type={showPw ? "text" : "password"}
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-xl border border-[#d6e4de] bg-[#fbfdfc] pl-10 pr-10 py-2.5 text-sm font-medium text-[#0b1320] outline-none focus:border-[#0e7c55] focus:bg-white transition"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0e7c55] cursor-pointer"
-              aria-label="Toggle password visibility"
-            >
-              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
+        {error && (
+          <div className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
+            <FaCircleExclamation size={14} className="shrink-0 mt-0.5" />
+            <span>{error}</span>
           </div>
+        )}
+
+        <form onSubmit={onSubmit} className="space-y-3">
+          <div>
+            <label className="block text-[11px] font-bold text-[#1e293b] mb-1">
+              {t("Email Address", "البريد الإلكتروني")}
+            </label>
+            <div className="relative">
+              <FaEnvelope size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("Enter your email address", "أدخل بريدك الإلكتروني")}
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[#1e293b] mb-1">
+              {t("Password", "كلمة المرور")}
+            </label>
+            <div className="relative">
+              <FaLock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type={showPw ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t("Enter your password", "أدخل كلمة المرور")}
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-2 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#027C45] cursor-pointer"
+                aria-label="Toggle password visibility"
+              >
+                {showPw ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
+              </button>
+            </div>
+            <div className="mt-1.5 flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-[11px] font-bold text-[#027C45] hover:underline"
+              >
+                {t("Forgot Password?", "نسيت كلمة المرور؟")}
+              </Link>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] py-2.5 text-[13px] font-bold !text-white shadow-[0_10px_24px_-6px_rgba(2,124,69,0.5)] disabled:opacity-60 transition cursor-pointer mt-1"
+          >
+            <span>{submitting ? t("Signing in...", "جاري الدخول...") : t("Sign In", "تسجيل الدخول")}</span>
+            <FaChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+          </button>
+        </form>
+
+        <div className="mt-4 pt-3.5 border-t border-slate-100 text-center text-[11px] font-medium text-slate-500">
+          {t("Don't have an account?", "ليس لديك حساب بعد؟")}{" "}
+          <Link href="/sign-up" className="inline-flex items-center gap-0.5 font-bold text-[#027C45] hover:underline">
+            <span>{t("Create Account", "إنشاء حساب")}</span>
+            <FaChevronRight size={10} />
+          </Link>
         </div>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0a6847] via-[#0e8a5f] to-[#085a3e] py-3 text-sm font-bold !text-white shadow-lg shadow-[#0e7c55]/25 hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
-        >
-          <span>{submitting ? t("Signing in...", "جاري الدخول...") : t("Sign In", "تسجيل الدخول")}</span>
-          <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-        </button>
-      </form>
-
-      <div className="mt-6 pt-5 border-t border-[#edf3f0] text-center text-xs font-medium text-[#475569]">
-        {t("Don't have an account?", "ليس لديك حساب بعد؟")}{" "}
-        <Link href="/sign-up" className="font-extrabold text-[#0e7c55] hover:underline">
-          {t("Create Free Account", "إنشاء حساب مجاني")}
-        </Link>
       </div>
     </div>
   );
@@ -159,169 +203,290 @@ export function CustomSignUpForm() {
   };
 
   return (
-    <div className="w-full max-w-[460px] rounded-3xl border border-[#dceae3] bg-white p-7 sm:p-8 shadow-[0_20px_50px_-15px_rgba(7,31,25,0.12)]">
-      <div className="text-center mb-5">
-        <img
-          src="/kb-daftar-logo.png"
-          alt="KB Daftar"
-          className="mx-auto h-12 w-12 rounded-2xl shadow-md mb-3"
-        />
-        <h2 className="text-2xl font-black tracking-tight text-[#0b1320]">
-          {t("Create your KB Daftar account", "أنشئ حسابك في KB Daftar")}
-        </h2>
-        <p className="mt-1 text-xs font-medium text-[#475569]">
-          {t("Instant access — no OTP delay", "دخول فوري وسريع بدون تعقيد")}
-        </p>
-      </div>
+    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-4 sm:p-5 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
+      {/* Subtle top-left mint sheen matching target card design */}
+      <div
+        className="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-100/55 blur-2xl"
+        aria-hidden="true"
+      />
 
-      {error && (
-        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
-          <AlertCircle size={15} className="shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={onSubmit} className="space-y-3.5">
-        <div>
-          <label className="block text-xs font-bold text-[#0b1320] mb-1">
-            {t("Full Name", "الاسم الكامل")}
-          </label>
-          <div className="relative">
-            <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              required
-              minLength={2}
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder={t("Muhammad Al-Rashid", "محمد الراشد")}
-              className="w-full rounded-xl border border-[#d6e4de] bg-[#fbfdfc] pl-10 pr-4 py-2.5 text-sm font-medium text-[#0b1320] outline-none focus:border-[#0e7c55] focus:bg-white transition"
-            />
-          </div>
+      <div className="relative z-10">
+        <div className="text-center mb-2.5">
+          <img
+            src="/kb-daftar-logo-full.png"
+            alt="KB Daftar"
+            className="mx-auto h-9 w-auto object-contain mb-2"
+          />
+          <h2 className="text-lg font-extrabold tracking-tight text-[#0b1320]">
+            {t("Create Your Account", "أنشئ حسابك")}
+          </h2>
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+            {t("Fill in the details below to get started", "أدخل بياناتك أدناه للبدء")}
+          </p>
         </div>
 
-        <div>
-          <label className="block text-xs font-bold text-[#0b1320] mb-1">
-            {t("Work Email", "البريد الإلكتروني")}
-          </label>
-          <div className="relative">
-            <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@company.sa"
-              className="w-full rounded-xl border border-[#d6e4de] bg-[#fbfdfc] pl-10 pr-4 py-2.5 text-sm font-medium text-[#0b1320] outline-none focus:border-[#0e7c55] focus:bg-white transition"
-            />
+        {error && (
+          <div className="mb-2.5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-semibold text-red-700">
+            <FaCircleExclamation size={14} className="shrink-0 mt-0.5" />
+            <span>{error}</span>
           </div>
-        </div>
+        )}
 
-        <div>
-          <label className="block text-xs font-bold text-[#0b1320] mb-1">
-            {t("Password", "كلمة المرور")}
-          </label>
-          <div className="relative">
-            <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type={showPw ? "text" : "password"}
-              required
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Min 8 chars (A-z, 0-9, !@#$)"
-              className="w-full rounded-xl border border-[#d6e4de] bg-[#fbfdfc] pl-10 pr-10 py-2.5 text-sm font-medium text-[#0b1320] outline-none focus:border-[#0e7c55] focus:bg-white transition"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0e7c55] cursor-pointer"
-            >
-              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {/* Live Password Strength Checklist */}
-          <div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
-            {[
-              { ok: rules.length, label: t("8+ characters", "8 أحرف على الأقل") },
-              { ok: rules.letter, label: t("1 Letter (A-Z)", "حرف واحد") },
-              { ok: rules.number, label: t("1 Number (0-9)", "رقم واحد") },
-              { ok: rules.symbol, label: t("1 Symbol (!@#$)", "رمز خاص (!@#$)") },
-            ].map((r, i) => (
-              <div
-                key={i}
-                className={`flex items-center gap-1.5 ${r.ok ? "text-[#0e7c55]" : "text-slate-400"}`}
-              >
-                <span
-                  className={`flex h-3.5 w-3.5 items-center justify-center rounded-full ${
-                    r.ok ? "bg-[#0e7c55] text-white" : "bg-slate-200 text-slate-400"
-                  }`}
-                >
-                  <Check size={9} />
-                </span>
-                <span>{r.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-[#0b1320] mb-1">
-            {t("Confirm Password", "تأكيد كلمة المرور")}
-          </label>
-          <div className="relative">
-            <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type={showConfirm ? "text" : "password"}
-              required
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter password"
-              className="w-full rounded-xl border border-[#d6e4de] bg-[#fbfdfc] pl-10 pr-10 py-2.5 text-sm font-medium text-[#0b1320] outline-none focus:border-[#0e7c55] focus:bg-white transition"
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirm((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0e7c55] cursor-pointer"
-            >
-              {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {confirmPassword.length > 0 && (
-            <div
-              className={`mt-1 text-[11px] font-bold ${
-                passwordsMatch ? "text-[#0e7c55]" : "text-red-600"
-              }`}
-            >
-              {passwordsMatch
-                ? t("Passwords match ✓", "كلمة المرور متطابقة ✓")
-                : t("Passwords do not match", "كلمة المرور غير متطابقة")}
+        <form onSubmit={onSubmit} className="space-y-2">
+          <div>
+            <label className="block text-[11px] font-bold text-[#1e293b] mb-0.5">
+              {t("Full Name", "الاسم الكامل")}
+            </label>
+            <div className="relative">
+              <FaUser size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                required
+                minLength={2}
+                autoComplete="name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={t("Enter your full name", "أدخل اسمك الكامل")}
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+              />
             </div>
-          )}
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[#1e293b] mb-0.5">
+              {t("Email Address", "البريد الإلكتروني")}
+            </label>
+            <div className="relative">
+              <FaEnvelope size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("Enter your email address", "أدخل بريدك الإلكتروني")}
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[#1e293b] mb-0.5">
+              {t("Password", "كلمة المرور")}
+            </label>
+            <div className="relative">
+              <FaLock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type={showPw ? "text" : "password"}
+                required
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t("Create a strong password", "أنشئ كلمة مرور قوية")}
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0d7a52] cursor-pointer"
+                aria-label="Toggle password visibility"
+              >
+                {showPw ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
+              </button>
+            </div>
+            {/* Live Password Strength Checklist */}
+            <div className="mt-1 grid grid-cols-2 gap-1 text-[10px] font-semibold">
+              {[
+                { ok: rules.length, label: t("8+ characters", "8 أحرف على الأقل") },
+                { ok: rules.letter, label: t("1 Letter (A-Z)", "حرف واحد") },
+                { ok: rules.number, label: t("1 Number (0-9)", "رقم واحد") },
+                { ok: rules.symbol, label: t("1 Symbol (!@#$)", "رمز خاص (!@#$)") },
+              ].map((r, i) => (
+                <div
+                  key={i}
+                  className={`flex items-center gap-1 ${r.ok ? "text-[#0d7a52]" : "text-slate-400"}`}
+                >
+                  <span
+                    className={`flex h-3 w-3 items-center justify-center rounded-full ${
+                      r.ok ? "bg-[#0d7a52] text-white" : "bg-slate-200 text-slate-400"
+                    }`}
+                  >
+                    <FaCheck size={8} />
+                  </span>
+                  <span>{r.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[#1e293b] mb-0.5">
+              {t("Confirm Password", "تأكيد كلمة المرور")}
+            </label>
+            <div className="relative">
+              <FaLock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type={showConfirm ? "text" : "password"}
+                required
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder={t("Confirm your password", "أعد إدخال كلمة المرور")}
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0d7a52] cursor-pointer"
+                aria-label="Toggle confirm password visibility"
+              >
+                {showConfirm ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
+              </button>
+            </div>
+            {confirmPassword.length > 0 && (
+              <div
+                className={`mt-0.5 text-[10px] font-bold ${
+                  passwordsMatch ? "text-[#0d7a52]" : "text-red-600"
+                }`}
+              >
+                {passwordsMatch
+                  ? t("Passwords match ✓", "كلمة المرور متطابقة ✓")
+                  : t("Passwords do not match", "كلمة المرور غير متطابقة")}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting || !allRulesPass || !passwordsMatch}
+            className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] py-2 text-[13px] font-bold !text-white shadow-[0_10px_24px_-6px_rgba(2,124,69,0.5)] disabled:opacity-75 transition cursor-pointer mt-1"
+          >
+            <span>
+              {submitting
+                ? t("Creating Workspace...", "جاري إنشاء الحساب...")
+                : t("Create Account", "إنشاء الحساب")}
+            </span>
+            <FaChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+          </button>
+        </form>
+
+        <div className="mt-2.5 pt-2.5 border-t border-slate-100 text-center text-[11px] font-medium text-slate-500">
+          {t("Already have an account?", "لديك حساب بالفعل؟")}{" "}
+          <Link href="/sign-in" className="inline-flex items-center gap-0.5 font-bold text-[#027C45] hover:underline">
+            <span>{t("Sign In", "تسجيل الدخول")}</span>
+            <FaChevronRight size={10} />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CustomForgotPasswordForm() {
+  const { t } = useTranslation();
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubmitted(true);
+  };
+
+  return (
+    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-5 sm:p-6 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
+      {/* Subtle top-left mint sheen matching target card design */}
+      <div
+        className="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-100/55 blur-2xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10">
+        <div className="text-center mb-4">
+          <img
+            src="/kb-daftar-logo-full.png"
+            alt="KB Daftar"
+            className="mx-auto h-10 w-auto object-contain mb-2.5"
+          />
+          <h2 className="text-xl font-extrabold tracking-tight text-[#0b1320]">
+            {t("Forgot Password?", "نسيت كلمة المرور؟")}
+          </h2>
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+            {t(
+              "Enter your email to receive a password reset link",
+              "أدخل بريدك الإلكتروني لاستلام رابط إعادة تعيين كلمة المرور",
+            )}
+          </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting || !allRulesPass || !passwordsMatch}
-          className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0a6847] via-[#0e8a5f] to-[#085a3e] py-3 text-sm font-bold !text-white shadow-lg shadow-[#0e7c55]/25 hover:brightness-110 disabled:opacity-50 transition cursor-pointer mt-2"
-        >
-          <span>
-            {submitting
-              ? t("Creating Workspace...", "جاري إنشاء الحساب...")
-              : t("Create Free Account", "إنشاء حساب مجاني")}
-          </span>
-          <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-        </button>
-      </form>
+        {submitted ? (
+          <div className="space-y-4 text-center py-2">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#027C45]/15 text-[#027C45]">
+              <FaCircleCheck size={24} />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-extrabold text-[#0b1320]">
+                {t("Check your email", "تحقق من بريدك الإلكتروني")}
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                {t(
+                  "If an account exists for",
+                  "إذا كان هناك حساب مسجل بالبريد",
+                )}{" "}
+                <span className="font-bold text-[#0b1320]">{email}</span>
+                {t(
+                  ", you will receive password reset instructions shortly.",
+                  "، ستصلك تعليمات إعادة تعيين كلمة المرور قريباً.",
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitted(false);
+                setEmail("");
+              }}
+              className="w-full rounded-full border border-slate-200 bg-white/90 hover:bg-slate-50 py-2 text-xs font-bold text-[#0b1320] transition cursor-pointer"
+            >
+              {t("Use a different email", "استخدام بريد إلكتروني آخر")}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-3.5">
+            <div>
+              <label className="block text-[11px] font-bold text-[#1e293b] mb-1">
+                {t("Email Address", "البريد الإلكتروني")}
+              </label>
+              <div className="relative">
+                <FaEnvelope size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("Enter your email address", "أدخل بريدك الإلكتروني")}
+                  className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
+                />
+              </div>
+            </div>
 
-      <div className="mt-5 pt-4 border-t border-[#edf3f0] text-center text-xs font-medium text-[#475569]">
-        {t("Already have an account?", "لديك حساب بالفعل؟")}{" "}
-        <Link href="/sign-in" className="font-extrabold text-[#0e7c55] hover:underline">
-          {t("Sign In", "تسجيل الدخول")}
-        </Link>
+            <button
+              type="submit"
+              className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] py-2.5 text-[13px] font-bold !text-white shadow-[0_10px_24px_-6px_rgba(2,124,69,0.5)] transition cursor-pointer"
+            >
+              <span>{t("Send Reset Link", "إرسال رابط الاستعادة")}</span>
+              <FaChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </form>
+        )}
+
+        <div className="mt-4 pt-3.5 border-t border-slate-100 text-center text-[11px] font-medium text-slate-500">
+          <Link href="/sign-in" className="inline-flex items-center gap-1 font-bold text-[#027C45] hover:underline">
+            <FaChevronLeft size={10} />
+            <span>{t("Back to Sign In", "العودة إلى تسجيل الدخول")}</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

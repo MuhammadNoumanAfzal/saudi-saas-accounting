@@ -9,7 +9,7 @@ import { getGetCurrentSessionQueryKey, getListOrganizationModulesQueryKey, setAu
 import type { ModuleKey } from '@workspace/platform-core';
 
 import { LocalAuthProvider, useLocalAuth } from './lib/auth';
-import { CustomSignInForm, CustomSignUpForm } from './components/auth/auth-forms';
+import { CustomSignInForm, CustomSignUpForm, CustomForgotPasswordForm } from './components/auth/auth-forms';
 import { showAlert } from './lib/alerts';
 
 function AuthAlertNotifier() {
@@ -25,10 +25,10 @@ function AuthAlertNotifier() {
 
       const storageKey = `nexus_auth_alert_${user.id}`;
       const hasAlerted = sessionStorage.getItem(storageKey);
-      
+
       if (!hasAlerted) {
         sessionStorage.setItem(storageKey, 'true');
-        
+
         const createdAtTime = user.createdAt ? new Date(user.createdAt).getTime() : Date.now();
         const isNewAccount = (Date.now() - createdAtTime) < 15 * 60 * 1000;
 
@@ -83,7 +83,7 @@ import { AppearanceSettings } from './pages/settings/appearance';
 import { SecuritySettings } from './pages/settings/security';
 import { BranchesSettings } from './pages/settings/branches';
 import { ZatcaSettings } from './pages/settings/zatca';
-import {ZatcaBulkPage} from './pages/settings/zatca-bulk';
+import { ZatcaBulkPage } from './pages/settings/zatca-bulk';
 import { LanguageSettings } from './pages/settings/language';
 import { PublicHome } from './pages/public-home';
 import { AboutPage } from './pages/about';
@@ -124,7 +124,7 @@ import { AccountLedgerPage } from './pages/account-ledger-page';
 import { CustomerStatementPage } from './pages/customer-statement-page';
 import { SupplierStatementPage } from './pages/supplier-statement-page';
 import { BankingPage } from './pages/banking';
-import {RecurringInvoicesPage} from './pages/recurring-invoices';
+import { RecurringInvoicesPage } from './pages/recurring-invoices';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
@@ -168,7 +168,7 @@ function SessionGuard({ children }: { children: React.ReactNode }) {
   const { data: session, isLoading, isError, error, refetch } = useGetCurrentSession({
     query: { queryKey: getGetCurrentSessionQueryKey(), staleTime: 10 * 60 * 1000, retry: false }
   });
-  
+
   if (isLoading && !session) {
     return (
       <PlatformLoader fullScreen message="Loading Saudi Fintech Environment..." messageAr="جاري إعداد البيئة المالية السعودية..." />
@@ -237,7 +237,7 @@ function canAccessAppRoute(role: string | undefined, path: string) {
   if (normalized.startsWith('/settings/security') || normalized.startsWith('/settings/appearance') || normalized.startsWith('/settings/language')) return true;
 
   if (role === 'sales') {
-    if(normalized.startsWith('/finance/recurring-invoices'))return true;
+    if (normalized.startsWith('/finance/recurring-invoices')) return true;
     return normalized.startsWith('/finance/customers') ||
       normalized.startsWith('/finance/quotations') ||
       normalized.startsWith('/finance/invoices') ||
@@ -245,7 +245,7 @@ function canAccessAppRoute(role: string | undefined, path: string) {
   }
 
   if (role === 'purchasing') {
-    if(normalized.startsWith('/accounting/approvals'))return true;
+    if (normalized.startsWith('/accounting/approvals')) return true;
     return normalized.startsWith('/finance/suppliers') ||
       normalized.startsWith('/finance/bills') ||
       normalized.startsWith('/finance/expenses') ||
@@ -257,7 +257,7 @@ function canAccessAppRoute(role: string | undefined, path: string) {
   }
 
   if (role === 'viewer') {
-    if(normalized.startsWith('/finance/recurring-invoices'))return true;
+    if (normalized.startsWith('/finance/recurring-invoices')) return true;
     return normalized.startsWith('/finance/customers') ||
       normalized.startsWith('/finance/suppliers') ||
       normalized.startsWith('/finance/quotations') ||
@@ -294,79 +294,173 @@ function ModuleGuard({
 
   return <>{children}</>;
 }
-import { ShieldCheck, Landmark, Zap } from 'lucide-react';
+import { FaFileInvoice, FaScaleBalanced, FaBuilding, FaCalculator } from 'react-icons/fa6';
+import { MdVerifiedUser, MdCloudDone } from 'react-icons/md';
 import { useTranslation } from './lib/utils';
 
-function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle: string }) {
+function AuthLayout({
+  children,
+  title,
+  titleHighlight,
+  subtitle,
+  variant = 'sign-up',
+  inlineTitle = false,
+}: {
+  children: React.ReactNode;
+  title: string;
+  titleHighlight?: string;
+  subtitle: string;
+  variant?: 'sign-up' | 'sign-in';
+  inlineTitle?: boolean;
+}) {
+  const { t } = useTranslation();
+  const bgImage = variant === 'sign-in' ? `${basePath}/images/signin-bg.jpg` : `${basePath}/images/auth-bg.jpg`;
+
   return (
-    <div className="flex min-h-[100dvh] w-full bg-background text-foreground overflow-hidden">
-      {/* Left Column: Premium Branding & Saudi Enterprise Showcase */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between sidebar-bg p-12 relative overflow-hidden">
-        {/* Decorative background glow */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-accent/15 rounded-full blur-3xl pointer-events-none" />
+    <div
+      className="relative min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden w-full overflow-x-hidden bg-[#043b2c] bg-cover bg-center bg-no-repeat flex items-center"
+      style={{ backgroundImage: `url('${bgImage}')` }}
+    >
+      {/* Subtle readability gradient on the left so white copy is crisp while keeping the Riyadh skyline vivid */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(105deg, rgba(2, 44, 34, 0.58) 0%, rgba(4, 62, 46, 0.28) 42%, rgba(6, 78, 59, 0.06) 72%, rgba(255, 255, 255, 0.04) 100%)',
+        }}
+      />
 
-        <Link href="/" className="relative z-10 flex items-center gap-3 group cursor-pointer hover:opacity-90 transition-opacity" title="Back to Home Page">
-          <img src={`${basePath}/kb-daftar-logo.png`} className="h-10 w-10 rounded-xl shadow-md group-hover:scale-105 transition-transform" alt="NEXUS" />
-          <div>
-            <div className="text-xl font-bold tracking-tight text-white">KB Daftar</div>
-            <div className="text-xs text-emerald-300 font-semibold uppercase tracking-wider">Saudi SaaS ERP & SOCPA Accounting</div>
-          </div>
-        </Link>
+      <div className="relative z-10 mx-auto w-full max-w-[960px] px-4 sm:px-6 py-3">
+        <div className="rounded-[28px] bg-[#042b20]/20 backdrop-blur-[10px] border border-white/15 shadow-[0_30px_80px_-20px_rgba(2,20,14,0.5)] p-4 sm:p-5 lg:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
+            {/* Left Column: Brand, Two-Tone Headline & 3 Clean Features */}
+            <div className="hidden lg:flex lg:col-span-6 flex-col justify-center space-y-4">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-3.5 group cursor-pointer hover:opacity-95 transition-opacity"
+                title="Back to Home Page"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/30 group-hover:scale-105 transition-transform">
+                  <img
+                    src={`${basePath}/kb-daftar-logo.png`}
+                    className="h-full w-full object-contain"
+                    alt="KB Daftar"
+                  />
+                </div>
+                <div>
+                  <div className="text-xl font-extrabold tracking-tight text-white leading-tight">
+                    KB Daftar
+                  </div>
+                  <div className="text-xs font-medium text-emerald-100/85 tracking-wide">
+                    {t('Saudi Accounting Cloud', 'السحابة المحاسبية السعودية')}
+                  </div>
+                </div>
+              </Link>
 
-        <div className="relative z-10 space-y-6 max-w-lg my-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-white/15 backdrop-blur-sm">
-            <Zap size={14} className="text-amber-400" />
-            <span>ZATCA Phase 2 Compliant</span>
-          </div>
-
-          <h1 className="text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
-            {title}
-          </h1>
-          <p className="text-sm text-emerald-100/80 leading-relaxed">
-            {subtitle}
-          </p>
-
-          <div className="grid grid-cols-1 gap-3 pt-4 border-t border-white/15">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
-              <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-300 shrink-0">
-                <ShieldCheck size={18} />
+              <div className="space-y-2.5 max-w-md">
+                <h1 className="text-4xl xl:text-[46px] font-black tracking-tight leading-[1.08] text-white drop-shadow-sm">
+                  {inlineTitle ? (
+                    <>
+                      <span>{title} </span>
+                      {titleHighlight && (
+                        <span className="text-[#34d399]">{titleHighlight}</span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className="block">{title}</span>
+                      {titleHighlight && (
+                        <span className="block text-[#34d399]">{titleHighlight}</span>
+                      )}
+                    </>
+                  )}
+                </h1>
+                <p className="text-base xl:text-[17px] text-emerald-50/90 leading-relaxed max-w-sm">
+                  {subtitle}
+                </p>
               </div>
-              <div>
-                <div className="text-xs font-bold text-white">ZATCA Cryptographic E-Invoicing</div>
-                <div className="text-[11px] text-emerald-200/70">ECDSA secp256k1 stamps & real-time B2B/B2C QR codes</div>
-              </div>
+
+              {variant === 'sign-in' ? (
+                <div className="space-y-3 pt-1 max-w-sm">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#027C45]/85 border border-emerald-300/45 text-white backdrop-blur-sm shadow-md">
+                      <MdVerifiedUser size={21} />
+                    </div>
+                    <div className="text-[15px] font-bold leading-snug text-white">
+                      {t('ZATCA Phase 1 & 2 Compliant', 'متوافق مع زاتكا المرحلة 1 و 2')}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#027C45]/85 border border-emerald-300/45 text-white backdrop-blur-sm shadow-md">
+                      <MdCloudDone size={21} />
+                    </div>
+                    <div className="text-[15px] font-bold leading-snug text-white">
+                      {t('Secure Saudi Cloud Hosting', 'استضافة سحابية سعودية آمنة')}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#027C45]/85 border border-emerald-300/45 text-white backdrop-blur-sm shadow-md">
+                      <FaCalculator size={18} />
+                    </div>
+                    <div className="text-[15px] font-bold leading-snug text-white">
+                      {t('Smart Accounting Tools', 'أدوات محاسبية ذكية')}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3 pt-1 max-w-sm">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#027C45]/80 border border-emerald-300/45 text-white backdrop-blur-sm shadow-md">
+                      <FaFileInvoice size={20} />
+                    </div>
+                    <div className="text-[15px] font-bold leading-snug text-white">
+                      <div>{t('ZATCA Compliant', 'متوافق مع هيئة الزكاة')}</div>
+                      <div className="text-emerald-100/85 font-medium text-sm">{t('E-Invoicing', 'والفوترة الإلكترونية')}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#027C45]/80 border border-emerald-300/45 text-white backdrop-blur-sm shadow-md">
+                      <FaScaleBalanced size={20} />
+                    </div>
+                    <div className="text-[15px] font-bold leading-snug text-white">
+                      <div>{t('Double-Entry', 'القيد المزدوج')}</div>
+                      <div className="text-emerald-100/85 font-medium text-sm">{t('SOCPA Ledger', 'ودفتر الأستاذ SOCPA')}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#027C45]/80 border border-emerald-300/45 text-white backdrop-blur-sm shadow-md">
+                      <FaBuilding size={20} />
+                    </div>
+                    <div className="text-[15px] font-bold leading-snug text-white">
+                      {t('Multi-Branch Support', 'دعم الفروع المتعددة')}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
-              <div className="p-2 rounded-lg bg-amber-500/20 text-amber-300 shrink-0">
-                <Landmark size={18} />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-white">SOCPA Double-Entry General Ledger</div>
-                <div className="text-[11px] text-emerald-200/70">Automated trial balance, Profit & Loss, and VAT Return Form 21</div>
+            {/* Right Column: Floating Elevated Auth Card */}
+            <div className="lg:col-span-6 flex flex-col items-center lg:items-end justify-center w-full">
+              <Link
+                href="/"
+                className="lg:hidden inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 mb-4 shadow-md group cursor-pointer"
+                title="Back to Home Page"
+              >
+                <img
+                  src={`${basePath}/kb-daftar-logo-full.png`}
+                  className="h-8 w-auto object-contain group-hover:scale-105 transition-transform"
+                  alt="KB Daftar"
+                />
+              </Link>
+
+              <div className="w-full flex justify-center lg:justify-end">
+                {children}
               </div>
             </div>
-          </div>
-        </div>
-
-        <div className="relative z-10 text-xs text-white/60 flex items-center justify-between border-t border-white/10 pt-4">
-          <span>© 2026 KB Daftar. All rights reserved.</span>
-          <span>Kingdom of Saudi Arabia</span>
-        </div>
-      </div>
-
-      {/* Right Column: Clean Clerk Auth Form Card with Stable Backdrop */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 md:p-12 relative bg-muted/30 dark:bg-background">
-        <div className="absolute top-1/4 right-1/4 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-        <div className="w-full max-w-md flex flex-col items-center relative z-10">
-          <Link href="/" className="lg:hidden flex items-center gap-2 mb-6 group cursor-pointer" title="Back to Home Page">
-            <img src={`${basePath}/kb-daftar-logo.png`} className="h-9 w-9 rounded-lg group-hover:scale-105 transition-transform" alt="NEXUS" />
-            <span className="text-lg font-bold text-foreground">KB Daftar</span>
-          </Link>
-
-          <div className="w-full flex justify-center min-h-[480px]">
-            {children}
           </div>
         </div>
       </div>
@@ -386,11 +480,14 @@ function SignInPage() {
   if (isSignedIn) {
     return (
       <AuthLayout
-        title={t('Empowering Saudi Enterprises with Smart Accounting', 'تمكين المنشآت السعودية بمحاسبة ذكية')}
-        subtitle={t('Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.', 'إدارة متكاملة للدفاتر المالية، فواتير زاتكا، والتقارير التنفيذية.')}
+        variant="sign-in"
+        inlineTitle
+        title={t('Welcome', 'مرحباً')}
+        titleHighlight={t('Back!', 'بعودتك!')}
+        subtitle={t('Sign in to your KB Daftar account and continue your journey.', 'سجّل الدخول إلى حسابك في KB Daftar وواصل رحلتك.')}
       >
-        <div className="w-full max-w-md bg-white p-6 rounded-3xl shadow-xl border border-[#dceae3] text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-[#0e7c55] flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+        <div className="w-full max-w-[405px] bg-white/85 backdrop-blur-md p-6 rounded-[24px] shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)] border border-white/60 text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-[#027C45]/15 text-[#027C45] flex items-center justify-center mx-auto text-xl font-bold">✓</div>
           <div>
             <h3 className="font-bold text-lg text-[#0b1320]">{t('Already Signed In', 'أنت مسجل الدخول بالفعل')}</h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -398,10 +495,10 @@ function SignInPage() {
             </p>
           </div>
           <div className="pt-2 flex flex-col gap-2">
-            <button onClick={() => setLocation('/finance')} className="w-full py-2.5 px-4 rounded-xl bg-[#0e7c55] !text-white font-bold text-xs shadow-md hover:bg-[#09593d] transition cursor-pointer">
+            <button onClick={() => setLocation('/finance')} className="w-full py-2.5 px-4 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white font-bold text-xs shadow-md transition cursor-pointer">
               {t('Go to Workspace / Dashboard', 'الانتقال إلى مساحة العمل')}
             </button>
-            <button onClick={() => logout()} className="w-full py-2.5 px-4 rounded-xl border border-[#dceae3] bg-white hover:bg-slate-50 text-[#0b1320] font-bold text-xs transition cursor-pointer">
+            <button onClick={() => logout()} className="w-full py-2.5 px-4 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0b1320] font-bold text-xs transition cursor-pointer">
               {t('Sign Out', 'تسجيل الخروج')}
             </button>
           </div>
@@ -412,10 +509,28 @@ function SignInPage() {
 
   return (
     <AuthLayout
-      title={t('Empowering Saudi Enterprises with Smart Accounting', 'تمكين المنشآت السعودية بمحاسبة ذكية')}
-      subtitle={t('Access your consolidated financial ledger, ZATCA tax invoices, and real-time executive analytics.', 'إدارة متكاملة للدفاتر المالية، فواتير زاتكا، والتقارير التنفيذية.')}
+      variant="sign-in"
+      inlineTitle
+      title={t('Welcome', 'مرحباً')}
+      titleHighlight={t('Back!', 'بعودتك!')}
+      subtitle={t('Sign in to your KB Daftar account and continue your journey.', 'سجّل الدخول إلى حسابك في KB Daftar وواصل رحلتك.')}
     >
       <CustomSignInForm />
+    </AuthLayout>
+  );
+}
+
+function ForgotPasswordPage() {
+  const { t } = useTranslation();
+
+  return (
+    <AuthLayout
+      variant="sign-in"
+      title={t('Reset', 'استعادة')}
+      titleHighlight={t('Password', 'كلمة المرور')}
+      subtitle={t('Recover access to your KB Daftar account quickly and securely.', 'استعد الوصول إلى حسابك في KB Daftar بسرعة وأمان.')}
+    >
+      <CustomForgotPasswordForm />
     </AuthLayout>
   );
 }
@@ -432,10 +547,11 @@ function SignUpPage() {
   if (isSignedIn) {
     return (
       <AuthLayout
-        title={t('Start Your ZATCA Compliant Workspace Today', 'ابدأ مساحة عملك المتوافقة مع هيئة الزكاة اليوم')}
-        subtitle={t('Join Saudi enterprises managing SOCPA accounts, purchase bills, and VAT return reporting.', 'انضم للمنشآت السعودية في إدارة الحسابات، فواتير المشتريات، وإقرارات الضريبة.')}
+        title={t('Create Your', 'أنشئ')}
+        titleHighlight={t('Account', 'حسابك')}
+        subtitle={t('Get started with KB Daftar and manage your business accounts easily.', 'ابدأ مع KB Daftar وأدر حسابات منشأتك بكل سهولة.')}
       >
-        <div className="w-full max-w-md bg-white p-6 rounded-3xl shadow-xl border border-[#dceae3] text-center space-y-4">
+        <div className="w-full max-w-[440px] bg-white/97 backdrop-blur-md p-7 rounded-[28px] shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)] border border-white/70 text-center space-y-4">
           <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-[#0e7c55] flex items-center justify-center mx-auto text-xl font-bold">✓</div>
           <div>
             <h3 className="font-bold text-lg text-[#0b1320]">{t('Already Signed In', 'أنت مسجل الدخول بالفعل')}</h3>
@@ -444,10 +560,10 @@ function SignUpPage() {
             </p>
           </div>
           <div className="pt-2 flex flex-col gap-2">
-            <button onClick={() => setLocation('/finance')} className="w-full py-2.5 px-4 rounded-xl bg-[#0e7c55] !text-white font-bold text-xs shadow-md hover:bg-[#09593d] transition cursor-pointer">
+            <button onClick={() => setLocation('/finance')} className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#0a6b48] via-[#0e8259] to-[#085c3e] !text-white font-bold text-xs shadow-md hover:brightness-105 transition cursor-pointer">
               {t('Go to Workspace / Dashboard', 'الانتقال إلى مساحة العمل')}
             </button>
-            <button onClick={() => logout()} className="w-full py-2.5 px-4 rounded-xl border border-[#dceae3] bg-white hover:bg-slate-50 text-[#0b1320] font-bold text-xs transition cursor-pointer">
+            <button onClick={() => logout()} className="w-full py-2.5 px-4 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0b1320] font-bold text-xs transition cursor-pointer">
               {t('Sign Out', 'تسجيل الخروج')}
             </button>
           </div>
@@ -458,8 +574,9 @@ function SignUpPage() {
 
   return (
     <AuthLayout
-      title={t('Start Your ZATCA Compliant Workspace Today', 'ابدأ مساحة عملك المتوافقة مع هيئة الزكاة اليوم')}
-      subtitle={t('Join Saudi enterprises managing SOCPA accounts, purchase bills, and VAT return reporting.', 'انضم للمنشآت السعودية في إدارة الحسابات، فواتير المشتريات، وإقرارات الضريبة.')}
+      title={t('Create Your', 'أنشئ')}
+      titleHighlight={t('Account', 'حسابك')}
+      subtitle={t('Get started with KB Daftar and manage your business accounts easily.', 'ابدأ مع KB Daftar وأدر حسابات منشأتك بكل سهولة.')}
     >
       <CustomSignUpForm />
     </AuthLayout>
@@ -531,328 +648,329 @@ export default function App() {
         signUpUrl={`${basePath}/sign-up`}
       >
         <LocalAuthProvider>
-        <ClerkTokenInitializer>
-          <QueryClientProvider client={queryClient}>
-          <Switch>
-            <Route path="/admin">
-              <SimpleAuthGuard><PlatformAdminPage /></SimpleAuthGuard>
-            </Route>
-            <Route path="/about" component={AboutPage} />
-            <Route path="/contact" component={ContactPage} />
-            <Route path="/pricing">{() => <Redirect to="/" />}</Route>
-            <Route path="/security" component={SecurityPage} />
-            <Route path="/zatca-guide" component={ZatcaGuidePage} />
-            <Route path="/qa-tracker" component={QaTrackerPage} />
-            <Route path="/sign-in/*?" component={SignInPage} />
-            <Route path="/sign-up/*?" component={SignUpPage} />
-            <Route path="/onboarding">
-              <AuthGuard><Onboarding /></AuthGuard>
-            </Route>
+          <ClerkTokenInitializer>
+            <QueryClientProvider client={queryClient}>
+              <Switch>
+                <Route path="/admin">
+                  <SimpleAuthGuard><PlatformAdminPage /></SimpleAuthGuard>
+                </Route>
+                <Route path="/about" component={AboutPage} />
+                <Route path="/contact" component={ContactPage} />
+                <Route path="/pricing">{() => <Redirect to="/" />}</Route>
+                <Route path="/security" component={SecurityPage} />
+                <Route path="/zatca-guide" component={ZatcaGuidePage} />
+                <Route path="/qa-tracker" component={QaTrackerPage} />
+                <Route path="/sign-in/*?" component={SignInPage} />
+                <Route path="/sign-up/*?" component={SignUpPage} />
+                <Route path="/forgot-password" component={ForgotPasswordPage} />
+                <Route path="/onboarding">
+                  <AuthGuard><Onboarding /></AuthGuard>
+                </Route>
 
-            <Route path="/home">
-              <AuthGuard><NexusHome /></AuthGuard>
-            </Route>
+                <Route path="/home">
+                  <AuthGuard><NexusHome /></AuthGuard>
+                </Route>
 
-            <Route path="/finance">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <FinanceOverview />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <FinanceOverview />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/dashboard">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <Redirect to="/finance" />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/dashboard">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <Redirect to="/finance" />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/settings/modules">
-              <AuthGuard><ModulesSettings /></AuthGuard>
-            </Route>
+                <Route path="/settings/modules">
+                  <AuthGuard><ModulesSettings /></AuthGuard>
+                </Route>
 
-            <Route path="/settings/organization">
-              <AuthGuard><OrganizationProfile /></AuthGuard>
-            </Route>
-            <Route path="/settings/users">
-              <AuthGuard><UsersSettings /></AuthGuard>
-            </Route>
-            <Route path="/settings/appearance">
-              <AuthGuard><AppearanceSettings /></AuthGuard>
-            </Route>
-            <Route path="/settings/security">
-              <AuthGuard><SecuritySettings /></AuthGuard>
-            </Route>
-            <Route path="/settings/branches">
-              <AuthGuard><BranchesSettings /></AuthGuard>
-            </Route>
-            <Route path="/settings/zatca/bulk">
-              <AuthGuard><ZatcaBulkPage /></AuthGuard>
-            </Route>
-            <Route path="/settings/zatca">
-              <AuthGuard><ZatcaSettings /></AuthGuard>
-            </Route>
-            <Route path="/settings/language">
-              <AuthGuard><LanguageSettings /></AuthGuard>
-            </Route>
+                <Route path="/settings/organization">
+                  <AuthGuard><OrganizationProfile /></AuthGuard>
+                </Route>
+                <Route path="/settings/users">
+                  <AuthGuard><UsersSettings /></AuthGuard>
+                </Route>
+                <Route path="/settings/appearance">
+                  <AuthGuard><AppearanceSettings /></AuthGuard>
+                </Route>
+                <Route path="/settings/security">
+                  <AuthGuard><SecuritySettings /></AuthGuard>
+                </Route>
+                <Route path="/settings/branches">
+                  <AuthGuard><BranchesSettings /></AuthGuard>
+                </Route>
+                <Route path="/settings/zatca/bulk">
+                  <AuthGuard><ZatcaBulkPage /></AuthGuard>
+                </Route>
+                <Route path="/settings/zatca">
+                  <AuthGuard><ZatcaSettings /></AuthGuard>
+                </Route>
+                <Route path="/settings/language">
+                  <AuthGuard><LanguageSettings /></AuthGuard>
+                </Route>
 
-            <Route path="/finance/customers">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <Customers />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/customers">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <Customers />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/customers/:id">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <CustomerDetail />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/customers/:id">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <CustomerDetail />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/suppliers">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <Suppliers />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/suppliers">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <Suppliers />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/suppliers/:id">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <SupplierDetail />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/suppliers/:id">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <SupplierDetail />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/items">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <CatalogItems />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/items">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <CatalogItems />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/items/:id">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <CatalogItemDetail />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/items/:id">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <CatalogItemDetail />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/quotations">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <QuotationsPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/quotations">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <QuotationsPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/quotations/:quotationId">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <QuotationDetailPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/quotations/:quotationId">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <QuotationDetailPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/recurring-invoices">
-              <AuthGuard><ModuleGuard moduleKey="finance"><RecurringInvoicesPage /></ModuleGuard></AuthGuard>
-            </Route>
-            <Route path="/finance/invoices">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <InvoicesPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/recurring-invoices">
+                  <AuthGuard><ModuleGuard moduleKey="finance"><RecurringInvoicesPage /></ModuleGuard></AuthGuard>
+                </Route>
+                <Route path="/finance/invoices">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <InvoicesPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/invoices/:invoiceId">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <InvoiceDetailPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/invoices/:invoiceId">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <InvoiceDetailPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/bills">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <BillsPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/bills">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <BillsPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/purchase-bills">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <BillsPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/purchase-bills">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <BillsPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/purchase-bills/:billId">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <BillDetailPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/purchase-bills/:billId">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <BillDetailPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/bills/:billId">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <BillDetailPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/bills/:billId">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <BillDetailPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/finance/expenses">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <ExpensesPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/finance/expenses">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <ExpensesPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/accounting">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <Redirect to="/accounting/accounts" />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/accounting">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <Redirect to="/accounting/accounts" />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/accounting/accounts">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <ChartOfAccountsPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/accounting/accounts">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <ChartOfAccountsPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/accounting/journal-entries">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <JournalEntriesPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/accounting/journal-entries">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <JournalEntriesPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/accounting/periods">
-              <AuthGuard><ModuleGuard moduleKey="accounting"><AccountingPeriodsPage /></ModuleGuard></AuthGuard>
-            </Route>
-            <Route path="/accounting/approvals">
-              <AuthGuard><ModuleGuard moduleKey="accounting"><ApprovalsPage /></ModuleGuard></AuthGuard>
-            </Route>
+                <Route path="/accounting/periods">
+                  <AuthGuard><ModuleGuard moduleKey="accounting"><AccountingPeriodsPage /></ModuleGuard></AuthGuard>
+                </Route>
+                <Route path="/accounting/approvals">
+                  <AuthGuard><ModuleGuard moduleKey="accounting"><ApprovalsPage /></ModuleGuard></AuthGuard>
+                </Route>
 
-            <Route path="/accounting/journal-entries/:entryId">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <JournalEntryDetailPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/accounting/journal-entries/:entryId">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <JournalEntryDetailPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
 
-            <Route path="/accounting/banking">
-              <AuthGuard>
-                <ModuleGuard moduleKey="accounting">
-                  <BankingPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
-            <Route path="/accounting/trial-balance">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <TrialBalancePage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/accounting/banking">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="accounting">
+                      <BankingPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+                <Route path="/accounting/trial-balance">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <TrialBalancePage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/reports">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <ReportsPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/reports">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <ReportsPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/reports/profit-and-loss">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <ProfitLossPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/reports/profit-and-loss">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <ProfitLossPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/reports/balance-sheet">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <BalanceSheetPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/reports/balance-sheet">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <BalanceSheetPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/reports/zatca-vat-return">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <VatReturnPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/reports/zatca-vat-return">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <VatReturnPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/reports/customer-statement">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <CustomerStatementPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/reports/customer-statement">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <CustomerStatementPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/reports/supplier-statement">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <SupplierStatementPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/reports/supplier-statement">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <SupplierStatementPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/reports/account-ledger">
-              <AuthGuard>
-                <ModuleGuard moduleKey="finance">
-                  <AccountLedgerPage />
-                </ModuleGuard>
-              </AuthGuard>
-            </Route>
+                <Route path="/reports/account-ledger">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <AccountLedgerPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
 
-            <Route path="/" component={PublicHomeRoute} />
+                <Route path="/" component={PublicHomeRoute} />
 
-            {/* Placeholders for coming soon routes */}
-            <Route path="/:rest*">
-              <AuthGuard>
-                <div className="flex flex-col items-center justify-center h-[50vh] text-center fade-up">
-                  <div className="p-4 bg-muted rounded-full text-muted-foreground mb-4">
-                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                  </div>
-                  <h2 className="text-xl font-bold">Coming Soon</h2>
-                  <p className="text-muted-foreground mt-2 max-w-sm">This module is currently in development and will be available in a future update.</p>
-                </div>
-              </AuthGuard>
-            </Route>
-          </Switch>
-        </QueryClientProvider>
-      </ClerkTokenInitializer>
+                {/* Placeholders for coming soon routes */}
+                <Route path="/:rest*">
+                  <AuthGuard>
+                    <div className="flex flex-col items-center justify-center h-[50vh] text-center fade-up">
+                      <div className="p-4 bg-muted rounded-full text-muted-foreground mb-4">
+                        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                      </div>
+                      <h2 className="text-xl font-bold">Coming Soon</h2>
+                      <p className="text-muted-foreground mt-2 max-w-sm">This module is currently in development and will be available in a future update.</p>
+                    </div>
+                  </AuthGuard>
+                </Route>
+              </Switch>
+            </QueryClientProvider>
+          </ClerkTokenInitializer>
         </LocalAuthProvider>
-    </ClerkProvider>
+      </ClerkProvider>
     </ErrorBoundary>
   );
 }
