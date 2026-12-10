@@ -49,11 +49,10 @@ private_key.pem
 zatca.csr
 csr_base64.txt
 csr.cnf
-.env
-.env.local
 .env.*.local
 output/
 artifacts/api-server/output/
 branch_structure.json
 temp_auto_push.bat
 temp_interactive_push.bat
+config.bat
