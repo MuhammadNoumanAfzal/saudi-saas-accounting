@@ -2,20 +2,17 @@ import { ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useLocalAuth } from '@/lib/auth';
 import { useTranslation } from '@/lib/utils';
-import { 
-  ArrowRight, 
-  ShieldCheck, 
-  Building2, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  CheckCircle2, 
-  Globe2, 
-  FileText, 
-  HelpCircle,
-  ExternalLink,
-  ChevronRight
-} from 'lucide-react';
+import {
+  FaArrowRight,
+  FaArrowLeft,
+  FaGlobe,
+  FaCircleCheck,
+  FaChevronRight,
+  FaLocationDot,
+  FaEnvelope,
+  FaPhone,
+} from 'react-icons/fa6';
+import { MdVerifiedUser } from 'react-icons/md';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -111,19 +108,19 @@ export function PublicLayout({ children }: PublicLayoutProps) {
               title={isRtl ? 'Switch to English' : 'التحول إلى اللغة العربية'}
               data-testid="btn-toggle-language-header"
             >
-              <Globe2 size={14} className="text-[#027C45] shrink-0" />
+              <FaGlobe size={14} className="text-[#027C45] shrink-0" />
               <span>{isRtl ? 'English' : 'العربية'}</span>
             </button>
 
             {isSignedIn ? (
               <Link href="/home" className="inline-flex items-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#027C45]/20 transition-all shrink-0">
                 <span>{t('Dashboard', 'لوحة التحكم')}</span>
-                <ArrowRight size={14} />
+                {isRtl ? <FaArrowLeft size={13} /> : <FaArrowRight size={13} />}
               </Link>
             ) : (
               <Link href="/sign-up" className="inline-flex items-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#027C45]/20 transition-all shrink-0">
                 <span>{t('Start Free Account', 'ابدأ مجاناً')}</span>
-                <ArrowRight size={14} />
+                {isRtl ? <FaArrowLeft size={13} /> : <FaArrowRight size={13} />}
               </Link>
             )}
           </div>
@@ -151,10 +148,10 @@ export function PublicLayout({ children }: PublicLayoutProps) {
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#027C45]/25 border border-[#027C45]/60 px-3 py-1 text-[11px] font-bold text-[#6ee7b7]">
-                  <CheckCircle2 size={13} /> {t('🇸🇦 ZATCA Phase 1 & 2 Certified', '🇸🇦 معتمد لدى هيئة الزكاة المرحلة 1 و 2')}
+                  <FaCircleCheck size={12} /> {t('ZATCA Phase 1 & 2 Certified', 'معتمد لدى هيئة الزكاة المرحلة 1 و 2')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/15 px-3 py-1 text-[11px] font-bold text-slate-200">
-                  <ShieldCheck size={13} className="text-[#34d399]" /> {t('SOCPA GAAP Compliant', 'معتمد وفق معايير SOCPA')}
+                  <MdVerifiedUser size={13} className="text-[#34d399]" /> {t('SOCPA GAAP Compliant', 'معتمد وفق معايير SOCPA')}
                 </span>
               </div>
             </div>
@@ -165,10 +162,10 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 {t('Platform', 'المنصة')}
               </h4>
               <ul className="space-y-2.5 text-xs text-slate-400">
-                <li><a href="/#features" onClick={(e) => handleSmoothScroll(e, 'features')} className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('Core Features', 'المميزات الرئيسية')}</a></li>
-                <li><a href="/#zatca" onClick={(e) => handleSmoothScroll(e, 'zatca')} className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('ZATCA Phase 2 Sync', 'الربط المباشر مع هيئة الزكاة')}</a></li>
-                <li><Link href="/security" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('Security & Encryption', 'الأمان والتشفير')}</Link></li>
-                <li><Link href="/zatca-guide" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('ZATCA Phase 2 Guide', 'دليل الفوترة الإلكترونية')}</Link></li>
+                <li><a href="/#features" onClick={(e) => handleSmoothScroll(e, 'features')} className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('Core Features', 'المميزات الرئيسية')}</a></li>
+                <li><a href="/#zatca" onClick={(e) => handleSmoothScroll(e, 'zatca')} className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('ZATCA Phase 2 Sync', 'الربط المباشر مع هيئة الزكاة')}</a></li>
+                <li><Link href="/security" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('Security & Encryption', 'الأمان والتشفير')}</Link></li>
+                <li><Link href="/zatca-guide" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('ZATCA Phase 2 Guide', 'دليل الفوترة الإلكترونية')}</Link></li>
               </ul>
             </div>
 
@@ -178,10 +175,10 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 {t('Company', 'الشركة')}
               </h4>
               <ul className="space-y-2.5 text-xs text-slate-400">
-                <li><Link href="/about" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('About Us', 'من نحن')}</Link></li>
-                <li><Link href="/contact" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('Contact & Support', 'الدعم والاتصال')}</Link></li>
-                <li><Link href="/security" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('Privacy Policy', 'سياسة الخصوصية')}</Link></li>
-                <li><Link href="/security" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1"><ChevronRight size={12} className="text-[#34d399]" /> {t('Terms of Service', 'شروط الخدمة')}</Link></li>
+                <li><Link href="/about" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('About Us', 'من نحن')}</Link></li>
+                <li><Link href="/contact" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('Contact & Support', 'الدعم والاتصال')}</Link></li>
+                <li><Link href="/security" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('Privacy Policy', 'سياسة الخصوصية')}</Link></li>
+                <li><Link href="/security" className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"><FaChevronRight size={10} className="text-[#34d399]" /> {t('Terms of Service', 'شروط الخدمة')}</Link></li>
               </ul>
             </div>
 
@@ -191,16 +188,16 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 {t('Saudi HQ', 'المقر الرئيسي بالمملكة')}
               </h4>
               <ul className="space-y-3 text-xs text-slate-400">
-                <li className="flex items-start gap-2">
-                  <MapPin size={14} className="text-[#34d399] shrink-0 mt-0.5" />
+                <li className="flex items-start gap-2.5">
+                  <FaLocationDot size={14} className="text-[#34d399] shrink-0 mt-0.5" />
                   <span>{t('King Fahd Road, Olaya District, Riyadh, Kingdom of Saudi Arabia', 'طريق الملك فهد، حي العليا، الرياض، المملكة العربية السعودية')}</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Mail size={14} className="text-[#34d399] shrink-0" />
+                <li className="flex items-center gap-2.5">
+                  <FaEnvelope size={13} className="text-[#34d399] shrink-0" />
                   <span>support@kbdaftar.com</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Phone size={14} className="text-[#34d399] shrink-0" />
+                <li className="flex items-center gap-2.5">
+                  <FaPhone size={13} className="text-[#34d399] shrink-0" />
                   <span dir="ltr">+966 11 482 9100</span>
                 </li>
               </ul>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useLocalAuth } from '@/lib/auth';
 import { Link } from 'wouter';
 import { PlatformLoader } from '@/components/ui/platform-loader';
@@ -19,6 +19,8 @@ import {
   FaArrowsRotate,
   FaBoxesStacked,
   FaUserTie,
+  FaUserShield,
+  FaWallet,
   FaCalculator,
   FaGlobe,
   FaDatabase,
@@ -29,6 +31,7 @@ import {
   FaCheck,
   FaBuilding,
   FaChevronDown,
+  FaHeadset,
 } from 'react-icons/fa6';
 import { BsShieldFillCheck } from 'react-icons/bs';
 import { MdVerifiedUser } from 'react-icons/md';
@@ -819,7 +822,13 @@ export function PublicHome() {
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
             {/* Left Column */}
-            <div className="lg:col-span-5 space-y-5">
+            <motion.div
+              initial={{ opacity: 0, x: -28 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5 space-y-5"
+            >
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0b1320] leading-[1.15] tracking-tight">
                 {t('Bank-Grade Security &', 'أمان بمستوى البنوك')} <br />
                 <span className="text-[#027C45]">{t('Local Data Sovereignty', 'واستضافة بيانات داخل المملكة')}</span>
@@ -851,8 +860,12 @@ export function PublicHome() {
                     desc: t('High-Availability Architecture', 'بنية سحابية فائقة'),
                   },
                 ].map((item, idx) => (
-                  <div
+                  <motion.div
                     key={idx}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: false, amount: 0.25 }}
+                    transition={{ duration: 0.65, delay: 0.1 + idx * 0.12, ease: [0.16, 1, 0.3, 1] }}
                     className="group relative overflow-hidden cursor-pointer rounded-2xl border border-slate-200/80 bg-white/95 p-4 text-center shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 ease-out hover:border-[#027C45]/35 hover:shadow-[0_16px_32px_-12px_rgba(2,124,69,0.18)] hover:-translate-y-0.5"
                   >
                     <span
@@ -866,7 +879,7 @@ export function PublicHome() {
                       {item.title}
                     </h3>
                     <p className="mt-1 text-[11px] font-medium text-slate-500">{item.desc}</p>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
@@ -896,14 +909,20 @@ export function PublicHome() {
                   )}
                 </Link>
               </div>
-            </div>
+            </motion.div>
 
             {/* Right Column: Large Full-Bleed Blended Saudi Security Visual */}
-            <div className="lg:col-span-7 flex items-center justify-center lg:justify-end lg:-mr-14">
+            <motion.div
+              initial={{ opacity: 0, x: 40, scale: 0.94 }}
+              whileInView={{ opacity: 1, x: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 1.0, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-7 flex items-center justify-center lg:justify-end lg:-mr-14"
+            >
               <img
                 src="/images/security-ksa.jpg"
                 alt={t('Saudi Data Sovereignty & Bank-Grade Cloud Security', 'أمان السحابة السعودية واستضافة البيانات')}
-                className="w-full lg:w-[112%] max-w-none object-contain"
+                className="w-full lg:w-[112%] max-w-none object-contain select-none"
                 style={{
                   WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 18%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
                   WebkitMaskComposite: 'source-in',
@@ -911,11 +930,17 @@ export function PublicHome() {
                   maskComposite: 'intersect',
                 }}
               />
-            </div>
+            </motion.div>
           </div>
 
           {/* Bottom Floating Compliance Strip */}
-          <div className="mt-10 rounded-3xl lg:rounded-full border border-slate-200/80 bg-white/95 px-6 py-4 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.06)]">
+          <motion.div
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-10 rounded-3xl lg:rounded-full border border-slate-200/80 bg-white/95 px-6 py-4 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.06)]"
+          >
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-center">
               <div className="group cursor-pointer flex items-center justify-center gap-3 lg:border-r lg:border-slate-200 lg:pr-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45] transition-all duration-200 group-hover:bg-[#027C45] group-hover:text-white group-hover:scale-105">
@@ -957,6 +982,227 @@ export function PublicHome() {
                 </div>
               </div>
             </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 360° VIEW OF YOUR FINANCES — PROMINENT CTA BANNER */}
+      <section className="relative py-10 lg:py-14 bg-white border-b border-slate-200/70">
+        <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-[24px] border border-slate-800/80 bg-gradient-to-br from-[#0b1926] via-[#0e222a] to-[#0b2a22] px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-11 shadow-[0_24px_60px_-20px_rgba(11,25,38,0.4)]"
+          >
+            {/* Subtle ambient lighting accents */}
+            <div className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-[#027C45]/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full bg-[#027C45]/20 blur-3xl" />
+            {/* Subtle top hairline accent */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#34d399]/60 to-transparent" />
+
+            <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
+
+              {/* Left Column: Prominent CTA Copy + Button */}
+              <motion.div
+                initial={{ opacity: 0, x: isRtl ? 28 : -28 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: false, amount: 0.25 }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                className="lg:col-span-6"
+              >
+                <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-[2.25rem] lg:leading-[1.18]">
+                  {t('Get a 360° view', 'احصل على رؤية شاملة 360°')}{' '}
+                  <span className="text-[#34d399]">
+                    {t('of your finances', 'لأدائك المالي')}
+                  </span>
+                </h2>
+
+                <p className="mt-3.5 max-w-[440px] text-sm sm:text-[15px] leading-relaxed text-slate-300">
+                  {t(
+                    'Track profitability, cash flow, and inventory movements with automated reports.',
+                    'تابع الربحية والتدفقات النقدية وحركة المخزون لحظياً من خلال تقارير مالية مؤتمتة ودقيقة.'
+                  )}
+                </p>
+
+                <div className="mt-6 flex flex-wrap items-center gap-4">
+                  <Link
+                    href={isSignedIn ? '/reports' : '/sign-up'}
+                    className="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-[#027C45] px-7 py-3 text-sm font-bold !text-white hover:!text-white ring-1 ring-emerald-400/35 shadow-[0_12px_28px_-6px_rgba(2,124,69,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#028c4e] hover:shadow-[0_16px_34px_-6px_rgba(52,211,153,0.4)]"
+                  >
+                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                    <span className="relative z-10 text-white">{t('Explore Reports', 'استكشف التقارير')}</span>
+                    {isRtl ? (
+                      <FaArrowLeft size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:-translate-x-1" />
+                    ) : (
+                      <FaArrowRight size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:translate-x-1" />
+                    )}
+                  </Link>
+                </div>
+              </motion.div>
+
+              {/* Right Column: Mint Wave Backdrop + Profit & Loss Card + Floating Cash Flow Card */}
+              <div className="relative flex items-center justify-center lg:col-span-6 py-1">
+                {/* Provided soft mint wave background glowing subtly behind the Profit & Loss card */}
+                <motion.img
+                  src="/images/report-bg-wave.png"
+                  alt=""
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  whileInView={{ opacity: 0.38, scale: 1 }}
+                  viewport={{ once: false, amount: 0.25 }}
+                  transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute left-1/2 top-1/2 z-0 w-[114%] max-w-[560px] -translate-x-1/2 -translate-y-1/2 select-none object-contain"
+                />
+
+                {/* Card Stage */}
+                <div className="relative z-10 w-full max-w-[420px] pr-5 sm:pr-8">
+                  {/* Main Profit & Loss Card */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: false, amount: 0.25 }}
+                    transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                    className="cursor-pointer transition-transform duration-300 hover:-translate-y-1"
+                  >
+                    <img
+                      src="/images/report-pnl-card.png"
+                      alt={t('Profit & Loss automated financial report', 'تقرير الأرباح والخسائر المالي المؤتمت')}
+                      className="w-full h-auto select-none drop-shadow-[0_20px_38px_rgba(0,0,0,0.36)]"
+                    />
+                  </motion.div>
+
+                  {/* Overlapping Floating Cash Flow Mini-Card */}
+                  <motion.div
+                    initial={{ opacity: 0, x: isRtl ? -32 : 32, scale: 0.92 }}
+                    whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                    viewport={{ once: false, amount: 0.25 }}
+                    transition={{ duration: 0.75, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className={`absolute ${isRtl ? '-left-1 sm:-left-2' : '-right-1 sm:-right-2'} bottom-[12%] sm:bottom-[15%] z-20 w-[40%] sm:w-[37%] max-w-[165px]`}
+                  >
+                    <div className="animate-float-slow cursor-pointer transition-transform duration-300 hover:scale-[1.04]">
+                      <img
+                        src="/images/report-cashflow-card.png"
+                        alt={t('Cash Flow SAR 48,750 summary card', 'بطاقة ملخص التدفقات النقدية')}
+                        className="w-full h-auto select-none drop-shadow-[0_20px_36px_rgba(0,0,0,0.35)]"
+                      />
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* TEAM COLLABORATION SECTION */}
+      <section className="relative overflow-hidden py-24 lg:py-32 section-bg-4 border-b border-slate-200/70">
+        <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+
+            {/* Left Half: Large Team Collaboration Photo */}
+            <motion.div
+              initial={{ opacity: 0, x: isRtl ? 28 : -28 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6"
+            >
+              <div className="group relative overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_24px_56px_-18px_rgba(11,19,32,0.20)] transition-all duration-300 hover:shadow-[0_28px_64px_-18px_rgba(2,124,69,0.24)] cursor-pointer">
+                <img
+                  src="/images/team-collaboration.jpg"
+                  alt={t('Saudi business team collaborating on KB Daftar', 'فريق عمل سعودي يتعاون عبر منصة دفتر كي بي')}
+                  className="w-full h-auto object-cover select-none transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+            </motion.div>
+
+            {/* Right Half: Standard Text + 3 Control Cards + CTA */}
+            <motion.div
+              initial={{ opacity: 0, x: isRtl ? -28 : 28 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 space-y-5"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#027C45]/20 bg-[#027C45]/8 px-3.5 py-1.5 text-xs font-bold text-[#027C45]">
+                <MdVerifiedUser size={15} className="text-[#027C45]" />
+                <span>{t('Team Collaboration', 'التعاون وإدارة الفريق')}</span>
+              </div>
+
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0b1320] sm:text-4xl lg:text-[2.45rem] lg:leading-[1.16]">
+                {t('Invite your team while', 'ادعُ فريق عملك مع')}{' '}
+                <span className="text-[#027C45]">
+                  {t('keeping full control', 'تحكم كامل بالصلاحيات')}
+                </span>
+              </h2>
+
+              <p className="max-w-[520px] text-[15px] sm:text-base leading-relaxed text-slate-600">
+                {t(
+                  'Give your team access to quotes, payroll or reports — and set permissions with ease.',
+                  'امنح فريقك صلاحية الوصول إلى عروض الأسعار والرواتب والتقارير مع ضبط الصلاحيات بكل سهولة.'
+                )}
+              </p>
+
+              {/* 3 Standard Control Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+                {[
+                  {
+                    title: t('Role-based Access', 'صلاحيات حسب الدور'),
+                    icon: FaUserShield,
+                    badgeBg: 'bg-[#027C45]/10 text-[#027C45] group-hover:bg-[#027C45] group-hover:text-white',
+                  },
+                  {
+                    title: t('Employee Claims', 'مطالبات الموظفين'),
+                    icon: FaReceipt,
+                    badgeBg: 'bg-[#0b1926]/10 text-[#0b1926] group-hover:bg-[#0b1926] group-hover:text-white',
+                  },
+                  {
+                    title: t('Automate Expenses', 'أتمتة المصروفات'),
+                    icon: FaWallet,
+                    badgeBg: 'bg-[#027C45]/10 text-[#027C45] group-hover:bg-[#027C45] group-hover:text-white',
+                  },
+                ].map((item, idx) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: false, amount: 0.25 }}
+                      transition={{ duration: 0.5, delay: 0.14 + idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                      className="group relative flex flex-col items-start gap-2.5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-4 shadow-[0_8px_24px_-12px_rgba(11,19,32,0.10)] transition-all duration-300 hover:-translate-y-1 hover:border-[#027C45]/35 hover:shadow-[0_14px_30px_-10px_rgba(2,124,69,0.18)] cursor-pointer"
+                    >
+                      <span className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] origin-left scale-x-0 bg-gradient-to-r from-[#027C45] to-[#34d399] transition-transform duration-300 group-hover:scale-x-100" />
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-105 ${item.badgeBg}`}>
+                        <Icon size={17} />
+                      </div>
+                      <span className="text-[13.5px] font-bold text-[#0b1320] leading-snug transition-colors duration-200 group-hover:text-[#027C45]">
+                        {item.title}
+                      </span>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  href={isSignedIn ? '/settings' : '/sign-up'}
+                  className="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-[#027C45] px-8 py-3.5 text-sm font-bold !text-white hover:!text-white shadow-[0_12px_28px_-6px_rgba(2,124,69,0.48)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#02693a] hover:shadow-[0_16px_34px_-6px_rgba(2,124,69,0.58)]"
+                >
+                  <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                  <span className="relative z-10 text-white">{t('Invite Team', 'دعوة الفريق')}</span>
+                  {isRtl ? (
+                    <FaArrowLeft size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:-translate-x-1" />
+                  ) : (
+                    <FaArrowRight size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:translate-x-1" />
+                  )}
+                </Link>
+              </div>
+            </motion.div>
+
           </div>
         </div>
       </section>
@@ -1088,286 +1334,505 @@ export function PublicHome() {
       )}
 
       {/* CORE PLATFORM FEATURES */}
-      <section id="features" className="relative overflow-hidden py-16 lg:py-24 section-bg-1 border-b border-slate-200/60">
+      <section
+        id="features"
+        className="relative overflow-hidden py-14 lg:py-20 border-b border-slate-200/60 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/images/features-bg.jpg')" }}
+      >
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           {/* Centered Header */}
-          <div className="text-center max-w-2xl mx-auto mb-12 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-700">
-              <MdVerifiedUser size={15} className="text-[#027C45]" />
-              <span>{t('Platform Capabilities', 'مميزات وإمكانيات النظام')}</span>
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#0b1320] leading-[1.12] tracking-tight">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.25 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center max-w-2xl mx-auto mb-10 space-y-3.5"
+          >
+            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#0b1320] leading-[1.14] tracking-tight">
               {t('Engineered for', 'مصمم خصيصاً لتلبية')}{' '}
               <span className="text-[#027C45]">{t('Saudi', 'متطلبات الأعمال')}</span>
               <br />
               <span className="text-[#027C45]">{t('business requirements.', 'والأنظمة السعودية.')}</span>
             </h2>
 
-            <p className="text-sm sm:text-[15px] font-medium text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-[15px] font-medium text-slate-600 leading-relaxed max-w-xl mx-auto">
               {t(
                 'Powerful features to meet ZATCA and SOCPA standards with complete accounting, invoicing, and business management tools.',
                 'أدوات محاسبية متكاملة تلبي متطلبات هيئة الزكاة ومعايير SOCPA للفوترة الإلكترونية وإدارة المنشآت.'
               )}
             </p>
 
-            <div className="pt-1">
+            <div className="pt-2">
               <Link
                 href={isSignedIn ? '/home' : '/sign-up'}
-                className="group relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-[#027C45] hover:bg-[#02693a] px-7 py-3 text-sm font-bold !text-white shadow-[0_10px_25px_-5px_rgba(2,124,69,0.35)] hover:shadow-[0_14px_30px_-5px_rgba(2,124,69,0.45)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-[#027C45] hover:bg-[#02693a] px-7 py-3 text-sm font-bold !text-white hover:!text-white shadow-[0_10px_25px_-5px_rgba(2,124,69,0.4)] hover:shadow-[0_14px_30px_-5px_rgba(2,124,69,0.5)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
               >
-                <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-                <span className="relative z-10">{isSignedIn ? t('Go to Workspace', 'الانتقال إلى مساحة العمل') : t('Explore Full Platform', 'استكشف المنصة بالكامل')}</span>
+                <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                <span className="relative z-10 text-white">{isSignedIn ? t('Go to Workspace', 'الانتقال إلى مساحة العمل') : t('Explore Full Platform', 'استكشف المنصة بالكامل')}</span>
                 {isRtl ? (
-                  <FaArrowLeft size={13} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                  <FaArrowLeft size={13} className="relative z-10 text-white transition-transform duration-300 group-hover:-translate-x-1" />
                 ) : (
-                  <FaArrowRight size={13} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                  <FaArrowRight size={13} className="relative z-10 text-white transition-transform duration-300 group-hover:translate-x-1" />
                 )}
               </Link>
             </div>
-          </div>
+          </motion.div>
 
           {/* 3 Modern Capability Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Card 1: ZATCA E-Invoicing */}
-            <div className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.06)] hover:border-[#027C45]/40 hover:shadow-[0_16px_36px_-10px_rgba(2,124,69,0.12)] hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#027C45]">
-                    <FaReceipt size={20} />
-                  </div>
-                  <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
-                    {t('ZATCA E-Invoicing Phase 1 & 2', 'الفوترة الإلكترونية المرحلة 1 و 2')}
-                  </h3>
-                  <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-600">
-                    {t(
-                      'Generates Base64 TLV QR Codes, cryptographic signatures, XML formatting, and direct ZATCA FATOORA portal sync.',
-                      'إنشاء رموز QR بمعيار Base64 TLV، التوقيع التشفيري، ملفات XML، والربط المباشر مع منصة فاتورة.'
-                    )}
-                  </p>
-                </div>
-                {/* Mini Tax Invoice Visual */}
-                <div className="hidden sm:flex flex-col items-center justify-between w-28 shrink-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 shadow-2xs group-hover:rotate-1 transition-transform">
-                  <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#0b1320]">Tax Invoice</div>
-                  <div className="my-2 flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-slate-200 text-[#0b1320]">
-                    <FaQrcode size={26} />
-                  </div>
-                  <div className="inline-flex items-center gap-1 rounded-full bg-[#027C45] px-2 py-0.5 text-[8px] font-bold text-white">
-                    <FaCheck size={8} /> ZATCA
-                  </div>
-                </div>
-              </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                  <FaCheck size={12} />
-                </span>
-                <span className="text-[11px] font-bold text-[#027C45]">{t('FATOORA Ready', 'جاهز لمنصة فاتورة')}</span>
-              </div>
-            </div>
+            {[
+              {
+                icon: FaReceipt,
+                title: t('ZATCA E-Invoicing Phase 1 & 2', 'الفوترة الإلكترونية المرحلة 1 و 2'),
+                desc: t(
+                  'Generates Base64 TLV QR Codes, cryptographic signatures, XML formatting, and direct ZATCA FATOORA portal sync.',
+                  'إنشاء رموز QR بمعيار Base64 TLV، التوقيع التشفيري، ملفات XML، والربط المباشر مع منصة فاتورة.'
+                ),
+                badgeSrc: '/images/feature-zatca-badge.png',
+                badgeAlt: t('ZATCA Phase 1 & 2 FATOORA Ready QR badge', 'شارة جاهزية فاتورة الزكاة المرحلة 1 و 2'),
+                badgeSize: 'w-[116px] sm:w-[126px]',
+                footerLabel: t('FATOORA Ready', 'جاهز لمنصة فاتورة'),
+              },
+              {
+                icon: FaScaleBalanced,
+                title: t('Double-Entry SOCPA Ledger', 'دفتر الأستاذ المزدوج SOCPA'),
+                desc: t(
+                  'Complete Chart of Accounts, Journal Vouchers, Account Ledgers, Trial Balance, Profit & Loss, and Balance Sheet.',
+                  'شجرة حسابات متكاملة، قيود اليومية، دفاتر الأستاذ، ميزان المراجعة، الأرباح والخسائر، والميزانية.'
+                ),
+                badgeSrc: '/images/feature-socpa-badge.png',
+                badgeAlt: t('SOCPA GAAP & IFRS accounting ledger badge', 'شارة معايير المحاسبة السعودية SOCPA'),
+                badgeSize: 'w-[122px] sm:w-[132px]',
+                footerLabel: t('GAAP & IFRS Aligned', 'متوافق مع المعايير'),
+              },
+              {
+                icon: FaBuilding,
+                title: t('Multi-Branch & Catalog', 'إدارة الفروع والكتالوج'),
+                desc: t(
+                  'Manage multiple Saudi branches, CR numbers, commercial catalogs, VAT rates, customer and supplier directories.',
+                  'إدارة فروع متعددة وسجلات تجارية، كتالوج الأصناف، نسب الضريبة، ودليل العملاء والموردين.'
+                ),
+                badgeSrc: '/images/feature-multicr-badge.png',
+                badgeAlt: t('Multi-CR branch isolation badge', 'شارة تعدد الفروع والسجلات التجارية'),
+                badgeSize: 'w-[126px] sm:w-[136px]',
+                footerLabel: t('Branch Isolation', 'عزل كامل للفروع'),
+              },
+            ].map((card, idx) => {
+              const Icon = card.icon;
+              return (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 26 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.6, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-slate-200/85 bg-white/95 backdrop-blur-xs p-6 shadow-[0_14px_36px_-14px_rgba(11,19,32,0.08)] hover:border-[#027C45]/40 hover:shadow-[0_22px_46px_-14px_rgba(2,124,69,0.16)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
+                >
+                  {/* Animated top accent hairline on hover */}
+                  <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#027C45] to-[#34d399] transition-transform duration-300 group-hover:scale-x-100" />
 
-            {/* Card 2: Double-Entry SOCPA Ledger */}
-            <div className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.06)] hover:border-[#027C45]/40 hover:shadow-[0_16px_36px_-10px_rgba(2,124,69,0.12)] hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#027C45]">
-                    <FaScaleBalanced size={20} />
-                  </div>
-                  <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
-                    {t('Double-Entry SOCPA Ledger', 'دفتر الأستاذ المزدوج SOCPA')}
-                  </h3>
-                  <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-600">
-                    {t(
-                      'Complete Chart of Accounts, Journal Vouchers, Account Ledgers, Trial Balance, Profit & Loss, and Balance Sheet.',
-                      'شجرة حسابات متكاملة، قيود اليومية، دفاتر الأستاذ، ميزان المراجعة، الأرباح والخسائر، والميزانية.'
-                    )}
-                  </p>
-                </div>
-                {/* Mini SOCPA Ledger Book Visual */}
-                <div className="hidden sm:flex flex-col items-center justify-center w-28 shrink-0 rounded-2xl bg-[#0b1926] p-3.5 text-center shadow-md border-l-4 border-[#027C45] group-hover:-rotate-1 transition-transform">
-                  <FaScaleBalanced size={24} className="text-[#34d399] mb-1.5" />
-                  <div className="text-[10px] font-black tracking-widest text-white">SOCPA</div>
-                  <div className="mt-1.5 h-1 w-10 rounded-full bg-[#34d399]/70" />
-                </div>
-              </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                  <FaCheck size={12} />
-                </span>
-                <span className="text-[11px] font-bold text-[#027C45]">{t('GAAP & IFRS Aligned', 'متوافق مع المعايير')}</span>
-              </div>
-            </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45] transition-all duration-300 group-hover:bg-[#027C45] group-hover:text-white group-hover:scale-105 group-hover:shadow-[0_8px_18px_-4px_rgba(2,124,69,0.45)]">
+                        <Icon size={18} />
+                      </div>
+                      <h3 className="text-[17px] font-extrabold text-[#0b1320] leading-snug transition-colors duration-200 group-hover:text-[#027C45]">
+                        {card.title}
+                      </h3>
+                      <p className="mt-2.5 text-[12.5px] font-medium leading-relaxed text-slate-600">
+                        {card.desc}
+                      </p>
+                    </div>
 
-            {/* Card 3: Multi-Branch & Catalog */}
-            <div className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.06)] hover:border-[#027C45]/40 hover:shadow-[0_16px_36px_-10px_rgba(2,124,69,0.12)] hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#027C45]">
-                    <FaBuilding size={19} />
+                    {/* Glossy Card Visual Badge */}
+                    <div className={`shrink-0 ${card.badgeSize} transition-transform duration-300 group-hover:scale-[1.05] group-hover:-translate-y-0.5`}>
+                      <img
+                        src={card.badgeSrc}
+                        alt={card.badgeAlt}
+                        className="w-full h-auto select-none drop-shadow-[0_10px_18px_rgba(11,19,32,0.10)]"
+                      />
+                    </div>
                   </div>
-                  <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
-                    {t('Multi-Branch & Catalog', 'إدارة الفروع والكتالوج')}
-                  </h3>
-                  <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-600">
-                    {t(
-                      'Manage multiple Saudi branches, CR numbers, commercial catalogs, VAT rates, customer and supplier directories.',
-                      'إدارة فروع متعددة وسجلات تجارية، كتالوج الأصناف، نسب الضريبة، ودليل العملاء والموردين.'
-                    )}
-                  </p>
-                </div>
-                {/* Mini Multi-Branch Visual */}
-                <div className="hidden sm:flex flex-col items-center justify-center w-28 shrink-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 shadow-2xs group-hover:rotate-1 transition-transform">
-                  <div className="flex items-end gap-1.5 text-[#027C45]">
-                    <FaBuilding size={16} className="opacity-70" />
-                    <FaBuilding size={26} />
-                    <FaBuilding size={16} className="opacity-70" />
+
+                  <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45] transition-all duration-300 group-hover:bg-[#027C45] group-hover:text-white">
+                      <FaCheck size={11} />
+                    </span>
+                    <span className="text-xs font-bold text-[#027C45]">{card.footerLabel}</span>
                   </div>
-                  <div className="mt-2 rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[8px] font-extrabold text-[#0b1320]">
-                    Multi-CR
-                  </div>
-                </div>
-              </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                  <FaCheck size={12} />
-                </span>
-                <span className="text-[11px] font-bold text-[#027C45]">{t('Branch Isolation', 'عزل كامل للفروع')}</span>
-              </div>
-            </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section id="zatca" className="border-t border-slate-200/70 section-bg-3 py-20 lg:py-24">
+      <section id="zatca" className="relative overflow-hidden border-t border-slate-200/70 section-bg-3 py-14 lg:py-20">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3.5 py-1 text-xs font-bold text-slate-700 shadow-2xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+            {/* Left Column: Calculator Controls */}
+            <motion.div
+              initial={{ opacity: 0, x: isRtl ? 28 : -28 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 space-y-5"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#027C45]/10 border border-[#027C45]/25 px-3.5 py-1.5 text-xs font-bold text-[#027C45]">
                 <FaCalculator size={13} className="text-[#027C45]" />
                 <span>{t('Live Calculator Tool', 'حاسبة ضريبة القيمة المضافة الفورية')}</span>
               </div>
 
-              <h2 className="text-3xl font-black text-[#0b1320] sm:text-4xl">
-                {t('Instant 15% Saudi VAT & Invoice Breakdown', 'حساب آلي فوري لضريبة 15% وتفاصيل الفاتورة')}
+              <h2 className="text-3xl font-black text-[#0b1320] sm:text-4xl lg:text-[2.6rem] lg:leading-[1.16] tracking-tight">
+                {t('Instant', 'حساب آلي فوري لـ')}{' '}
+                <span className="text-[#027C45]">{t('15% Saudi VAT', 'ضريبة 15% السعودية')}</span>
+                <br />
+                {t('& Invoice Breakdown', 'وتفاصيل الفاتورة الضريبية')}
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+
+              <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-[460px]">
                 {t(
                   'Test how KB Daftar calculates tax subtotals and 15% output VAT according to ZATCA regulations.',
                   'تجربة حية لتأكيد احتساب المبالغ قبل الضريبة وضريبة المخرجات وفق اشتراطات هيئة الزكاة.'
                 )}
               </p>
 
-              <div className="space-y-4 pt-2">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+              <div className="space-y-4 pt-1">
+                <div className="max-w-sm">
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
                     {t('Enter Invoice Subtotal (SAR)', 'أدخل المبلغ قبل الضريبة (ر.س)')}
                   </label>
-                  <input
-                    type="number"
-                    value={calcSubtotal}
-                    onChange={(e) => setCalcSubtotal(Math.max(0, parseFloat(e.target.value) || 0))}
-                    className="w-full max-w-sm rounded-xl border border-slate-200 bg-white px-4 py-3 text-base font-mono font-bold text-[#0b1320] focus:border-[#027C45] focus:outline-none focus:ring-2 focus:ring-[#027C45]/15 transition-all"
-                  />
+                  <div className="relative flex items-center rounded-xl border border-[#027C45]/45 bg-white shadow-[0_8px_22px_-10px_rgba(2,124,69,0.22)] focus-within:border-[#027C45] focus-within:ring-4 focus-within:ring-[#027C45]/15 transition-all">
+                    <input
+                      type="number"
+                      value={calcSubtotal}
+                      onChange={(e) => setCalcSubtotal(Math.max(0, parseFloat(e.target.value) || 0))}
+                      className="w-full rounded-xl bg-transparent px-4 py-3 text-base font-mono font-bold text-[#0b1320] focus:outline-none"
+                    />
+                    <span className="mx-3 shrink-0 rounded-md bg-slate-100 border border-slate-200/80 px-2.5 py-1 text-[11px] font-bold text-slate-600">
+                      SAR
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {t('Try entering any business invoice amount', 'جرّب إدخال أي مبلغ فاتورة تجارية')}
+                  </p>
                 </div>
-              </div>
-            </div>
 
-            <div className="glow-card lg:col-span-6 rounded-3xl border border-slate-800 bg-[#0b1926] text-white p-8 lg:p-10 shadow-2xl cursor-pointer">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-300">{t('ZATCA Compliant Breakdown', 'تفاصيل الفاتورة الضريبية')}</span>
-                <span className="text-[10px] font-bold text-[#6ee7b7] bg-[#027C45]/30 px-2.5 py-1 rounded-full">{t('15% Rate Applied', 'تطبيق نسبة 15%')}</span>
+                <div className="pt-1">
+                  <Link
+                    href={isSignedIn ? '/home' : '/sign-up'}
+                    className="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-xl bg-[#027C45] px-7 py-3.5 text-sm font-bold !text-white hover:!text-white shadow-[0_12px_26px_-6px_rgba(2,124,69,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#02693a] hover:shadow-[0_16px_32px_-6px_rgba(2,124,69,0.55)]"
+                  >
+                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                    <span className="relative z-10 text-white">{t('Calculate Taxes Instantly', 'احسب الضريبة الآن')}</span>
+                    {isRtl ? (
+                      <FaArrowLeft size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:-translate-x-1" />
+                    ) : (
+                      <FaArrowRight size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:translate-x-1" />
+                    )}
+                  </Link>
+                </div>
               </div>
+            </motion.div>
 
-              <div className="space-y-4 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">{t('Net Subtotal:', 'المبلغ قبل الضريبة:')}</span>
-                  <span className="font-mono font-bold text-white text-base">{isRtl ? `${calcSubtotal.toFixed(2)} ر.س` : `SAR ${calcSubtotal.toFixed(2)}`}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">{t('15% Output VAT:', 'ضريبة القيمة المضافة 15%:')}</span>
-                  <span className="font-mono font-bold text-[#34d399] text-base">{isRtl ? `+ ${vatAmount.toFixed(2)} ر.س` : `+ SAR ${vatAmount.toFixed(2)}`}</span>
-                </div>
-                <hr className="border-white/10 my-4" />
-                <div className="flex items-center justify-between">
-                  <span className="font-black text-white">{t('Grand Total:', 'المبلغ الإجمالي النهائي:')}</span>
-                  <span className="font-mono font-black text-[#d4af37] text-2xl">{isRtl ? `${grandTotal.toFixed(2)} ر.س` : `SAR ${grandTotal.toFixed(2)}`}</span>
+            {/* Right Column: ZATCA Compliant Dark Breakdown Card */}
+            <motion.div
+              initial={{ opacity: 0, x: isRtl ? -28 : 28, scale: 0.97 }}
+              whileInView={{ opacity: 1, x: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6"
+            >
+              <div className="group relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-[#0d2428] via-[#0b1b26] to-[#0a2220] text-white p-7 lg:p-9 shadow-[0_26px_64px_-18px_rgba(11,25,38,0.45)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/35 hover:shadow-[0_32px_72px_-16px_rgba(2,124,69,0.28)] cursor-pointer">
+                {/* Subtle ambient top glow */}
+                <div className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-[#027C45]/20 blur-3xl transition-opacity duration-300 group-hover:opacity-100 opacity-75" />
+
+                <div className="relative z-10">
+                  {/* Card Header */}
+                  <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
+                    <div className="flex items-center gap-2">
+                      <MdVerifiedUser size={16} className="text-[#34d399] shrink-0" />
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#6ee7b7]">
+                        {t('ZATCA Compliant Breakdown', 'تفاصيل الفاتورة الضريبية')}
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-bold text-[#6ee7b7] bg-[#027C45]/25 border border-[#34d399]/35 px-3 py-1 rounded-full shrink-0">
+                      {t('15% Rate Applied', 'تطبيق نسبة 15%')}
+                    </span>
+                  </div>
+
+                  {/* Subtotal & VAT Rows */}
+                  <div className="space-y-4 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-300 font-medium">{t('Net Subtotal:', 'المبلغ قبل الضريبة:')}</span>
+                      <span className="font-mono font-bold text-white text-base">
+                        {isRtl
+                          ? `${calcSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س`
+                          : `SAR ${calcSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-300 font-medium">{t('15% Output VAT:', 'ضريبة القيمة المضافة 15%:')}</span>
+                      <span className="font-mono font-bold text-[#34d399] text-base">
+                        {isRtl
+                          ? `+ ${vatAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س`
+                          : `+ SAR ${vatAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                      </span>
+                    </div>
+
+                    {/* Highlighted Grand Total Box */}
+                    <div className="mt-5 rounded-2xl border border-[#34d399]/20 bg-[#027C45]/18 px-5 py-4 flex items-center justify-between transition-colors duration-300 group-hover:border-[#34d399]/35 group-hover:bg-[#027C45]/24">
+                      <span className="font-bold text-white text-base">{t('Grand Total:', 'المبلغ الإجمالي النهائي:')}</span>
+                      <span className="font-mono font-black text-[#f5b82e] text-2xl sm:text-[26px]">
+                        {isRtl
+                          ? `${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س`
+                          : `SAR ${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Verified Formula Footer */}
+                  <div className="mt-5 flex items-center gap-2 text-xs text-slate-400">
+                    <FaCheck size={11} className="text-[#34d399]" />
+                    <span>{t('Verified ZATCA Phase 2 Formula', 'معادلة معتمدة لمتطلبات هيئة الزكاة المرحلة 2')}</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
           </div>
         </div>
       </section>
 
       {/* FAQ ACCORDION SECTION */}
-      <section id="faq" className="section-bg-4 py-20 lg:py-24">
+      <section id="faq" className="relative overflow-hidden section-bg-4 py-14 lg:py-20 border-t border-slate-200/70">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <div className="text-xs font-bold uppercase tracking-widest text-[#027C45]">{t('Got Questions?', 'الأسئلة الشائعة حول النظام والفوترة')}</div>
-            <h2 className="mt-2 text-3xl font-black text-[#0b1320] sm:text-4xl">
-              {t('Frequently Asked Questions', 'الأسئلة الأكثر تكراراً عن الفوترة والمحاسبة')}
-            </h2>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
-          <div className="max-w-3xl mx-auto space-y-4">
-            {faqs.map((faq, idx) => {
-              const qText = isRtl ? faq.qAr : faq.qEn;
-              const aText = isRtl ? faq.aAr : faq.aEn;
-              return (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-slate-200/80 bg-white transition-all cursor-pointer overflow-hidden shadow-2xs hover:border-slate-300"
-                >
-                  <button
-                    onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                    className="w-full flex items-center justify-between p-6 text-start cursor-pointer"
-                  >
-                    <div>
-                      <div className="text-base font-bold text-[#0b1320]">{qText}</div>
+            {/* Left Column: Heading + Quick Support Card */}
+            <motion.div
+              initial={{ opacity: 0, x: isRtl ? 26 : -26 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-5 space-y-5"
+            >
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0b1320] sm:text-4xl lg:text-[2.55rem] lg:leading-[1.15]">
+                {t('Frequently Asked', 'الأسئلة الأكثر')}{' '}
+                <span className="text-[#027C45]">
+                  {t('Questions', 'تكراراً')}
+                </span>
+              </h2>
+
+              <p className="text-sm sm:text-[15px] leading-relaxed text-slate-600 max-w-[420px]">
+                {t(
+                  'Everything you need to know about ZATCA Phase 1 & 2 e-invoicing, SOCPA accounting, and migrating your business to KB Daftar.',
+                  'كل ما تحتاج معرفته حول الفوترة الإلكترونية المرحلة 1 و 2، معايير SOCPA المحاسبية، والانتقال السلس إلى دفتر كي بي.'
+                )}
+              </p>
+
+              {/* Support Card */}
+              <div className="group relative overflow-hidden rounded-2xl border border-slate-200/85 bg-white/95 backdrop-blur-xs p-5 shadow-[0_14px_34px_-14px_rgba(11,19,32,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#027C45]/35 hover:shadow-[0_18px_40px_-14px_rgba(2,124,69,0.16)]">
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] origin-left scale-x-0 bg-gradient-to-r from-[#027C45] to-[#34d399] transition-transform duration-300 group-hover:scale-x-100" />
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45] transition-all duration-300 group-hover:bg-[#027C45] group-hover:text-white group-hover:scale-105">
+                    <FaHeadset size={18} />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-sm font-extrabold text-[#0b1320]">
+                      {t('Still have questions?', 'لا تزال لديك أسئلة؟')}
                     </div>
-                    <FaChevronDown
-                      size={16}
-                      className={`text-[#027C45] transition-transform duration-300 shrink-0 ${openFaq === idx ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                  {openFaq === idx && (
-                    <div className="px-6 pb-6 text-xs leading-relaxed border-t border-slate-100 pt-4 animate-in fade-in duration-200">
-                      <p className="text-slate-600 font-medium leading-relaxed">{aText}</p>
-                    </div>
-                  )}
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      {t(
+                        'Our Saudi onboarding & ZATCA compliance specialists are ready to guide your team.',
+                        'فريقنا المختص في الفوترة الإلكترونية والتهيئة جاهز لمساعدة منشأتك.'
+                      )}
+                    </p>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+                <div className="mt-4">
+                  <Link
+                    href="/contact"
+                    className="group/btn relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#027C45] px-5 py-2.5 text-xs font-bold !text-white hover:!text-white shadow-[0_8px_20px_-6px_rgba(2,124,69,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#02693a]"
+                  >
+                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full" />
+                    <span className="relative z-10 text-white">{t('Contact Support', 'تواصل مع الدعم')}</span>
+                    {isRtl ? (
+                      <FaArrowLeft size={12} className="relative z-10 text-white transition-transform duration-200 group-hover/btn:-translate-x-1" />
+                    ) : (
+                      <FaArrowRight size={12} className="relative z-10 text-white transition-transform duration-200 group-hover/btn:translate-x-1" />
+                    )}
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
 
+            {/* Right Column: Animated Accordion Stack */}
+            <div className="lg:col-span-7 space-y-3.5">
+              {faqs.map((faq, idx) => {
+                const qText = isRtl ? faq.qAr : faq.qEn;
+                const aText = isRtl ? faq.aAr : faq.aEn;
+                const isOpen = openFaq === idx;
+                return (
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: false, amount: 0.2 }}
+                    transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    className={`group relative overflow-hidden rounded-2xl border bg-white/95 backdrop-blur-xs transition-all duration-300 cursor-pointer ${
+                      isOpen
+                        ? 'border-[#027C45]/40 shadow-[0_18px_40px_-14px_rgba(2,124,69,0.16)]'
+                        : 'border-slate-200/85 shadow-[0_8px_22px_-12px_rgba(11,19,32,0.08)] hover:-translate-y-0.5 hover:border-[#027C45]/30 hover:shadow-[0_14px_30px_-12px_rgba(2,124,69,0.12)]'
+                    }`}
+                  >
+                    {/* Left Emerald Accent Bar */}
+                    <span
+                      className={`pointer-events-none absolute inset-y-0 ${isRtl ? 'right-0' : 'left-0'} w-[3.5px] bg-gradient-to-b from-[#027C45] to-[#34d399] transition-transform duration-300 origin-top ${
+                        isOpen ? 'scale-y-100' : 'scale-y-0 group-hover:scale-y-100'
+                      }`}
+                    />
+
+                    <button
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="w-full flex items-center justify-between gap-4 px-5 py-4.5 sm:px-6 sm:py-5 text-start cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition-all duration-300 ${
+                            isOpen
+                              ? 'bg-[#027C45] text-white shadow-[0_6px_14px_-4px_rgba(2,124,69,0.5)]'
+                              : 'bg-[#027C45]/10 text-[#027C45] group-hover:bg-[#027C45] group-hover:text-white'
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <div className={`text-[15px] sm:text-base font-bold leading-snug transition-colors duration-200 ${isOpen ? 'text-[#027C45]' : 'text-[#0b1320] group-hover:text-[#027C45]'}`}>
+                          {qText}
+                        </div>
+                      </div>
+
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                          isOpen
+                            ? 'bg-[#027C45] text-white rotate-180'
+                            : 'bg-slate-100 text-[#027C45] group-hover:bg-[#027C45]/12'
+                        }`}
+                      >
+                        <FaChevronDown size={13} />
+                      </span>
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-0">
+                            <div className="border-t border-slate-100 pt-3.5 text-[13.5px] leading-relaxed text-slate-600 font-medium">
+                              {aText}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+          </div>
         </div>
       </section>
 
       {/* CTA BANNER */}
-      <section className="section-bg-5 px-6 py-10 lg:px-10">
-        <div className="mx-auto max-w-[1280px] rounded-3xl border border-slate-200/80 bg-white/90 backdrop-blur-xs px-6 py-14 sm:py-16 flex flex-col items-center text-center shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)]">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3.5 py-1 text-xs font-bold text-slate-700 shadow-2xs">
-            🇸🇦 {t('Saudi Arabia Enterprise SaaS Edition', 'المملكة العربية السعودية | إصدار المنشآت')}
-          </span>
+      <section className="section-bg-5 px-6 py-8 lg:px-10 lg:py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto max-w-[1280px] overflow-hidden rounded-[24px] border border-slate-800/80 bg-gradient-to-br from-[#0b1926] via-[#0e222a] to-[#0b2a22] px-6 py-9 sm:px-10 sm:py-11 lg:py-12 flex flex-col items-center text-center shadow-[0_24px_60px_-20px_rgba(11,25,38,0.42)]"
+        >
+          {/* Subtle ambient glow & top hairline accent */}
+          <div className="pointer-events-none absolute -top-24 left-1/4 h-60 w-60 rounded-full bg-[#027C45]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 right-1/4 h-60 w-60 rounded-full bg-[#34d399]/15 blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#34d399]/60 to-transparent" />
 
-          <h2 className="mt-5 max-w-[680px] text-3xl font-black text-[#0b1320] sm:text-4xl">
-            {t('Ready to Streamline Your Saudi Business Accounting?', 'جاهز لتطوير أعمالك ونظامك المحاسبي مع نكسس؟')}
-          </h2>
+          <motion.h2
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 max-w-[680px] text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-[2.25rem] lg:leading-[1.18]"
+          >
+            {t('Ready to Streamline Your', 'جاهز لتطوير')}{' '}
+            <span className="text-[#34d399]">
+              {t('Saudi Business Accounting?', 'نظامك المحاسبي في السعودية؟')}
+            </span>
+          </motion.h2>
 
-          <p className="mt-3 text-sm text-slate-600 max-w-[520px]">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 mt-3 text-sm sm:text-[15px] leading-relaxed text-slate-300 max-w-[520px]"
+          >
             {t(
               'Setup your organization, configure ZATCA e-invoicing, and generate SOCPA compliant reports in minutes.',
               'قم بإعداد منشأتك، تفعيل الفوترة الإلكترونية مع الزكاة، واستخراج التقارير المعتمدة خلال دقائق.'
             )}
-          </p>
+          </motion.p>
 
-          <div className="mt-7 flex items-center gap-4">
-            <Link href={isSignedIn ? "/home" : "/sign-up"} className="inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold bg-[#027C45] hover:bg-[#02693a] !text-white transition-all shadow-[0_10px_25px_-5px_rgba(2,124,69,0.35)] hover:-translate-y-0.5 cursor-pointer">
-              <span>{isSignedIn ? t("Go to Workspace", "الانتقال إلى مساحة العمل") : t("Start Free Trial", "ابدأ التجربة المجانية الآن")}</span>
-              {isRtl ? <FaArrowLeft size={14} /> : <FaArrowRight size={14} />}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-4"
+          >
+            <Link
+              href={isSignedIn ? "/home" : "/sign-up"}
+              className="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-[#027C45] px-7 py-3 text-sm font-bold !text-white hover:!text-white ring-1 ring-emerald-400/35 shadow-[0_12px_28px_-6px_rgba(2,124,69,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#028c4e] hover:shadow-[0_16px_34px_-6px_rgba(52,211,153,0.4)]"
+            >
+              <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              <span className="relative z-10 text-white">{isSignedIn ? t("Go to Workspace", "الانتقال إلى مساحة العمل") : t("Start Free Trial", "ابدأ التجربة المجانية الآن")}</span>
+              {isRtl ? (
+                <FaArrowLeft size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:-translate-x-1" />
+              ) : (
+                <FaArrowRight size={14} className="relative z-10 text-white transition-transform duration-200 group-hover:translate-x-1" />
+              )}
             </Link>
-          </div>
-        </div>
+          </motion.div>
+
+          {/* Clean trust highlights */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.32 }}
+            className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-300"
+          >
+            <span className="inline-flex items-center gap-2">
+              <FaCircleCheck size={13} className="text-[#34d399]" />
+              {t('ZATCA Phase 1 & 2 Ready', 'متوافق مع المرحلة 1 و 2')}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <FaCircleCheck size={13} className="text-[#34d399]" />
+              {t('SOCPA Compliant Books', 'دفاتر متوافقة مع SOCPA')}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <FaCircleCheck size={13} className="text-[#34d399]" />
+              {t('Setup in Minutes', 'إعداد خلال دقائق')}
+            </span>
+          </motion.div>
+        </motion.div>
       </section>
 
     </PublicLayout>
