@@ -25,6 +25,47 @@
   animation: floatGentle 3.6s ease-in-out infinite;
 }
 
+.animate-float-slow {
+  animation: floatGentle 6.5s ease-in-out infinite;
+}
+
+.section-bg-1,
+.section-bg-2,
+.section-bg-3,
+.section-bg-4,
+.section-bg-5 {
+  background-color: #fafdfb;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.section-bg-1 {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(242, 252, 247, 0.62) 55%, rgba(220, 246, 234, 0.55) 100%),
+    url('/images/section-bg-1.jpg');
+}
+.section-bg-2 {
+  background-image:
+    linear-gradient(135deg, rgba(246, 253, 249, 0.65) 0%, rgba(255, 255, 255, 0.72) 50%, rgba(226, 247, 237, 0.56) 100%),
+    url('/images/section-bg-2.jpg');
+}
+.section-bg-3 {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.70) 0%, rgba(240, 251, 246, 0.64) 60%, rgba(222, 246, 235, 0.56) 100%),
+    url('/images/section-bg-3.jpg');
+}
+.section-bg-4 {
+  background-image:
+    linear-gradient(135deg, rgba(244, 252, 248, 0.66) 0%, rgba(255, 255, 255, 0.72) 55%, rgba(220, 246, 234, 0.58) 100%),
+    url('/images/section-bg-4.jpg');
+}
+.section-bg-5 {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(242, 252, 247, 0.62) 50%, rgba(224, 247, 236, 0.56) 100%),
+    url('/images/section-bg-5.jpg');
+}
+
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));

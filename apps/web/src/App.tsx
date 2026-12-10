@@ -129,9 +129,7 @@ import { RecurringInvoicesPage } from './pages/recurring-invoices';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const rawPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-const clerkPubKey = clerkProxyUrl ? publishableKeyFromHost(window.location.hostname, rawPubKey) : rawPubKey;
-
-if (!clerkPubKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
+const clerkPubKey = clerkProxyUrl && rawPubKey ? publishableKeyFromHost(window.location.hostname, rawPubKey) : rawPubKey;
 
 import { PlatformLoader, SkeletonPage } from './components/ui/platform-loader';
 
@@ -638,19 +636,9 @@ const clerkAppearance = {
 };
 
 export default function App() {
-  return (
-    <ErrorBoundary>
-      <ClerkProvider
-        publishableKey={clerkPubKey}
-        {...(clerkProxyUrl ? { proxyUrl: clerkProxyUrl } : {})}
-        appearance={clerkAppearance}
-        signInUrl={`${basePath}/sign-in`}
-        signUpUrl={`${basePath}/sign-up`}
-      >
-        <LocalAuthProvider>
-          <ClerkTokenInitializer>
-            <QueryClientProvider client={queryClient}>
-              <Switch>
+  const routes = (
+    <QueryClientProvider client={queryClient}>
+      <Switch>
                 <Route path="/admin">
                   <SimpleAuthGuard><PlatformAdminPage /></SimpleAuthGuard>
                 </Route>
@@ -966,11 +954,27 @@ export default function App() {
                     </div>
                   </AuthGuard>
                 </Route>
-              </Switch>
-            </QueryClientProvider>
-          </ClerkTokenInitializer>
-        </LocalAuthProvider>
-      </ClerkProvider>
+      </Switch>
+    </QueryClientProvider>
+  );
+
+  return (
+    <ErrorBoundary>
+      {clerkPubKey ? (
+        <ClerkProvider
+          publishableKey={clerkPubKey}
+          {...(clerkProxyUrl ? { proxyUrl: clerkProxyUrl } : {})}
+          appearance={clerkAppearance}
+          signInUrl={`${basePath}/sign-in`}
+          signUpUrl={`${basePath}/sign-up`}
+        >
+          <LocalAuthProvider>
+            <ClerkTokenInitializer>{routes}</ClerkTokenInitializer>
+          </LocalAuthProvider>
+        </ClerkProvider>
+      ) : (
+        <LocalAuthProvider>{routes}</LocalAuthProvider>
+      )}
     </ErrorBoundary>
   );
 }

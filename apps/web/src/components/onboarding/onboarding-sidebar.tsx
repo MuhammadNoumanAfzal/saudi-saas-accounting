@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { Check, Building2, ShieldCheck, MapPin, Sliders } from 'lucide-react';
+import { Check, Building2, ShieldCheck, MapPin, Sliders, Rocket } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -24,7 +24,7 @@ export function OnboardingSidebar({ step, setStep, isRtl, t }: OnboardingSidebar
     { id: 2, title: t('Tax & CR', 'الضرائب والسجل'), desc: t('ZATCA VAT & Commercial Reg.', 'الرقم الضريبي والسجل التجاري'), icon: ShieldCheck },
     { id: 3, title: t('National Address', 'العنوان الوطني'), desc: t('Saudi Post SPL Address', 'عنوان البريد السعودي (سبل)'), icon: MapPin },
     { id: 4, title: t('Accounting', 'المحاسبة'), desc: t('SAR Currency & Defaults', 'عملة SAR وقواعد الفواتير'), icon: Sliders },
-    { id: 5, title: t('Ready to Launch', 'جاهز للإطلاق'), desc: t('Review & Setup Workspace', 'مراجعة وتفعيل مساحة العمل'), icon: Sparkles },
+    { id: 5, title: t('Ready to Launch', 'جاهز للإطلاق'), desc: t('Review & Setup Workspace', 'مراجعة وتفعيل مساحة العمل'), icon: Rocket },
   ];
 
   return (

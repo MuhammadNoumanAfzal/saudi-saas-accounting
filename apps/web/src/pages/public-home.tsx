@@ -14,36 +14,24 @@ import {
   FaQrcode,
   FaFileInvoice,
   FaFileInvoiceDollar,
+  FaFileExcel,
   FaReceipt,
   FaArrowsRotate,
   FaBoxesStacked,
   FaUserTie,
   FaCalculator,
+  FaGlobe,
+  FaDatabase,
+  FaServer,
+  FaLock,
+  FaClock,
+  FaCircleCheck,
+  FaCheck,
+  FaBuilding,
+  FaChevronDown,
 } from 'react-icons/fa6';
 import { BsShieldFillCheck } from 'react-icons/bs';
 import { MdVerifiedUser } from 'react-icons/md';
-import { 
-  ArrowRight, 
-  ArrowLeft,
-  ShieldCheck, 
-  QrCode, 
-  Scale, 
-  Zap,
-  CheckCircle2,
-  Receipt,
-  Building2,
-  BarChart3,
-  Check,
-  Globe2,
-  Calculator,
-  ChevronDown,
-  RefreshCw,
-  Server,
-  Lock,
-  FileSpreadsheet,
-  Database,
-  Cpu
-} from 'lucide-react';
 
 export function PublicHome() {
   const { isSignedIn, isLoaded } = useLocalAuth();
@@ -203,9 +191,9 @@ export function PublicHome() {
     <PublicLayout>
       
       {/* MODERN HERO SECTION */}
-      <section className="relative -mt-[72px] pt-[72px] overflow-hidden bg-gradient-to-br from-[#ffffff] via-[#fafdfb] to-[#eff7f3] border-b border-slate-200/70">
-        <div className="pointer-events-none absolute -top-24 right-0 h-[520px] w-[600px] rounded-full bg-[#027C45]/5 blur-[130px]" />
-        <div className="pointer-events-none absolute -bottom-24 left-0 h-[360px] w-[400px] rounded-full bg-slate-200/35 blur-[110px]" />
+      <section className="relative -mt-[72px] pt-[72px] overflow-hidden section-bg-1 border-b border-slate-200/70">
+        <div className="pointer-events-none absolute -top-24 right-0 h-[480px] w-[540px] rounded-full bg-slate-100/40 blur-[130px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-0 h-[340px] w-[380px] rounded-full bg-slate-200/25 blur-[110px]" />
 
         <div className="relative z-10 mx-auto grid max-w-[1280px] items-center gap-8 lg:gap-6 px-4 sm:px-6 py-8 sm:py-10 lg:grid-cols-[0.88fr_1.12fr] lg:px-10 lg:py-12">
           {/* Left Column: Copy, CTAs & Trust Strip */}
@@ -339,52 +327,46 @@ export function PublicHome() {
       <section className="border-b border-slate-200/80 bg-[#f8fafc] py-5">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-6 overflow-x-auto text-xs font-bold text-slate-700 lg:px-10">
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <ShieldCheck size={16} className="text-[#027C45]" />
+            <MdVerifiedUser size={16} className="text-[#027C45]" />
             <span>{t('100% ZATCA Compliant', 'مطابق لمتطلبات هيئة الزكاة 100%')}</span>
           </div>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <Receipt size={16} className="text-[#b8800b]" />
+            <FaReceipt size={15} className="text-[#b8800b]" />
             <span>{t('15% Saudi VAT Form 21', 'إقرار ضريبة القيمة المضافة 15% (نموذج 21)')}</span>
           </div>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <Scale size={16} className="text-[#027C45]" />
+            <FaScaleBalanced size={15} className="text-[#027C45]" />
             <span>{t('SOCPA Standard', 'معايير المحاسبة السعودية SOCPA')}</span>
           </div>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <Zap size={16} className="text-[#b8800b]" />
+            <FaQrcode size={15} className="text-[#b8800b]" />
             <span>{t('Instant Base64 QR', 'رمز QR المعتمد الفوري')}</span>
           </div>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <Globe2 size={16} className="text-[#027C45]" />
+            <FaGlobe size={15} className="text-[#027C45]" />
             <span>{t('Arabic & English', 'دعم كامل للغة العربية والإنجليزية')}</span>
           </div>
         </div>
       </section>
 
       {/* EVERYTHING YOU NEED IN ONE PLACE SECTION */}
-      <section className="relative overflow-hidden bg-[#f8fafc] border-b border-slate-200/70 py-8 lg:py-10">
+      <section className="relative overflow-hidden section-bg-2 border-b border-slate-200/70 py-14 lg:py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           {/* Centered Header */}
-          <div className="text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center justify-center gap-3 text-xs font-semibold text-slate-600">
-              <span className="h-px w-5 bg-slate-400" />
-              <span>{t('A Complete Accounting Solution', 'حل محاسبي متكامل')}</span>
-              <span className="h-px w-5 bg-slate-400" />
-            </div>
-
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0b1320]">
-              {t('Everything You Need in', 'كل ما تحتاجه في')}{' '}
-              <span className="text-[#027C45]">{t('One Place', 'مكان واحد')}</span>
+          <div className="text-center max-w-3xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.2] text-[#0b1320]">
+              {t('One Complete Platform for Your', 'منصة متكاملة لإدارة')}{' '}
+              <span className="text-[#027C45]">{t('Entire Financial Workflow', 'كامل عملياتك المالية')}</span>
             </h2>
 
-            <p className="mt-2 text-sm sm:text-[15px] font-medium text-slate-600 leading-relaxed">
+            <p className="mt-2.5 text-sm sm:text-[15px] font-medium text-slate-600 leading-relaxed max-w-2xl mx-auto">
               {t(
-                'Manage your finances, streamline operations, and focus on growing your business.',
-                'أدر شؤونك المالية، بسّط عملياتك اليومية، وركّز على تنمية أعمالك.'
+                'Replace scattered spreadsheets and legacy tools with unified e-invoicing, inventory, payroll, and SOCPA compliant reporting built to scale with you.',
+                'استبدل الجداول المبعثرة والأدوات القديمة بفوترة إلكترونية موحدة، إدارة المخزون، الرواتب، وتقارير متوافقة مع SOCPA مصممة لتنمو معك.'
               )}
             </p>
           </div>
@@ -427,17 +409,30 @@ export function PublicHome() {
               ].map((card, idx) => (
                 <div
                   key={idx}
-                  className="cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,19,32,0.07)] hover:border-[#027C45]/35 hover:shadow-[0_12px_28px_-8px_rgba(2,124,69,0.12)] hover:-translate-y-0.5 transition-all duration-200"
+                  className="group relative overflow-hidden cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 ease-out hover:border-[#027C45]/30 hover:shadow-[0_20px_40px_-15px_rgba(2,124,69,0.18)]"
                 >
-                  <div className="mb-3.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[#027C45]/10 text-[#027C45]">
-                    {card.icon}
+                  {/* Animated top accent hairline */}
+                  <span
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#027C45] to-[#34d399] transition-transform duration-300 ease-out group-hover:scale-x-100"
+                    aria-hidden="true"
+                  />
+                  {/* Subtle ambient glow on hover */}
+                  <span
+                    className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#027C45]/[0.06] opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
+
+                  <div className="relative z-10">
+                    <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#027C45]/10 text-[#027C45] ring-1 ring-[#027C45]/15 transition-all duration-300 group-hover:bg-[#027C45] group-hover:text-white group-hover:shadow-[0_8px_20px_-4px_rgba(2,124,69,0.45)] group-hover:scale-105">
+                      {card.icon}
+                    </div>
+                    <h3 className="text-[14.5px] font-extrabold text-[#0b1320] leading-snug transition-colors duration-200 group-hover:text-[#027C45]">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs font-medium text-slate-500 leading-relaxed">
+                      {card.desc}
+                    </p>
                   </div>
-                  <h3 className="text-[14.5px] font-extrabold text-[#0b1320] leading-snug">
-                    {card.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs font-medium text-slate-600 leading-relaxed">
-                    {card.desc}
-                  </p>
                 </div>
               ))}
             </div>
@@ -474,75 +469,293 @@ export function PublicHome() {
         </div>
       </section>
 
-      {/* SYSTEM MIGRATION & EASY TRANSITION SECTION */}
-      <section id="migration" className="relative overflow-hidden py-16 lg:py-24 bg-white border-b border-slate-100">
-        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            
-            {/* Left Column */}
-            <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700">
-                <RefreshCw size={14} className="text-[#027C45]" />
-                <span>{t('Seamless Data Migration', 'سهولة الانتقال من الأنظمة القديمة')}</span>
+      {/* CUSTOMIZE AND SEND INVOICES EASILY SECTION */}
+      <section className="relative overflow-hidden section-bg-3 border-b border-slate-200/60 py-14 lg:py-20">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8">
+            {/* Left Column: Large Static Center Invoice + Left & Right Cards Emerging From Behind on Scroll */}
+            <div className="lg:col-span-6 flex items-center justify-center">
+              <div className="relative w-full max-w-[660px] mx-auto">
+                {/* Left background invoices emerging from behind center */}
+                <motion.img
+                  src="/images/invoice-stack-left.png"
+                  alt=""
+                  aria-hidden="true"
+                  initial={{ opacity: 0, x: 95, rotate: 6, scale: 0.92 }}
+                  whileInView={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 0.45 }}
+                  transition={{ duration: 1.35, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                  className="pointer-events-none select-none absolute inset-0 z-10 w-full h-full object-contain"
+                />
+                {/* Right background invoice emerging from behind center */}
+                <motion.img
+                  src="/images/invoice-stack-right.png"
+                  alt=""
+                  aria-hidden="true"
+                  initial={{ opacity: 0, x: -95, rotate: -6, scale: 0.92 }}
+                  whileInView={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 0.45 }}
+                  transition={{ duration: 1.35, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                  className="pointer-events-none select-none absolute inset-0 z-10 w-full h-full object-contain"
+                />
+                {/* Static center KB Daftar PAID invoice */}
+                <img
+                  src="/images/invoice-stack-center.png"
+                  alt={t('Customize and Send Invoices Easily', 'تخصيص وإرسال الفواتير بسهولة')}
+                  className="relative z-20 w-full h-auto object-contain select-none drop-shadow-[0_18px_36px_rgba(11,19,32,0.12)]"
+                />
               </div>
+            </div>
 
-              <h2 className="text-3xl sm:text-4xl font-black text-[#0b1320] leading-[1.12] tracking-tight">
-                {t('Easily Upgrade from Legacy', 'انتقل بسلاسة من الأنظمة القديمة')} <br />
-                <span className="text-[#027C45]">{t('Systems to KB Daftar', 'إلى منصة KB Daftar')}</span>
+            {/* Right Column: Full-Width Text Block (Foreground) + Compact Floating Email/WhatsApp & Dotted Plane Arc (Behind on Right) */}
+            <div className="lg:col-span-6 relative py-4 lg:py-8">
+              {/* Background-Right: Compact Floating Email & WhatsApp Cards + Plane Flying Along Dotted Arc */}
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: false, amount: 0.4 }}
+                className="hidden sm:flex items-center justify-center absolute -right-2 lg:-right-4 top-1/2 -translate-y-1/2 z-10 w-[230px] h-[230px]"
+              >
+                {/* Curved dotted path revealed frame-by-frame right behind the flying plane */}
+                <svg
+                  viewBox="0 0 230 230"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute inset-0 z-0 w-full h-full overflow-visible"
+                >
+                  <defs>
+                    <mask id="invoice-plane-trail-mask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="270" height="270">
+                      <motion.path
+                        d="M 76 212 C 12 182, 10 74, 82 32 C 128 6, 174 10, 206 16"
+                        pathLength={1}
+                        stroke="white"
+                        strokeWidth="14"
+                        strokeLinecap="round"
+                        strokeDasharray="1 1"
+                        variants={{
+                          hidden: { strokeDashoffset: 1 },
+                          visible: {
+                            strokeDashoffset: 0,
+                            transition: { duration: 2.2, delay: 0.15, ease: [0.22, 1, 0.36, 1] },
+                          },
+                        }}
+                      />
+                    </mask>
+                  </defs>
+                  <path
+                    d="M 76 212 C 12 182, 10 74, 82 32 C 128 6, 174 10, 206 16"
+                    stroke="#94a3b8"
+                    strokeOpacity="0.55"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeDasharray="5 8"
+                    mask="url(#invoice-plane-trail-mask)"
+                  />
+                </svg>
+
+                {/* Paper plane flying in exact lock-step with the dotted trail */}
+                <motion.img
+                  src="/images/share-plane-only.png"
+                  alt=""
+                  aria-hidden="true"
+                  style={{
+                    offsetPath: "path('M 76 212 C 12 182, 10 74, 82 32 C 128 6, 174 10, 206 16')",
+                    offsetRotate: 'auto -18deg',
+                  }}
+                  variants={{
+                    hidden: { offsetDistance: '0%', opacity: 0, scale: 0.72 },
+                    visible: {
+                      offsetDistance: '100%',
+                      opacity: [0, 1, 1],
+                      scale: 1,
+                      transition: {
+                        duration: 2.2,
+                        delay: 0.15,
+                        ease: [0.22, 1, 0.36, 1],
+                        opacity: { duration: 0.25, delay: 0.15 },
+                      },
+                    },
+                  }}
+                  className="pointer-events-none select-none absolute top-0 left-0 z-0 w-[44px] h-auto drop-shadow-[0_4px_10px_rgba(15,23,42,0.12)]"
+                />
+
+                {/* Compact Slow Floating Email & WhatsApp Cards */}
+                <div className="relative z-10 flex flex-col items-center gap-3.5 ml-6">
+                  <div className="animate-float-slow cursor-pointer transition-transform duration-300 hover:scale-105">
+                    <img
+                      src="/images/share-email.png"
+                      alt={t('Send via Email', 'إرسال عبر البريد الإلكتروني')}
+                      className="w-[132px] h-auto select-none drop-shadow-[0_10px_20px_rgba(15,23,42,0.09)]"
+                    />
+                  </div>
+                  <div
+                    className="animate-float-slow cursor-pointer transition-transform duration-300 hover:scale-105"
+                    style={{ animationDelay: '2.4s' }}
+                  >
+                    <img
+                      src="/images/share-whatsapp.png"
+                      alt={t('Send via WhatsApp', 'إرسال عبر واتساب')}
+                      className="w-[132px] h-auto select-none drop-shadow-[0_10px_20px_rgba(15,23,42,0.09)]"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Foreground Text Block with Full Breathing Room */}
+              <div className="relative z-20 space-y-5 max-w-[440px]">
+                <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.16] text-[#0b1320]">
+                  {t('Customize and', 'خصّص فواتيرك')}
+                  <br />
+                  <span className="text-[#027C45]">
+                    {t('Send Invoices Easily', 'وأرسلها بكل سهولة')}
+                  </span>
+                </h2>
+
+                <p className="text-[15px] sm:text-base font-medium text-slate-600 leading-relaxed max-w-[390px]">
+                  {t(
+                    'Tailor your invoices to match your brand and send them via email or WhatsApp in just a few clicks.',
+                    'صمّم فواتيرك بما يعكس هوية علامتك التجارية وأرسلها عبر البريد الإلكتروني أو واتساب بنقرات بسيطة.'
+                  )}
+                </p>
+
+                <ul className="space-y-3 pt-1">
+                  {[
+                    t('Change column labels & colors', 'تخصيص عناوين الأعمدة والألوان'),
+                    t('Save invoice templates', 'حفظ قوالب الفواتير الجاهزة'),
+                    t('Add your company stamp', 'إضافة ختم وشعار منشأتك'),
+                  ].map((item, idx) => (
+                    <li
+                      key={idx}
+                      className="group flex items-center gap-3 cursor-pointer text-[15px] font-semibold text-slate-700 transition-colors duration-200 hover:text-[#027C45]"
+                    >
+                      <FaCircleCheck
+                        size={18}
+                        className="text-[#027C45] shrink-0 transition-transform duration-200 group-hover:scale-110"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-3">
+                  <Link
+                    href={isSignedIn ? '/home' : '/sign-up'}
+                    className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-[#027C45] hover:bg-[#02693a] px-8 py-3.5 text-[15px] font-bold !text-white shadow-[0_10px_25px_-5px_rgba(2,124,69,0.4)] hover:shadow-[0_14px_30px_-5px_rgba(2,124,69,0.55)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
+                  >
+                    <span
+                      className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                      aria-hidden="true"
+                    />
+                    <span className="relative z-10">{t('Try it Now', 'جرّبها الآن')}</span>
+                    {isRtl ? (
+                      <FaArrowLeft size={14} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                    ) : (
+                      <FaArrowRight size={14} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                    )}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SYSTEM MIGRATION & EASY TRANSITION SECTION */}
+      <section id="migration" className="relative overflow-hidden py-14 lg:py-20 section-bg-4 border-b border-slate-200/70">
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            
+            {/* Animated Glass-Mint Curved Arrow Connecting Left Copy to Right Platforms */}
+            <motion.img
+              src="/images/migration-arrow.png"
+              alt=""
+              aria-hidden="true"
+              initial={{ opacity: 0, x: -20, scale: 0.82 }}
+              whileInView={{ opacity: 1, x: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.35 }}
+              transition={{ duration: 1.0, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="hidden lg:block pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[104px] h-auto"
+            />
+
+            {/* Left Column: Smooth Slide-In Copy, Modern Highlight Cards & Shining CTA */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: false, amount: 0.3 }}
+              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 space-y-5 lg:pr-6"
+            >
+              <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#0b1320] leading-[1.15] tracking-tight">
+                {t('Easily Upgrade', 'انتقل بسلاسة')}{' '}
+                <span className="text-[#027C45]">{t('from Legacy', 'من الأنظمة القديمة')}</span>
+                <br />
+                <span className="text-[#027C45]">{t('Systems', 'التقليدية')}</span>{' '}
+                {t('to KB Daftar', 'إلى KB Daftar')}
               </h2>
 
-              <p className="text-sm sm:text-[15px] font-medium text-slate-600 leading-relaxed max-w-[490px]">
+              <p className="text-[15px] sm:text-base font-medium text-slate-600 leading-relaxed max-w-[490px]">
                 {t(
                   'Stuck on outdated desktop accounting software or manual Excel spreadsheets? Migrate your Chart of Accounts, Customers, Suppliers, and Inventory in minutes.',
                   'هل تعاني من البرامج القديمة أو ملفات الأكسل اليدوية؟ انقل شجرة الحسابات والعملاء والموردين والمنتجات إلى السحابة السعودية خلال دقائق.'
                 )}
               </p>
 
-              {/* 2 Pill Feature Badges */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                <div className="rounded-full border border-slate-200/90 bg-slate-50/70 px-4 py-3 shadow-2xs flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                    <Zap size={16} />
+              {/* 2 Modern Interactive Feature Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3.5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 hover:border-[#027C45]/30 hover:shadow-[0_16px_32px_-12px_rgba(2,124,69,0.18)] flex items-center gap-3.5">
+                  <span
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#027C45] to-[#34d399] transition-transform duration-300 group-hover:scale-x-100"
+                    aria-hidden="true"
+                  />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#027C45]/10 text-[#027C45] ring-1 ring-[#027C45]/15 transition-all duration-300 group-hover:bg-[#027C45] group-hover:text-white group-hover:shadow-[0_8px_18px_-4px_rgba(2,124,69,0.45)] group-hover:scale-105">
+                    <FaFileExcel size={17} />
                   </div>
                   <div className="leading-tight">
-                    <h4 className="text-xs font-extrabold text-[#0b1320]">{t('1-Click Excel / CSV Import', 'استيراد Excel / CSV فوري')}</h4>
-                    <p className="text-[11px] font-medium text-slate-500 mt-0.5">{t('Upload lists using templates', 'رفع القوائم بقوالب جاهزة')}</p>
+                    <h4 className="text-xs font-extrabold text-[#0b1320] transition-colors group-hover:text-[#027C45]">{t('1-Click Excel / CSV Import', 'استيراد Excel / CSV فوري')}</h4>
+                    <p className="text-[11px] font-medium text-slate-500 mt-1">{t('Upload lists using templates', 'رفع القوائم بقوالب جاهزة')}</p>
                   </div>
                 </div>
 
-                <div className="rounded-full border border-slate-200/90 bg-slate-50/70 px-4 py-3 shadow-2xs flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                    <ShieldCheck size={16} />
+                <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3.5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 hover:border-[#027C45]/30 hover:shadow-[0_16px_32px_-12px_rgba(2,124,69,0.18)] flex items-center gap-3.5">
+                  <span
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#027C45] to-[#34d399] transition-transform duration-300 group-hover:scale-x-100"
+                    aria-hidden="true"
+                  />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#027C45]/10 text-[#027C45] ring-1 ring-[#027C45]/15 transition-all duration-300 group-hover:bg-[#027C45] group-hover:text-white group-hover:shadow-[0_8px_18px_-4px_rgba(2,124,69,0.45)] group-hover:scale-105">
+                    <BsShieldFillCheck size={17} />
                   </div>
                   <div className="leading-tight">
-                    <h4 className="text-xs font-extrabold text-[#0b1320]">{t('Zero Data Loss Guarantee', 'ضمان حفظ البيانات 100%')}</h4>
-                    <p className="text-[11px] font-medium text-slate-500 mt-0.5">{t('Complete balance & history', 'حفظ الأرصدة والسجل بالكامل')}</p>
+                    <h4 className="text-xs font-extrabold text-[#0b1320] transition-colors group-hover:text-[#027C45]">{t('Zero Data Loss Guarantee', 'ضمان حفظ البيانات 100%')}</h4>
+                    <p className="text-[11px] font-medium text-slate-500 mt-1">{t('Complete balance & history', 'حفظ الأرصدة والسجل بالكامل')}</p>
                   </div>
                 </div>
               </div>
 
-              {/* Animated Start Migration CTA */}
+              {/* Shining Start Free Migration CTA */}
               <div className="pt-2">
                 <Link
                   href={isSignedIn ? '/home' : '/sign-up'}
-                  className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-[#027C45] hover:bg-[#02693a] px-7 py-3.5 text-sm font-bold !text-white shadow-[0_10px_25px_-5px_rgba(2,124,69,0.35)] hover:shadow-[0_14px_30px_-5px_rgba(2,124,69,0.45)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                  className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-[#027C45] hover:bg-[#02693a] px-8 py-3.5 text-[15px] font-bold !text-white shadow-[0_10px_25px_-5px_rgba(2,124,69,0.4)] hover:shadow-[0_14px_30px_-5px_rgba(2,124,69,0.55)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
                 >
-                  <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-                  <span className="relative z-10">{t('Start Migration', 'ابدأ نقل البيانات')}</span>
+                  <span
+                    className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <span className="relative z-10">{t('Start Free Migration', 'ابدأ نقل البيانات مجاناً')}</span>
                   {isRtl ? (
-                    <ArrowLeft size={16} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                    <FaArrowLeft size={14} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
                   ) : (
-                    <ArrowRight size={16} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                    <FaArrowRight size={14} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
                   )}
                 </Link>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Right Column: Supported Platforms */}
-            <div className="lg:col-span-6 lg:border-l lg:border-slate-200/80 lg:pl-10 space-y-3">
+            {/* Right Column: Staggered Animated Supported Platforms */}
+            <div className="lg:col-span-6 lg:border-l lg:border-slate-200/80 lg:pl-12 space-y-3">
               <div className="flex items-center gap-2.5 mb-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[#027C45]">
-                  <Database size={16} />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#027C45]/10 text-[#027C45] ring-1 ring-[#027C45]/15">
+                  <FaDatabase size={15} />
                 </div>
                 <span className="text-sm font-extrabold text-[#0b1320]">
                   {t('Supported Legacy Platforms for Direct Import:', 'أنظمة المحاسبة المتاحة للاستيراد المباشر:')}
@@ -562,25 +775,37 @@ export function PublicHome() {
                           : 'bg-[#027C45] text-white';
 
                 return (
-                  <Link
+                  <motion.div
                     key={idx}
-                    href={isSignedIn ? '/home' : '/sign-up'}
-                    className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_4px_16px_-4px_rgba(11,19,32,0.05)] hover:border-[#027C45]/40 hover:shadow-[0_8px_24px_-6px_rgba(2,124,69,0.12)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                    initial={{ opacity: 0, x: 36 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: false, amount: 0.25 }}
+                    transition={{ duration: 0.65, delay: idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-black tracking-tight shadow-xs ${badgeStyle}`}>
-                        {src.icon === 'ERP' ? <Database size={18} /> : src.icon === 'XLS' ? <FileSpreadsheet size={18} /> : src.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-sm font-extrabold text-[#0b1320] truncate">{src.name}</div>
-                        <div className="text-xs font-medium text-slate-500 truncate">{isRtl ? src.descAr : src.descEn}</div>
+                    <Link
+                      href={isSignedIn ? '/home' : '/sign-up'}
+                      className="group relative overflow-hidden flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3.5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-[#027C45]/35 hover:shadow-[0_14px_28px_-10px_rgba(2,124,69,0.16)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                    >
+                      {/* Animated left emerald accent bar on hover */}
+                      <span
+                        className="pointer-events-none absolute inset-y-0 left-0 w-[3.5px] origin-bottom scale-y-0 bg-gradient-to-t from-[#027C45] to-[#34d399] transition-transform duration-300 group-hover:scale-y-100"
+                        aria-hidden="true"
+                      />
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-black tracking-tight shadow-xs transition-transform duration-300 group-hover:scale-105 ${badgeStyle}`}>
+                          {src.icon === 'ERP' ? <FaDatabase size={16} /> : src.icon === 'XLS' ? <FaFileExcel size={16} /> : src.icon}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-extrabold text-[#0b1320] truncate transition-colors group-hover:text-[#027C45]">{src.name}</div>
+                          <div className="text-xs font-medium text-slate-500 truncate">{isRtl ? src.descAr : src.descEn}</div>
+                        </div>
                       </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1 shrink-0 rounded-full bg-slate-100 text-slate-700 group-hover:bg-[#027C45] group-hover:text-white text-[11px] font-bold px-3 py-1.5 transition-colors">
-                      <span>{t('Ready to Import', 'جاهز للاستيراد')}</span>
-                      <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </Link>
+                      <span className="inline-flex items-center gap-1.5 shrink-0 rounded-full border border-slate-200 bg-slate-50 text-slate-700 group-hover:bg-[#027C45] group-hover:text-white group-hover:border-[#027C45] text-[11px] font-bold px-3.5 py-1.5 transition-all duration-200">
+                        <span>{t('Ready to Import', 'جاهز للاستيراد')}</span>
+                        <FaArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  </motion.div>
                 );
               })}
             </div>
@@ -590,17 +815,12 @@ export function PublicHome() {
       </section>
 
       {/* SAUDI DATA SOVEREIGNTY, SECURITY & RESILIENCY */}
-      <section className="relative overflow-hidden py-16 lg:py-24 bg-[#f8fafc] border-b border-slate-200/70">
+      <section className="relative overflow-hidden py-16 lg:py-24 section-bg-2 border-b border-slate-200/70">
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
             {/* Left Column */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs">
-                <ShieldCheck size={14} className="text-[#027C45]" />
-                <span>{t('Saudi Data Hosting & Enterprise Resiliency', 'استضافة سحابية سعودية وأمان مؤسسي')}</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl font-black text-[#0b1320] leading-[1.12] tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0b1320] leading-[1.15] tracking-tight">
                 {t('Bank-Grade Security &', 'أمان بمستوى البنوك')} <br />
                 <span className="text-[#027C45]">{t('Local Data Sovereignty', 'واستضافة بيانات داخل المملكة')}</span>
               </h2>
@@ -612,36 +832,47 @@ export function PublicHome() {
                 )}
               </p>
 
-              {/* 3 Compact Feature Cards */}
+              {/* 3 Modern Interactive Feature Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-[0_6px_20px_-6px_rgba(11,19,32,0.06)] hover:-translate-y-0.5 transition-all">
-                  <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-[#027C45]">
-                    <Server size={18} />
+                {[
+                  {
+                    icon: <FaServer size={17} />,
+                    title: t('Local KSA Cloud Hosting', 'استضافة سحابية سعودية'),
+                    desc: t('NCA Cybersecurity Compliant', 'متوافق مع NCA'),
+                  },
+                  {
+                    icon: <FaLock size={16} />,
+                    title: t('256-Bit AES Encryption', 'تشفير 256-Bit AES'),
+                    desc: t('Military-Grade Protection', 'حماية فائقة للبيانات'),
+                  },
+                  {
+                    icon: <FaClock size={17} />,
+                    title: t('99.99% Uptime Guarantee', 'تشغيل مستمر 99.99%'),
+                    desc: t('High-Availability Architecture', 'بنية سحابية فائقة'),
+                  },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="group relative overflow-hidden cursor-pointer rounded-2xl border border-slate-200/80 bg-white/95 p-4 text-center shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 ease-out hover:border-[#027C45]/35 hover:shadow-[0_16px_32px_-12px_rgba(2,124,69,0.18)] hover:-translate-y-0.5"
+                  >
+                    <span
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#027C45] to-[#34d399] transition-transform duration-300 group-hover:scale-x-100"
+                      aria-hidden="true"
+                    />
+                    <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[#027C45]/10 text-[#027C45] ring-1 ring-[#027C45]/15 transition-all duration-300 group-hover:bg-[#027C45] group-hover:text-white group-hover:shadow-[0_8px_18px_-4px_rgba(2,124,69,0.45)] group-hover:scale-105">
+                      {item.icon}
+                    </div>
+                    <h3 className="text-xs font-extrabold text-[#0b1320] leading-snug transition-colors group-hover:text-[#027C45]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-[11px] font-medium text-slate-500">{item.desc}</p>
                   </div>
-                  <h3 className="text-xs font-extrabold text-[#0b1320] leading-snug">{t('Local KSA Cloud Hosting', 'استضافة سحابية سعودية')}</h3>
-                  <p className="mt-1 text-[11px] font-medium text-slate-500">{t('NCA Cybersecurity Compliant', 'متوافق مع NCA')}</p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-[0_6px_20px_-6px_rgba(11,19,32,0.06)] hover:-translate-y-0.5 transition-all">
-                  <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-[#027C45]">
-                    <Lock size={18} />
-                  </div>
-                  <h3 className="text-xs font-extrabold text-[#0b1320] leading-snug">{t('256-Bit AES Encryption', 'تشفير 256-Bit AES')}</h3>
-                  <p className="mt-1 text-[11px] font-medium text-slate-500">{t('Military-Grade Protection', 'حماية فائقة للبيانات')}</p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-[0_6px_20px_-6px_rgba(11,19,32,0.06)] hover:-translate-y-0.5 transition-all">
-                  <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-[#027C45]">
-                    <Cpu size={18} />
-                  </div>
-                  <h3 className="text-xs font-extrabold text-[#0b1320] leading-snug">{t('99.99% Uptime Guarantee', 'تشغيل مستمر 99.99%')}</h3>
-                  <p className="mt-1 text-[11px] font-medium text-slate-500">{t('High-Availability Architecture', 'بنية سحابية فائقة')}</p>
-                </div>
+                ))}
               </div>
 
               {/* Checkmark Note */}
               <div className="flex items-start gap-2.5 border-l-2 border-[#027C45] pl-3.5 py-0.5">
-                <CheckCircle2 size={17} className="text-[#027C45] shrink-0 mt-0.5" />
+                <FaCircleCheck size={16} className="text-[#027C45] shrink-0 mt-0.5" />
                 <p className="text-xs sm:text-[13px] font-medium text-slate-600 leading-relaxed">
                   {t(
                     'End-to-end 256-bit AES encryption at rest and TLS 1.3 in transit with automated nightly offsite database backups.',
@@ -659,9 +890,9 @@ export function PublicHome() {
                   <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                   <span className="relative z-10">{t('Learn More', 'اعرف المزيد')}</span>
                   {isRtl ? (
-                    <ArrowLeft size={15} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                    <FaArrowLeft size={13} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
                   ) : (
-                    <ArrowRight size={15} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                    <FaArrowRight size={13} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
                   )}
                 </Link>
               </div>
@@ -684,44 +915,44 @@ export function PublicHome() {
           </div>
 
           {/* Bottom Floating Compliance Strip */}
-          <div className="mt-10 rounded-3xl lg:rounded-full border border-slate-200/80 bg-white px-6 py-4 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.06)]">
+          <div className="mt-10 rounded-3xl lg:rounded-full border border-slate-200/80 bg-white/95 px-6 py-4 shadow-[0_10px_30px_-10px_rgba(11,19,32,0.06)]">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-center">
-              <div className="flex items-center justify-center gap-3 lg:border-r lg:border-slate-200 lg:pr-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#027C45]">
-                  <ShieldCheck size={20} />
+              <div className="group cursor-pointer flex items-center justify-center gap-3 lg:border-r lg:border-slate-200 lg:pr-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45] transition-all duration-200 group-hover:bg-[#027C45] group-hover:text-white group-hover:scale-105">
+                  <BsShieldFillCheck size={18} />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-xs font-extrabold text-[#0b1320]">NCA</div>
+                  <div className="text-xs font-extrabold text-[#0b1320] transition-colors group-hover:text-[#027C45]">NCA</div>
                   <div className="text-[11px] font-medium text-slate-500">{t('Cybersecurity Authority', 'الأمن السيبراني')}</div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-3 lg:border-r lg:border-slate-200 lg:pr-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#027C45]">
-                  <QrCode size={20} />
+              <div className="group cursor-pointer flex items-center justify-center gap-3 lg:border-r lg:border-slate-200 lg:pr-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45] transition-all duration-200 group-hover:bg-[#027C45] group-hover:text-white group-hover:scale-105">
+                  <FaQrcode size={17} />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-xs font-extrabold text-[#0b1320]">ZATCA</div>
+                  <div className="text-xs font-extrabold text-[#0b1320] transition-colors group-hover:text-[#027C45]">ZATCA</div>
                   <div className="text-[11px] font-medium text-slate-500">{t('Phase 1 & 2 Compliant', 'معتمد المرحلة 1 و 2')}</div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-3 lg:border-r lg:border-slate-200 lg:pr-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#027C45]">
-                  <Scale size={20} />
+              <div className="group cursor-pointer flex items-center justify-center gap-3 lg:border-r lg:border-slate-200 lg:pr-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45] transition-all duration-200 group-hover:bg-[#027C45] group-hover:text-white group-hover:scale-105">
+                  <FaScaleBalanced size={17} />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-xs font-extrabold text-[#0b1320]">SOCPA</div>
+                  <div className="text-xs font-extrabold text-[#0b1320] transition-colors group-hover:text-[#027C45]">SOCPA</div>
                   <div className="text-[11px] font-medium text-slate-500">{t('Accounting Standard', 'المعايير المحاسبية')}</div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#027C45] text-white">
-                  <CheckCircle2 size={20} />
+              <div className="group cursor-pointer flex items-center justify-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#027C45] text-white transition-transform duration-200 group-hover:scale-105">
+                  <FaCircleCheck size={18} />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-xs font-extrabold text-[#0b1320]">{t('100% ZATCA', 'مطابق 100%')}</div>
+                  <div className="text-xs font-extrabold text-[#0b1320] transition-colors group-hover:text-[#027C45]">{t('100% ZATCA', 'مطابق 100%')}</div>
                   <div className="text-[11px] font-medium text-slate-500">{t('VAT Form 21 Ready', 'إقرار نموذج 21')}</div>
                 </div>
               </div>
@@ -737,7 +968,7 @@ export function PublicHome() {
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#176752]/25 bg-white px-4 py-1.5 text-xs font-bold text-[#176752] shadow-sm mb-4">
-              <ShieldCheck size={14} className="text-[#d4af37]" />
+              <MdVerifiedUser size={15} className="text-[#d4af37]" />
               <span>{t('Packages & Subscription Plans', 'باقات الاشتراك والأسعار')}</span>
             </div>
             
@@ -794,7 +1025,7 @@ export function PublicHome() {
                 >
                   {pkg.popular && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#176752] to-[#d4af37] px-4 py-1 text-[11px] font-extrabold uppercase tracking-widest text-white shadow-md flex items-center gap-1.5 badge-glow">
-                      <ShieldCheck size={12} className="text-[#fde68a]" />
+                      <MdVerifiedUser size={13} className="text-[#fde68a]" />
                       <span>{t('Most Popular', 'الأكثر طلباً للمنشآت')}</span>
                     </div>
                   )}
@@ -825,7 +1056,7 @@ export function PublicHome() {
                       <ul className="space-y-2.5 text-xs">
                         {pkgFeatures.map((feat, fIdx) => (
                           <li key={fIdx} className="flex items-start gap-2.5">
-                            <Check size={15} className={pkg.popular ? 'text-[#6ee7b7] shrink-0 mt-0.5' : 'text-[#176752] shrink-0 mt-0.5'} />
+                            <FaCheck size={13} className={pkg.popular ? 'text-[#6ee7b7] shrink-0 mt-0.5' : 'text-[#176752] shrink-0 mt-0.5'} />
                             <span className={pkg.popular ? 'text-[#e2e8f0] font-medium' : 'text-[#334155] font-medium'}>{feat}</span>
                           </li>
                         ))}
@@ -843,7 +1074,7 @@ export function PublicHome() {
                       }`}
                     >
                       <span>{isSignedIn ? t("Go to Workspace", "الانتقال إلى مساحة العمل") : pkgCta}</span>
-                      {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+                      {isRtl ? <FaArrowLeft size={13} /> : <FaArrowRight size={13} />}
                     </Link>
                   </div>
 
@@ -857,12 +1088,12 @@ export function PublicHome() {
       )}
 
       {/* CORE PLATFORM FEATURES */}
-      <section id="features" className="relative overflow-hidden py-16 lg:py-24 bg-white border-b border-slate-100">
+      <section id="features" className="relative overflow-hidden py-16 lg:py-24 section-bg-1 border-b border-slate-200/60">
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           {/* Centered Header */}
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-700">
-              <ShieldCheck size={14} className="text-[#027C45]" />
+              <MdVerifiedUser size={15} className="text-[#027C45]" />
               <span>{t('Platform Capabilities', 'مميزات وإمكانيات النظام')}</span>
             </div>
 
@@ -888,9 +1119,9 @@ export function PublicHome() {
                 <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                 <span className="relative z-10">{isSignedIn ? t('Go to Workspace', 'الانتقال إلى مساحة العمل') : t('Explore Full Platform', 'استكشف المنصة بالكامل')}</span>
                 {isRtl ? (
-                  <ArrowLeft size={15} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
+                  <FaArrowLeft size={13} className="relative z-10 transition-transform duration-300 group-hover:-translate-x-1" />
                 ) : (
-                  <ArrowRight size={15} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                  <FaArrowRight size={13} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
                 )}
               </Link>
             </div>
@@ -903,7 +1134,7 @@ export function PublicHome() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#027C45]">
-                    <Receipt size={21} />
+                    <FaReceipt size={20} />
                   </div>
                   <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
                     {t('ZATCA E-Invoicing Phase 1 & 2', 'الفوترة الإلكترونية المرحلة 1 و 2')}
@@ -919,16 +1150,16 @@ export function PublicHome() {
                 <div className="hidden sm:flex flex-col items-center justify-between w-28 shrink-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 shadow-2xs group-hover:rotate-1 transition-transform">
                   <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#0b1320]">Tax Invoice</div>
                   <div className="my-2 flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-slate-200 text-[#0b1320]">
-                    <QrCode size={28} />
+                    <FaQrcode size={26} />
                   </div>
                   <div className="inline-flex items-center gap-1 rounded-full bg-[#027C45] px-2 py-0.5 text-[8px] font-bold text-white">
-                    <Check size={9} /> ZATCA
+                    <FaCheck size={8} /> ZATCA
                   </div>
                 </div>
               </div>
               <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                  <Check size={13} />
+                  <FaCheck size={12} />
                 </span>
                 <span className="text-[11px] font-bold text-[#027C45]">{t('FATOORA Ready', 'جاهز لمنصة فاتورة')}</span>
               </div>
@@ -939,7 +1170,7 @@ export function PublicHome() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#027C45]">
-                    <Scale size={21} />
+                    <FaScaleBalanced size={20} />
                   </div>
                   <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
                     {t('Double-Entry SOCPA Ledger', 'دفتر الأستاذ المزدوج SOCPA')}
@@ -953,14 +1184,14 @@ export function PublicHome() {
                 </div>
                 {/* Mini SOCPA Ledger Book Visual */}
                 <div className="hidden sm:flex flex-col items-center justify-center w-28 shrink-0 rounded-2xl bg-[#0b1926] p-3.5 text-center shadow-md border-l-4 border-[#027C45] group-hover:-rotate-1 transition-transform">
-                  <Scale size={26} className="text-[#34d399] mb-1.5" />
+                  <FaScaleBalanced size={24} className="text-[#34d399] mb-1.5" />
                   <div className="text-[10px] font-black tracking-widest text-white">SOCPA</div>
                   <div className="mt-1.5 h-1 w-10 rounded-full bg-[#34d399]/70" />
                 </div>
               </div>
               <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                  <Check size={13} />
+                  <FaCheck size={12} />
                 </span>
                 <span className="text-[11px] font-bold text-[#027C45]">{t('GAAP & IFRS Aligned', 'متوافق مع المعايير')}</span>
               </div>
@@ -971,7 +1202,7 @@ export function PublicHome() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#027C45]">
-                    <Building2 size={21} />
+                    <FaBuilding size={19} />
                   </div>
                   <h3 className="text-lg font-extrabold text-[#0b1320] leading-snug">
                     {t('Multi-Branch & Catalog', 'إدارة الفروع والكتالوج')}
@@ -986,9 +1217,9 @@ export function PublicHome() {
                 {/* Mini Multi-Branch Visual */}
                 <div className="hidden sm:flex flex-col items-center justify-center w-28 shrink-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 shadow-2xs group-hover:rotate-1 transition-transform">
                   <div className="flex items-end gap-1.5 text-[#027C45]">
-                    <Building2 size={18} className="opacity-70" />
-                    <Building2 size={28} />
-                    <Building2 size={18} className="opacity-70" />
+                    <FaBuilding size={16} className="opacity-70" />
+                    <FaBuilding size={26} />
+                    <FaBuilding size={16} className="opacity-70" />
                   </div>
                   <div className="mt-2 rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[8px] font-extrabold text-[#0b1320]">
                     Multi-CR
@@ -997,7 +1228,7 @@ export function PublicHome() {
               </div>
               <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#027C45]/10 text-[#027C45]">
-                  <Check size={13} />
+                  <FaCheck size={12} />
                 </span>
                 <span className="text-[11px] font-bold text-[#027C45]">{t('Branch Isolation', 'عزل كامل للفروع')}</span>
               </div>
@@ -1006,13 +1237,13 @@ export function PublicHome() {
         </div>
       </section>
 
-      <section id="zatca" className="border-t border-slate-200/70 bg-[#f8fafc] py-20 lg:py-24">
+      <section id="zatca" className="border-t border-slate-200/70 section-bg-3 py-20 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3.5 py-1 text-xs font-bold text-slate-700 shadow-2xs">
-                <Calculator size={14} className="text-[#027C45]" />
+                <FaCalculator size={13} className="text-[#027C45]" />
                 <span>{t('Live Calculator Tool', 'حاسبة ضريبة القيمة المضافة الفورية')}</span>
               </div>
 
@@ -1069,7 +1300,7 @@ export function PublicHome() {
       </section>
 
       {/* FAQ ACCORDION SECTION */}
-      <section id="faq" className="bg-white py-20 lg:py-24">
+      <section id="faq" className="section-bg-4 py-20 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <div className="text-xs font-bold uppercase tracking-widest text-[#027C45]">{t('Got Questions?', 'الأسئلة الشائعة حول النظام والفوترة')}</div>
@@ -1094,8 +1325,8 @@ export function PublicHome() {
                     <div>
                       <div className="text-base font-bold text-[#0b1320]">{qText}</div>
                     </div>
-                    <ChevronDown
-                      size={20}
+                    <FaChevronDown
+                      size={16}
                       className={`text-[#027C45] transition-transform duration-300 shrink-0 ${openFaq === idx ? 'rotate-180' : ''}`}
                     />
                   </button>
@@ -1113,8 +1344,8 @@ export function PublicHome() {
       </section>
 
       {/* CTA BANNER */}
-      <section className="bg-white px-6 py-8 lg:px-10">
-        <div className="mx-auto max-w-[1280px] rounded-3xl border border-slate-200/80 bg-gradient-to-r from-[#f4faf7] via-[#f8fcfb] to-[#edf7f2] px-6 py-14 sm:py-16 flex flex-col items-center text-center shadow-xs">
+      <section className="section-bg-5 px-6 py-10 lg:px-10">
+        <div className="mx-auto max-w-[1280px] rounded-3xl border border-slate-200/80 bg-white/90 backdrop-blur-xs px-6 py-14 sm:py-16 flex flex-col items-center text-center shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)]">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3.5 py-1 text-xs font-bold text-slate-700 shadow-2xs">
             🇸🇦 {t('Saudi Arabia Enterprise SaaS Edition', 'المملكة العربية السعودية | إصدار المنشآت')}
           </span>
@@ -1133,7 +1364,7 @@ export function PublicHome() {
           <div className="mt-7 flex items-center gap-4">
             <Link href={isSignedIn ? "/home" : "/sign-up"} className="inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold bg-[#027C45] hover:bg-[#02693a] !text-white transition-all shadow-[0_10px_25px_-5px_rgba(2,124,69,0.35)] hover:-translate-y-0.5 cursor-pointer">
               <span>{isSignedIn ? t("Go to Workspace", "الانتقال إلى مساحة العمل") : t("Start Free Trial", "ابدأ التجربة المجانية الآن")}</span>
-              {isRtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
+              {isRtl ? <FaArrowLeft size={14} /> : <FaArrowRight size={14} />}
             </Link>
           </div>
         </div>
