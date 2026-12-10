@@ -54,12 +54,13 @@ router.post("/auth/register", async (req, res) => {
     }
 
     const passwordHash = await hashPassword(password);
-    const localUserId = `local_${crypto.randomUUID()}`;
+    const id = crypto.randomUUID();
+    const localUserId = `local_${id}`;
     const { rows } = await pool.query(
-      `INSERT INTO users (clerk_user_id, email, display_name, password_hash)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO users (id, clerk_user_id, email, display_name, password_hash)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING id, clerk_user_id, email, display_name`,
-      [localUserId, email, fullName, passwordHash],
+      [id, localUserId, email, fullName, passwordHash],
     );
     const user = rows[0];
     const { rawToken } = await createSession(user.id, req);
