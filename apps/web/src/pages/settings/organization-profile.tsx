@@ -269,13 +269,23 @@ export function OrganizationProfile() {
 
   // Step-based completion check
   const stepStatus = useMemo(() => {
-    return [
-      Boolean(form.legalNameEnglish && form.vatNumber && form.commercialRegistrationNumber),
-      Boolean(form.city && form.buildingNumber && form.postalCode),
-      Boolean(form.phone || form.email),
-      Boolean(form.fiscalYearStart),
-    ];
-  }, [form]);
+    const step1Done = Boolean(
+      form.legalNameEnglish?.trim() &&
+      form.vatNumber?.trim() &&
+      form.commercialRegistrationNumber?.trim()
+    );
+    const step2Done = Boolean(
+      form.city?.trim() &&
+      form.buildingNumber?.trim() &&
+      form.postalCode?.trim()
+    );
+    const step3Done = Boolean(form.phone?.trim() && form.email?.trim());
+    const step4Done = Boolean(
+      saved ||
+      (activeOrg?.commercialRegistrationNumber && activeOrg?.vatNumber && form.fiscalYearStart)
+    );
+    return [step1Done, step2Done, step3Done, step4Done];
+  }, [form, activeOrg, saved]);
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
