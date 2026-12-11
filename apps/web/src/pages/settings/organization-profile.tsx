@@ -806,28 +806,11 @@ export function OrganizationProfile() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-foreground">
-                    {t('Base Currency', 'العملة الأساسية')}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">{t('Locked by System', 'محمي نظامياً')}</span>
-                </div>
-                <select 
-                  disabled 
-                  title="Base-currency changes are not supported." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.currency || 'SAR'}
-                >
-                  <option value="SAR">SAR — Saudi Riyal (الريال السعودي)</option>
-                </select>
-              </label>
-
-              <label className="block">
                 <span className="mb-1.5 block text-xs font-bold text-foreground">
                   {t('Fiscal Year Start', 'بداية السنة المالية')}
                 </span>
                 <select 
-                  className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary shadow-xs" 
+                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs" 
                   value={form.fiscalYearStart || '01-01'} 
                   onChange={e => set('fiscalYearStart', e.target.value)}
                 >
@@ -845,45 +828,11 @@ export function OrganizationProfile() {
               </label>
 
               <label className="block">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-foreground">
-                    {t('Invoice Document Language', 'لغة الفاتورة الضريبية')}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">{t('ZATCA Compliant', 'معتمد زكاة')}</span>
-                </div>
-                <select 
-                  disabled 
-                  title="The document engine currently uses bilingual output." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.invoiceLanguage || 'bilingual'}
-                >
-                  <option value="bilingual">{t('Bilingual Arabic/English (ثنائية اللغة)', 'ثنائية اللغة (عربي/إنجليزي)')}</option>
-                  <option value="en">English Only</option>
-                  <option value="ar">العربية فقط</option>
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-bold text-foreground">
-                  {t('Number Format System', 'تنسيق الأرقام')}
-                </span>
-                <select 
-                  disabled 
-                  title="Organization-wide number-format switching is not supported." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.numberFormat || 'western'}
-                >
-                  <option value="western">Western Standard (1,234,567.89)</option>
-                  <option value="arabic">Eastern Arabic (١٬٢٣٤٬٥٦٧٫٨٩)</option>
-                </select>
-              </label>
-
-              <label className="block">
                 <span className="mb-1.5 block text-xs font-bold text-foreground">
                   {t('Default System Language', 'لغة النظام المفضلة')}
                 </span>
                 <select 
-                  className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary shadow-xs" 
+                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs" 
                   value={form.defaultLanguage || 'en'} 
                   onChange={e => set('defaultLanguage', e.target.value)}
                 >
@@ -891,20 +840,44 @@ export function OrganizationProfile() {
                   <option value="ar">العربية (Arabic)</option>
                 </select>
               </label>
+            </div>
 
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-bold text-foreground">
-                  {t('Enterprise Timezone', 'المنطقة الزمنية')}
+            {/* Saudi ZATCA Auto-Configured Standards (Read-Only Summary) */}
+            <div className="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span className="text-xs font-bold text-foreground">
+                  {t('Saudi ZATCA System Standards (Auto-Configured)', 'معايير هيئة الزكاة المعتمدة (مُعدّة تلقائياً)')}
                 </span>
-                <select 
-                  disabled 
-                  title="Accounting workers use Asia/Riyadh." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.timezone || 'Asia/Riyadh'}
-                >
-                  <option value="Asia/Riyadh">Asia/Riyadh (GMT+3 - مكة المكرمة)</option>
-                </select>
-              </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Base Currency', 'العملة الأساسية')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">SAR — Saudi Riyal</div>
+                </div>
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Invoice Language', 'لغة الفاتورة')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">
+                    {t('Bilingual (AR / EN)', 'ثنائية اللغة')}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Number Format', 'تنسيق الأرقام')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">1,234,567.89</div>
+                </div>
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Timezone', 'المنطقة الزمنية')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">Asia/Riyadh (GMT+3)</div>
+                </div>
+              </div>
             </div>
           </div>
         )}
