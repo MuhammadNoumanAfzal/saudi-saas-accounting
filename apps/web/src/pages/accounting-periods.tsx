@@ -153,8 +153,8 @@ export function AccountingPeriodsWorkspace({
     if (busy) return;
     const body =
       kind === 'create'
-        ? { name, startDate: start, endDate: end, reason }
-        : { version: detail.data?.period.version, reason, acknowledgeWarnings: ack };
+        ? { name, startDate: start, endDate: end, reason: reason.trim() || 'Fiscal period created' }
+        : { version: detail.data?.period.version, reason: reason.trim() || 'Status updated', acknowledgeWarnings: ack };
 
     const signature = JSON.stringify({ org, scope, kind, selected, body });
     if (retry.current.signature !== signature) {
@@ -643,8 +643,8 @@ export function AccountingPeriodsWorkspace({
               <textarea
                 className="w-full rounded-xl border border-border bg-background p-3 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs min-h-[90px]"
                 placeholder={t(
-                  'State the governance justification (e.g., Annual Board fiscal calendar approval 2026). Minimum 5 characters.',
-                  'اذكر المسوغ النظامي لاعتماد الفترة (مثال: اعتماد التقويم المالي من مجلس الإدارة 2026).'
+                  'Optional notes (e.g., Annual fiscal year 2026)',
+                  'ملاحظات اختيارية (مثال: السنة المالية 2026)'
                 )}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -667,7 +667,7 @@ export function AccountingPeriodsWorkspace({
               <Button
                 type="submit"
                 size="sm"
-                disabled={busy || reason.trim().length < 5 || !name || !start || !end}
+                disabled={busy || !name || !start || !end}
                 className="h-9 px-5 rounded-xl btn-primary text-xs font-semibold cursor-pointer flex items-center gap-1.5"
               >
                 {busy && <RefreshCw size={14} className="animate-spin" />}
