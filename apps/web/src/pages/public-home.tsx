@@ -818,7 +818,7 @@ export function PublicHome() {
       </section>
 
       {/* SAUDI DATA SOVEREIGNTY, SECURITY & RESILIENCY */}
-      <section className="relative overflow-hidden py-16 lg:py-24 section-bg-2 border-b border-slate-200/70">
+      <section className="relative overflow-hidden py-14 lg:py-20 section-bg-2 border-b border-slate-200/70">
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
             {/* Left Column */}
@@ -987,7 +987,7 @@ export function PublicHome() {
       </section>
 
       {/* 360° VIEW OF YOUR FINANCES — PROMINENT CTA BANNER */}
-      <section className="relative py-10 lg:py-14 bg-white border-b border-slate-200/70">
+      <section className="relative py-14 lg:py-20 bg-white border-b border-slate-200/70">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -1098,7 +1098,7 @@ export function PublicHome() {
       </section>
 
       {/* TEAM COLLABORATION SECTION */}
-      <section className="relative overflow-hidden py-24 lg:py-32 section-bg-4 border-b border-slate-200/70">
+      <section className="relative overflow-hidden py-14 lg:py-20 section-bg-4 border-b border-slate-200/70">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
 
@@ -1751,7 +1751,7 @@ export function PublicHome() {
       </section>
 
       {/* CTA BANNER */}
-      <section className="section-bg-5 px-6 py-8 lg:px-10 lg:py-12">
+      <section className="section-bg-5 px-6 py-14 lg:px-10 lg:py-20">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
