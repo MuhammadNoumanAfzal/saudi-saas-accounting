@@ -171,13 +171,7 @@ export function AccountCreateSheet({
                 <SheetTitle className="text-lg font-bold tracking-tight text-foreground">
                   {isEditing ? t('Edit General Ledger Account', 'تعديل حساب دفتر الأستاذ') : t('New Chart of Accounts Entry', 'إضافة حساب جديد بالدليل')}
                 </SheetTitle>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
-                  <ShieldCheck size={11} /> SOCPA Standard
-                </span>
               </div>
-              <SheetDescription className="text-xs text-muted-foreground mt-0.5">
-                {t('Configure general ledger account under Saudi SOCPA standardized chart of accounts.', 'قم بإعداد حساب دفتر الأستاذ العام وفق الدليل المحاسبي السعودي المعتمد.')}
-              </SheetDescription>
             </div>
           </div>
         </SheetHeader>
