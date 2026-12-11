@@ -252,7 +252,7 @@ function AuthLayout({
 
   return (
     <div
-      className="relative min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden w-full overflow-x-hidden bg-[#043b2c] bg-cover bg-center bg-no-repeat flex items-center"
+      className="relative min-h-[100dvh] lg:min-h-[100dvh] w-full overflow-x-hidden bg-[#043b2c] bg-cover bg-center bg-no-repeat flex items-center justify-center"
       style={{ backgroundImage: `url('${bgImage}')` }}
     >
       {/* Subtle readability gradient on the left so white copy is crisp while keeping the Riyadh skyline vivid */}
@@ -264,9 +264,9 @@ function AuthLayout({
         }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[960px] px-4 sm:px-6 py-3">
-        <div className="rounded-[28px] bg-[#042b20]/20 backdrop-blur-[10px] border border-white/15 shadow-[0_30px_80px_-20px_rgba(2,20,14,0.5)] p-4 sm:p-5 lg:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
+      <div className="relative z-10 mx-auto w-full max-w-[460px] sm:max-w-[520px] lg:max-w-[960px] px-3 sm:px-6 py-5 sm:py-8 lg:py-3">
+        <div className="rounded-[22px] sm:rounded-[28px] bg-[#042b20]/20 backdrop-blur-[10px] border border-white/15 shadow-[0_30px_80px_-20px_rgba(2,20,14,0.5)] p-3 sm:p-5 lg:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-6 lg:gap-8">
             {/* Left Column: Brand, Two-Tone Headline & 3 Clean Features */}
             <div className="hidden lg:flex lg:col-span-6 flex-col justify-center space-y-4">
               <Link
@@ -379,17 +379,18 @@ function AuthLayout({
 
             {/* Right Column: Floating Elevated Auth Card */}
             <div className="lg:col-span-6 flex flex-col items-center lg:items-end justify-center w-full">
-              <Link
-                href="/"
-                className="lg:hidden inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 mb-4 shadow-md group cursor-pointer"
-                title="Back to Home Page"
-              >
-                <img
-                  src={`${basePath}/kb-daftar-logo-full.png`}
-                  className="h-8 w-auto object-contain group-hover:scale-105 transition-transform"
-                  alt="KB Daftar"
-                />
-              </Link>
+              {/* Compact Mobile/Tablet Headline (Desktop uses left column unchanged) */}
+              <div className="lg:hidden text-center mb-3 px-1">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-snug text-white drop-shadow-sm">
+                  <span>{title} </span>
+                  {titleHighlight && (
+                    <span className="text-[#34d399]">{titleHighlight}</span>
+                  )}
+                </h1>
+                <p className="mt-1 text-xs sm:text-sm text-emerald-50/90 leading-relaxed max-w-sm mx-auto">
+                  {subtitle}
+                </p>
+              </div>
 
               <div className="w-full flex justify-center lg:justify-end">
                 {children}

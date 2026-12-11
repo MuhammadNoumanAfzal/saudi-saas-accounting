@@ -57,7 +57,7 @@ export function CustomSignInForm() {
   };
 
   return (
-    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-5 sm:p-6 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
+    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[20px] sm:rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-4 sm:p-6 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
       {/* Subtle top-left mint sheen matching target card design */}
       <div
         className="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-100/55 blur-2xl"
@@ -66,12 +66,14 @@ export function CustomSignInForm() {
 
       <div className="relative z-10">
         <div className="text-center mb-4">
-          <img
-            src="/kb-daftar-logo-full.png"
-            alt="KB Daftar"
-            className="mx-auto h-10 w-auto object-contain mb-2.5"
-          />
-          <h2 className="text-xl font-extrabold tracking-tight text-[#0b1320]">
+          <Link href="/" className="inline-block cursor-pointer" title="Back to Home Page">
+            <img
+              src="/kb-daftar-logo-full.png"
+              alt="KB Daftar"
+              className="mx-auto h-9 sm:h-10 w-auto object-contain mb-2.5 hover:scale-105 transition-transform"
+            />
+          </Link>
+          <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0b1320]">
             {t("Sign in to KB Daftar", "تسجيل الدخول إلى KB Daftar")}
           </h2>
           <p className="mt-0.5 text-[11px] font-medium text-slate-500">
@@ -115,7 +117,7 @@ export function CustomSignInForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("Enter your email address", "أدخل بريدك الإلكتروني")}
-                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2.5 sm:py-2 text-base sm:text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
               />
             </div>
           </div>
@@ -133,7 +135,7 @@ export function CustomSignInForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("Enter your password", "أدخل كلمة المرور")}
-                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-2 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-2.5 sm:py-2 text-base sm:text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
               />
               <button
                 type="button"
@@ -229,7 +231,7 @@ export function CustomSignUpForm() {
   };
 
   return (
-    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-4 sm:p-5 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
+    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[20px] sm:rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-4 sm:p-5 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
       {/* Subtle top-left mint sheen matching target card design */}
       <div
         className="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-100/55 blur-2xl"
@@ -238,11 +240,13 @@ export function CustomSignUpForm() {
 
       <div className="relative z-10">
         <div className="text-center mb-2.5">
-          <img
-            src="/kb-daftar-logo-full.png"
-            alt="KB Daftar"
-            className="mx-auto h-9 w-auto object-contain mb-2"
-          />
+          <Link href="/" className="inline-block cursor-pointer" title="Back to Home Page">
+            <img
+              src="/kb-daftar-logo-full.png"
+              alt="KB Daftar"
+              className="mx-auto h-8 sm:h-9 w-auto object-contain mb-2 hover:scale-105 transition-transform"
+            />
+          </Link>
           <h2 className="text-lg font-extrabold tracking-tight text-[#0b1320]">
             {t("Create Your Account", "أنشئ حسابك")}
           </h2>
@@ -273,7 +277,7 @@ export function CustomSignUpForm() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t("Enter your full name", "أدخل اسمك الكامل")}
-                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2 sm:py-1.5 text-base sm:text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
               />
             </div>
           </div>
@@ -291,7 +295,7 @@ export function CustomSignUpForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("Enter your email address", "أدخل بريدك الإلكتروني")}
-                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2 sm:py-1.5 text-base sm:text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
               />
             </div>
           </div>
@@ -309,7 +313,7 @@ export function CustomSignUpForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("Create a strong password", "أنشئ كلمة مرور قوية")}
-                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-2 sm:py-1.5 text-base sm:text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
               />
               <button
                 type="button"
@@ -358,7 +362,7 @@ export function CustomSignUpForm() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder={t("Confirm your password", "أعد إدخال كلمة المرور")}
-                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-1.5 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
+                className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-9 py-2 sm:py-1.5 text-base sm:text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#0d7a52] focus:bg-white focus:ring-2 focus:ring-[#0d7a52]/15 transition"
               />
               <button
                 type="button"
@@ -420,7 +424,7 @@ export function CustomForgotPasswordForm() {
   };
 
   return (
-    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-5 sm:p-6 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
+    <div className="relative overflow-hidden w-full max-w-[405px] rounded-[20px] sm:rounded-[24px] border border-white/60 bg-white/85 backdrop-blur-md p-4 sm:p-6 shadow-[0_25px_70px_-15px_rgba(3,28,20,0.45)]">
       {/* Subtle top-left mint sheen matching target card design */}
       <div
         className="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-100/55 blur-2xl"
@@ -429,12 +433,14 @@ export function CustomForgotPasswordForm() {
 
       <div className="relative z-10">
         <div className="text-center mb-4">
-          <img
-            src="/kb-daftar-logo-full.png"
-            alt="KB Daftar"
-            className="mx-auto h-10 w-auto object-contain mb-2.5"
-          />
-          <h2 className="text-xl font-extrabold tracking-tight text-[#0b1320]">
+          <Link href="/" className="inline-block cursor-pointer" title="Back to Home Page">
+            <img
+              src="/kb-daftar-logo-full.png"
+              alt="KB Daftar"
+              className="mx-auto h-9 sm:h-10 w-auto object-contain mb-2.5 hover:scale-105 transition-transform"
+            />
+          </Link>
+          <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0b1320]">
             {t("Forgot Password?", "نسيت كلمة المرور؟")}
           </h2>
           <p className="mt-0.5 text-[11px] font-medium text-slate-500">
@@ -492,7 +498,7 @@ export function CustomForgotPasswordForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t("Enter your email address", "أدخل بريدك الإلكتروني")}
-                  className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2 text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
+                  className="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3.5 py-2.5 sm:py-2 text-base sm:text-[13px] font-medium text-[#0b1320] placeholder:text-slate-400 outline-none focus:border-[#027C45] focus:bg-white focus:ring-2 focus:ring-[#027C45]/15 transition"
                 />
               </div>
             </div>
