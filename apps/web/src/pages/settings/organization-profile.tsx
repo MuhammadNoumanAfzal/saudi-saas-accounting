@@ -721,11 +721,8 @@ export function OrganizationProfile() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-foreground">
-                  {t('Contact & Digital Communication', 'بيانات التواصل والاتصال الرقمي')}
+                  {t('Contact Details', 'بيانات التواصل')}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('Direct channels displayed to clients on quotes, invoices, and payment receipts.', 'قنوات التواصل المباشرة المطبوعة على عروض الأسعار والفواتير وسندات القبض.')}
-                </p>
               </div>
             </div>
 
