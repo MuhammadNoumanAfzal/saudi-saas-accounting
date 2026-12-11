@@ -108,24 +108,77 @@ export function OrganizationProfile() {
     } finally { setLogoPending(false); }
   };
 
+  const validateStep = (stepIdx: number): Record<string, string> => {
+    const stepErrors: Record<string, string> = {};
+    const allErrors = organizationProfileErrors(form);
+    if (stepIdx === 0) {
+      if (!(form.legalNameEnglish ?? '').trim()) {
+        stepErrors.legalNameEnglish = t('Legal name (English) is required.', 'الاسم القانوني مطلوب.');
+      }
+      if (form.commercialRegistrationNumber && !/^\d{10}$/.test(form.commercialRegistrationNumber.trim())) {
+        stepErrors.commercialRegistrationNumber = t('CR number must be exactly 10 digits.', 'رقم السجل التجاري يجب أن يكون 10 أرقام.');
+      }
+      if (form.vatNumber && !/^3\d{13}3$/.test(form.vatNumber.trim())) {
+        stepErrors.vatNumber = t('VAT number must be 15 digits starting and ending with 3.', 'الرقم الضريبي يجب أن يكون 15 رقماً يبدأ وينتهي بـ 3.');
+      }
+      if (allErrors.legalNameEnglish) stepErrors.legalNameEnglish = allErrors.legalNameEnglish;
+      if (allErrors.commercialRegistrationNumber) stepErrors.commercialRegistrationNumber = allErrors.commercialRegistrationNumber;
+      if (allErrors.vatNumber) stepErrors.vatNumber = allErrors.vatNumber;
+    } else if (stepIdx === 1) {
+      if (form.buildingNumber && !/^\d{4}$/.test(form.buildingNumber.trim())) {
+        stepErrors.buildingNumber = t('Building number must be 4 digits.', 'رقم المبنى يجب أن يكون 4 أرقام.');
+      }
+      if (form.postalCode && !/^\d{5}$/.test(form.postalCode.trim())) {
+        stepErrors.postalCode = t('Postal code must be 5 digits.', 'الرمز البريدي يجب أن يكون 5 أرقام.');
+      }
+      if (allErrors.buildingNumber) stepErrors.buildingNumber = allErrors.buildingNumber;
+      if (allErrors.postalCode) stepErrors.postalCode = allErrors.postalCode;
+      if (allErrors.additionalNumber) stepErrors.additionalNumber = allErrors.additionalNumber;
+    } else if (stepIdx === 2) {
+      if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+        stepErrors.email = t('Enter a valid email address.', 'أدخل بريداً إلكترونياً صحيحاً.');
+      }
+      if (allErrors.email) stepErrors.email = allErrors.email;
+    }
+    return stepErrors;
+  };
+
+  const handleNextStep = () => {
+    const stepErrors = validateStep(activeStep);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(prev => ({ ...prev, ...stepErrors }));
+      const firstError = Object.values(stepErrors)[0];
+      showAlert.error(t('Check Required Fields', 'تحقق من الحقول'), firstError);
+      return;
+    }
+    setActiveStep(prev => Math.min(3, prev + 1));
+  };
+
   const save = () => {
     if (!canEdit || logoPending) return;
-    const fieldErrors = organizationProfileErrors(form);
+    const fieldErrors = {
+      ...organizationProfileErrors(form),
+      ...validateStep(0),
+      ...validateStep(1),
+      ...validateStep(2),
+    };
     setErrors(fieldErrors);
     if (Object.keys(fieldErrors).length) {
-      // Find which step contains the first error and switch to it
       if (fieldErrors.legalNameEnglish || fieldErrors.vatNumber || fieldErrors.commercialRegistrationNumber) {
         setActiveStep(0);
       } else if (fieldErrors.buildingNumber || fieldErrors.postalCode || fieldErrors.additionalNumber) {
         setActiveStep(1);
+      } else if (fieldErrors.email) {
+        setActiveStep(2);
       }
-      showAlert.toast(t('Please review required fields before saving.', 'يرجى مراجعة الحقول الإلزامية قبل الحفظ.'), 'error');
+      const firstError = Object.values(fieldErrors)[0];
+      showAlert.error(t('Please Fix Validation Errors', 'يرجى تصحيح الأخطاء'), firstError);
       return;
     }
     const legalNameEnglish = (form.legalNameEnglish ?? activeOrg?.legalNameEnglish ?? '').trim();
     if (!legalNameEnglish) {
       setActiveStep(0);
-      showAlert.toast(t('Legal name is required.', 'الاسم القانوني مطلوب.'), 'error');
+      showAlert.error(t('Missing Legal Name', 'الاسم القانوني مطلوب'), t('Legal name (English) is required.', 'الاسم القانوني مطلوب.'));
       return;
     }
     if (orgId && orgId !== 'org_default') {
@@ -137,13 +190,16 @@ export function OrganizationProfile() {
           queryClient.setQueryData(getGetOrganizationQueryKey(orgId), value);
           queryClient.invalidateQueries({ queryKey: getGetCurrentSessionQueryKey() });
           setSaved(true);
-          showAlert.toast(t('Organization profile saved successfully!', 'تم حفظ بيانات المنشأة بنجاح!'), 'success');
+          showAlert.success(
+            t('Profile Saved!', 'تم حفظ الملف بنجاح!'),
+            t('Your organization details have been updated.', 'تم تحديث بيانات منشأتك بنجاح.')
+          );
           window.setTimeout(() => setSaved(false), 3000);
         },
         onError: (error) => {
           const details = (error as { data?: { fieldErrors?: Record<string, string> } }).data?.fieldErrors;
           if (details) setErrors(details);
-          showAlert.toast(t('Error saving organization profile.', 'حدث خطأ أثناء حفظ بيانات المنشأة.'), 'error');
+          showAlert.error(t('Save Failed', 'فشل الحفظ'), t('Could not save organization profile. Please try again.', 'تعذر حفظ بيانات المنشأة. يرجى المحاولة مرة أخرى.'));
         }
       });
     } else {
@@ -223,82 +279,48 @@ export function OrganizationProfile() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
-      {/* 1. Executive Header & Action Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 print:hidden p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <ShieldCheck className="w-3 h-3 text-amber-500" />
-              <span>{t('Legal Entity Profile', 'هوية الكيان القانوني')}</span>
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">
-            {t('Organization Profile', 'ملف المنشأة')}
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Manage the official legal identity, VAT tax parameters, and national address of your Saudi enterprise.', 'إدارة الهوية القانونية والتجارية، البيانات الضريبية والعنوان الوطني لمنشأتك.')}
-          </p>
-        </div>
-
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
-          <Button
-            type="button"
-            onClick={() => refetch()}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all duration-200 text-xs font-semibold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-            title={t('Refresh Data', 'تحديث')}
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5 text-muted-foreground', isLoading && 'animate-spin text-primary')} />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={() => window.print()}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all duration-200 text-xs font-semibold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-          >
-            <Printer className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-xs">{t('Print Profile', 'طباعة الهوية')}</span>
-          </Button>
-
-          <Button 
-            type="button"
-            onClick={save} 
-            disabled={update.isPending || !canEdit || logoPending}
-            className="h-9 px-4.5 rounded-xl btn-primary shadow-xs hover:shadow-md transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            {update.isPending ? (
-              <>
-                <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>{t('Saving...', 'جاري الحفظ...')}</span>
-              </>
-            ) : saved ? (
-              <>
-                <Check className="w-4 h-4 text-emerald-300" />
-                <span>{t('Saved', 'تم الحفظ')}</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>{t('Save Changes', 'حفظ التغييرات')}</span>
-              </>
-            )}
-          </Button>
-        </div>
+      {/* 1. Minimal Clean Header */}
+      <div className="print:hidden px-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+          {t('Organization Profile', 'ملف المنشأة')}
+        </h1>
       </div>
 
-      {/* 2. Top Summary KPI Cards Component */}
-      <OrgKpiCards
-        legalName={form.legalNameEnglish || activeOrg?.legalNameEnglish || ''}
-        vatNumber={form.vatNumber || activeOrg?.vatNumber || ''}
-        city={form.city || activeOrg?.city || ''}
-        currency={form.currency || activeOrg?.currency || 'SAR'}
-        isLoading={isLoading && !activeOrg}
-      />
+      {/* 2. Clean Compact Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('Organization', 'المنشأة')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-foreground truncate">
+            {form.legalNameEnglish || activeOrg?.legalNameEnglish || t('Not set', 'غير محدد')}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('VAT Number', 'الرقم الضريبي')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-emerald-700 dark:text-emerald-400 truncate">
+            {form.vatNumber || activeOrg?.vatNumber || t('Not set', 'غير محدد')}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('City', 'المدينة')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-foreground truncate">
+            {form.city || activeOrg?.city || t('Not set', 'غير محدد')}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('Currency', 'العملة')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-primary">
+            {form.currency || activeOrg?.currency || 'SAR'}
+          </div>
+        </div>
+      </div>
 
       {/* 3. Multi-Form Stepper & Progress Bar Card */}
       <div className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-5">
@@ -398,11 +420,8 @@ export function OrganizationProfile() {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-foreground">
-                    {t('Official Company Logo & Branding', 'شعار المنشأة والعلامة التجارية')}
+                    {t('Company Logo', 'شعار المنشأة')}
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
-                    {t('Printed on electronic tax invoices and PDF financial vouchers.', 'يظهر في الفواتير الضريبية الإلكترونية والسندات المالية المصدرة.')}
-                  </p>
                 </div>
               </div>
 
@@ -479,9 +498,6 @@ export function OrganizationProfile() {
                   <h2 className="text-sm font-bold text-foreground">
                     {t('Business Registration & Identity', 'بيانات السجل التجاري والهوية الرسمية')}
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
-                    {t('Official ZATCA tax invoice & commercial registration attributes.', 'بيانات الفوترة والتسجيل الرسمي لدى الجهات الحكومية.')}
-                  </p>
                 </div>
               </div>
 
@@ -594,22 +610,9 @@ export function OrganizationProfile() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-foreground">
-                  {t('Saudi National Address & Location', 'العنوان الوطني والموقع الجغرافي')}
+                  {t('National Address', 'العنوان الوطني')}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('Mandatory address attributes required for ZATCA Phase-2 cryptographic clearance.', 'حقول العنوان الوطني الإلزامية المطلوبة لاعتماد الفاتورة الإلكترونية لدى هيئة الزكاة.')}
-                </p>
               </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20 text-xs text-foreground flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-              <span>
-                {t(
-                  'Building number, street name, district, city, and postal code will be embedded in QR codes generated for B2C and B2B invoices.',
-                  'يتم تضمين رقم المبنى واسم الشارع والحي والمدينة والرمز البريدي في الختم المشفر ورمز QR للفواتير الضريبية.'
-                )}
-              </span>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -718,11 +721,8 @@ export function OrganizationProfile() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-foreground">
-                  {t('Contact & Digital Communication', 'بيانات التواصل والاتصال الرقمي')}
+                  {t('Contact Details', 'بيانات التواصل')}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('Direct channels displayed to clients on quotes, invoices, and payment receipts.', 'قنوات التواصل المباشرة المطبوعة على عروض الأسعار والفواتير وسندات القبض.')}
-                </p>
               </div>
             </div>
 
@@ -779,38 +779,18 @@ export function OrganizationProfile() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-foreground">
-                  {t('Financial & Tax Accounting Parameters', 'الإعدادات المالية والضريبية')}
+                  {t('Financial & Tax Setup', 'الإعدادات المالية والضريبية')}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('Fiscal year cycles, invoice bilingual layout, and SAR currency controls.', 'إعدادات السنة المالية، الفاتورة الضريبية ثنائية اللغة والعملة المحاسبية.')}
-                </p>
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-foreground">
-                    {t('Base Currency', 'العملة الأساسية')}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">{t('Locked by System', 'محمي نظامياً')}</span>
-                </div>
-                <select 
-                  disabled 
-                  title="Base-currency changes are not supported." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.currency || 'SAR'}
-                >
-                  <option value="SAR">SAR — Saudi Riyal (الريال السعودي)</option>
-                </select>
-              </label>
-
-              <label className="block">
                 <span className="mb-1.5 block text-xs font-bold text-foreground">
                   {t('Fiscal Year Start', 'بداية السنة المالية')}
                 </span>
                 <select 
-                  className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary shadow-xs" 
+                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs" 
                   value={form.fiscalYearStart || '01-01'} 
                   onChange={e => set('fiscalYearStart', e.target.value)}
                 >
@@ -828,45 +808,11 @@ export function OrganizationProfile() {
               </label>
 
               <label className="block">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-foreground">
-                    {t('Invoice Document Language', 'لغة الفاتورة الضريبية')}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">{t('ZATCA Compliant', 'معتمد زكاة')}</span>
-                </div>
-                <select 
-                  disabled 
-                  title="The document engine currently uses bilingual output." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.invoiceLanguage || 'bilingual'}
-                >
-                  <option value="bilingual">{t('Bilingual Arabic/English (ثنائية اللغة)', 'ثنائية اللغة (عربي/إنجليزي)')}</option>
-                  <option value="en">English Only</option>
-                  <option value="ar">العربية فقط</option>
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-bold text-foreground">
-                  {t('Number Format System', 'تنسيق الأرقام')}
-                </span>
-                <select 
-                  disabled 
-                  title="Organization-wide number-format switching is not supported." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.numberFormat || 'western'}
-                >
-                  <option value="western">Western Standard (1,234,567.89)</option>
-                  <option value="arabic">Eastern Arabic (١٬٢٣٤٬٥٦٧٫٨٩)</option>
-                </select>
-              </label>
-
-              <label className="block">
                 <span className="mb-1.5 block text-xs font-bold text-foreground">
                   {t('Default System Language', 'لغة النظام المفضلة')}
                 </span>
                 <select 
-                  className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary shadow-xs" 
+                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs" 
                   value={form.defaultLanguage || 'en'} 
                   onChange={e => set('defaultLanguage', e.target.value)}
                 >
@@ -874,20 +820,44 @@ export function OrganizationProfile() {
                   <option value="ar">العربية (Arabic)</option>
                 </select>
               </label>
+            </div>
 
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-bold text-foreground">
-                  {t('Enterprise Timezone', 'المنطقة الزمنية')}
+            {/* Saudi ZATCA Auto-Configured Standards (Read-Only Summary) */}
+            <div className="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span className="text-xs font-bold text-foreground">
+                  {t('Saudi ZATCA System Standards (Auto-Configured)', 'معايير هيئة الزكاة المعتمدة (مُعدّة تلقائياً)')}
                 </span>
-                <select 
-                  disabled 
-                  title="Accounting workers use Asia/Riyadh." 
-                  className="h-9.5 w-full rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground cursor-not-allowed shadow-xs" 
-                  value={form.timezone || 'Asia/Riyadh'}
-                >
-                  <option value="Asia/Riyadh">Asia/Riyadh (GMT+3 - مكة المكرمة)</option>
-                </select>
-              </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Base Currency', 'العملة الأساسية')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">SAR — Saudi Riyal</div>
+                </div>
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Invoice Language', 'لغة الفاتورة')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">
+                    {t('Bilingual (AR / EN)', 'ثنائية اللغة')}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Number Format', 'تنسيق الأرقام')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">1,234,567.89</div>
+                </div>
+                <div className="rounded-lg bg-background/80 border border-border/60 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('Timezone', 'المنطقة الزمنية')}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-foreground">Asia/Riyadh (GMT+3)</div>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -912,7 +882,7 @@ export function OrganizationProfile() {
             <Button
               type="button"
               size="sm"
-              onClick={() => setActiveStep(prev => Math.min(3, prev + 1))}
+              onClick={handleNextStep}
               className="h-9 px-5 rounded-xl btn-primary text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
               <span>{t('Next Step', 'الخطوة التالية')}</span>

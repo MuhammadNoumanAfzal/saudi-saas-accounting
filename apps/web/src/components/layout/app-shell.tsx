@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useLocation, Link } from 'wouter';
-import { useClerk, useUser } from '@clerk/react';
+import { useLocalAuth } from '@/lib/auth';
 import { customFetch, getGetCurrentSessionQueryKey, getListOrganizationModulesQueryKey, getFindPartiesQueryKey, useGetCurrentSession, useUpdateUserPreferences, useListOrganizationModules, useFindParties, useListCatalogItems, getListCatalogItemsQueryKey } from '@workspace/api-client-react';
 import { useQuery } from '@tanstack/react-query';
 import { MODULE_REGISTRY } from '@workspace/platform-core';
@@ -293,8 +293,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [location]);
 
   const visibleNavSettings = navSettings.filter((item: any) => canAccessPath(item.href));
-  const { signOut } = useClerk();
-  const { user } = useUser();
+  const { user: localUser, logout: localLogout } = useLocalAuth();
+  const user = localUser
+    ? {
+        firstName: localUser.displayName?.split(' ')[0] || localUser.email?.[0] || 'U',
+        fullName: localUser.displayName,
+        emailAddresses: [{ emailAddress: localUser.email }],
+      }
+    : null;
   const org = session?.organizations?.find(o => o.organization.id === session.preferences.currentOrganizationId)?.organization || session?.organizations?.[0]?.organization;
   const debouncedSearch = useDebounce(search, 300);
 
@@ -361,8 +367,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <button
         type="button"
-        aria-label="NEXUS"
-        title={t('Open NEXUS modules', 'فتح وحدات نكسس')}
+        aria-label="KB Daftar"
+        title={t('Open KB Daftar modules', 'فتح وحدات KB Daftar')}
         onClick={() => {
           setMobileOpen(false);
           setOverlay('modules');
@@ -374,7 +380,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         {!collapsed && (
           <div className="flex-1 min-w-0 overflow-hidden">
-            <div className="text-base font-bold tracking-tight text-primary-foreground truncate">NEXUS</div>
+            <div className="text-base font-bold tracking-tight text-primary-foreground truncate">KB Daftar</div>
             <div className="text-[10px] text-primary-foreground/50">
               {t('Open modules', 'فتح الوحدات')}
             </div>
@@ -1048,10 +1054,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         t('Cancel', 'إلغاء')
                       );
                       if (confirmed) {
-                        showAlert.toast(t('Signed Out Successfully', 'تم تسجيل الخروج بنجاح'), 'info');
-                        try { sessionStorage.clear(); } catch (e) {}
                         setOverlay(null);
-                        signOut({ redirectUrl: basePath || '/' });
+                        try { await localLogout(); } catch {}
+                        try {
+                          queryClient.clear();
+                          sessionStorage.clear();
+                        } catch {}
+                        window.location.replace(basePath || '/');
                       }
                     }} 
                     className="flex items-center gap-2 text-xs font-bold text-destructive hover:bg-destructive/10 px-3 py-2 rounded-lg transition-colors cursor-pointer"

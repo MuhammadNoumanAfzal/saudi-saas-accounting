@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useLocalAuth } from '@/lib/auth';
 import { useTranslation } from '@/lib/utils';
@@ -11,6 +11,8 @@ import {
   FaLocationDot,
   FaEnvelope,
   FaPhone,
+  FaBars,
+  FaXmark,
 } from 'react-icons/fa6';
 import { MdVerifiedUser } from 'react-icons/md';
 
@@ -18,15 +20,23 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="inline-flex items-center group cursor-pointer shrink-0" data-testid="link-brand">
+    <Link href="/" className="inline-flex items-center gap-2.5 group cursor-pointer shrink-0" data-testid="link-brand">
       {dark ? (
-        <div className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 shadow-md ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-[1.03]">
+        <div className="inline-flex items-center gap-2.5 transition-transform duration-300 group-hover:scale-[1.02]">
           <img
-            src={`${basePath}/kb-daftar-logo-full.png`}
-            className="h-8 sm:h-9 w-auto object-contain"
-            alt="KB Daftar — Saudi Accounting Cloud"
+            src={`${basePath}/kb-daftar-logo.png`}
+            className="h-9 w-9 object-contain"
+            alt="KB Daftar"
             data-testid="img-brand-logo"
           />
+          <div className="flex flex-col leading-tight">
+            <span className="text-lg font-extrabold tracking-tight text-white">
+              KB <span className="text-[#34d399]">Daftar</span>
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+              Saudi Accounting Cloud
+            </span>
+          </div>
         </div>
       ) : (
         <img
@@ -48,9 +58,11 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   const { isSignedIn } = useLocalAuth();
   const { lang, isRtl, toggleLanguage, t } = useTranslation();
   const [location, setLocation] = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Automatic smooth scroll to top on page navigation
   useEffect(() => {
+    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location]);
 
@@ -79,8 +91,8 @@ export function PublicLayout({ children }: PublicLayoutProps) {
     <div className="relative min-h-[100dvh] bg-white text-[#0f1f2e] selection:bg-[#027C45] selection:text-white flex flex-col justify-between overflow-x-hidden">
       
       {/* Clean Seamless Transparent Navigation Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100/80 transition-all">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-10 h-[72px] gap-4">
+      <header className="sticky top-0 z-50 bg-gradient-to-r from-[#f3fbf7]/90 via-[#f8fdfb]/90 to-[#ebf7f1]/90 backdrop-blur-md border-b border-emerald-900/5 transition-all">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-10 h-[72px] gap-3">
           <Logo />
           
           <nav className="hidden md:flex items-center gap-6 lg:gap-7 text-[13.5px] font-semibold text-slate-600">
@@ -101,30 +113,76 @@ export function PublicLayout({ children }: PublicLayoutProps) {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:border-[#027C45] hover:text-[#027C45] transition cursor-pointer shadow-xs shrink-0"
+              className="flex items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 sm:px-4 py-2 text-xs font-bold text-slate-700 hover:border-[#027C45] hover:text-[#027C45] transition cursor-pointer shadow-xs shrink-0"
               title={isRtl ? 'Switch to English' : 'التحول إلى اللغة العربية'}
               data-testid="btn-toggle-language-header"
             >
               <FaGlobe size={14} className="text-[#027C45] shrink-0" />
-              <span>{isRtl ? 'English' : 'العربية'}</span>
+              <span className="hidden xs:inline sm:inline">{isRtl ? 'English' : 'العربية'}</span>
             </button>
 
             {isSignedIn ? (
-              <Link href="/home" className="inline-flex items-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#027C45]/20 transition-all shrink-0">
+              <Link href="/home" className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#027C45]/20 transition-all shrink-0">
                 <span>{t('Dashboard', 'لوحة التحكم')}</span>
                 {isRtl ? <FaArrowLeft size={13} /> : <FaArrowRight size={13} />}
               </Link>
             ) : (
-              <Link href="/sign-up" className="inline-flex items-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#027C45]/20 transition-all shrink-0">
+              <Link href="/sign-up" className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#027C45]/20 transition-all shrink-0">
                 <span>{t('Start Free Account', 'ابدأ مجاناً')}</span>
                 {isRtl ? <FaArrowLeft size={13} /> : <FaArrowRight size={13} />}
               </Link>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-emerald-900/10 bg-white/80 text-slate-700 hover:text-[#027C45] cursor-pointer"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <FaXmark size={18} /> : <FaBars size={18} />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-emerald-900/10 bg-white/95 backdrop-blur-lg px-5 py-4 space-y-2 shadow-lg">
+            <Link href="/" onClick={() => setMobileMenuOpen(false)} className={`block py-2 text-sm font-semibold ${location === '/' ? 'text-[#027C45]' : 'text-slate-700'}`}>
+              {t('Home', 'الرئيسية')}
+            </Link>
+            <a href="/#features" onClick={(e) => { setMobileMenuOpen(false); handleSmoothScroll(e, 'features'); }} className="block py-2 text-sm font-semibold text-slate-700">
+              {t('Features', 'المميزات')}
+            </a>
+            <Link href="/about" onClick={() => setMobileMenuOpen(false)} className={`block py-2 text-sm font-semibold ${location === '/about' ? 'text-[#027C45]' : 'text-slate-700'}`}>
+              {t('About Us', 'عن المنصة')}
+            </Link>
+            <Link href="/security" onClick={() => setMobileMenuOpen(false)} className={`block py-2 text-sm font-semibold ${location === '/security' ? 'text-[#027C45]' : 'text-slate-700'}`}>
+              {t('Security', 'الأمان')}
+            </Link>
+            <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className={`block py-2 text-sm font-semibold ${location === '/contact' ? 'text-[#027C45]' : 'text-slate-700'}`}>
+              {t('Contact', 'اتصل بنا')}
+            </Link>
+            <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+              {isSignedIn ? (
+                <Link href="/home" onClick={() => setMobileMenuOpen(false)} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#027C45] !text-white text-xs font-bold px-5 py-2.5">
+                  <span>{t('Dashboard', 'لوحة التحكم')}</span>
+                </Link>
+              ) : (
+                <>
+                  <Link href="/sign-up" onClick={() => setMobileMenuOpen(false)} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#027C45] !text-white text-xs font-bold px-5 py-2.5">
+                    <span>{t('Start Free Account', 'ابدأ مجاناً')}</span>
+                  </Link>
+                  <Link href="/sign-in" onClick={() => setMobileMenuOpen(false)} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 text-slate-700 text-xs font-bold px-5 py-2.5">
+                    <span>{t('Sign In', 'تسجيل الدخول')}</span>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Page Content */}
@@ -133,7 +191,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
       </main>
 
       {/* Public Global Footer */}
-      <footer className="mt-16 border-t border-slate-800 bg-[#0b1926] text-white pt-16 pb-12">
+      <footer className="border-t border-slate-800 bg-[#0b1926] text-white pt-16 pb-12">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5 border-b border-white/10 pb-12">
             

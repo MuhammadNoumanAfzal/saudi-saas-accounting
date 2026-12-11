@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useAuth } from '@clerk/react';
+import { useLocalAuth } from '@/lib/auth';
 import { platformAdminSessionOptions } from '../lib/platform-admin-session';
 import { AdminAccessState } from '../components/admin-access-state';
 import { Link } from 'wouter';
@@ -52,7 +52,8 @@ function firstPlan(modules?: PlatformModuleRow[]) {
 
 export function PlatformAdminPage() {
   const { t } = useTranslation();
-  const { userId } = useAuth();
+  const { user } = useLocalAuth();
+  const userId = user?.id ?? null;
   const [selectedOrgId, setSelectedOrgId] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
 

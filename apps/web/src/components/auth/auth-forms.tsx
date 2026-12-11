@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa6";
 import { useLocalAuth } from "@/lib/auth";
 import { useTranslation } from "@/lib/utils";
+import { showAlert } from "@/lib/alerts";
 
 export function CustomSignInForm() {
   const { t } = useTranslation();
@@ -33,9 +34,25 @@ export function CustomSignInForm() {
     const res = await login(email, password);
     setSubmitting(false);
     if (!res.ok) {
-      setError(res.error || "Invalid email or password.");
+      const msg = res.error || t("Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+      setError(msg);
+      showAlert.toast(msg, "error");
       return;
     }
+    showAlert.toast(t("Signed in successfully!", "تم تسجيل الدخول بنجاح!"), "success");
+    try {
+      const meRes = await fetch("/api/me", { credentials: "include" });
+      if (meRes.ok) {
+        const me = await meRes.json();
+        const org =
+          me?.organizations?.find((o: any) => o.organization?.id === me?.preferences?.currentOrganizationId)?.organization ||
+          me?.organizations?.[0]?.organization;
+        if (!org?.crNumber && !org?.vatNumber) {
+          setLocation("/settings/organization");
+          return;
+        }
+      }
+    } catch {}
     setLocation("/finance");
   };
 
@@ -196,10 +213,19 @@ export function CustomSignUpForm() {
     const res = await register({ fullName, email, password, confirmPassword });
     setSubmitting(false);
     if (!res.ok) {
-      setError(res.error || "Unable to create account.");
+      const msg = res.error || t("Unable to create account.", "تعذر إنشاء الحساب.");
+      setError(msg);
+      showAlert.toast(msg, "error");
       return;
     }
-    setLocation("/finance");
+    showAlert.success(
+      t("Account Created Successfully!", "تم إنشاء الحساب بنجاح!"),
+      t(
+        "Welcome to KB Daftar! Complete your organization profile to get started.",
+        "مرحباً بك في KB Daftar! أكمل بيانات منشأتك للبدء."
+      )
+    );
+    setLocation("/settings/organization");
   };
 
   return (

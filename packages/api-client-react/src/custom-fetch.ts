@@ -19,7 +19,15 @@ const DEFAULT_LIVE_BACKEND_URL = "";
 const importMetaEnv = (import.meta as ImportMeta & {
   env?: Record<string, string | undefined>;
 }).env;
-const configuredBaseUrl = importMetaEnv?.VITE_API_URL ?? importMetaEnv?.VITE_API_BASE_URL;
+const rawConfiguredBaseUrl = importMetaEnv?.VITE_API_URL || importMetaEnv?.VITE_API_BASE_URL || "";
+const isBrowserRemoteHost =
+  typeof window !== "undefined" &&
+  window.location.hostname !== "localhost" &&
+  window.location.hostname !== "127.0.0.1";
+const configuredBaseUrl =
+  isBrowserRemoteHost && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(rawConfiguredBaseUrl)
+    ? ""
+    : rawConfiguredBaseUrl;
 
 let _baseUrl: string | null = configuredBaseUrl
   ? configuredBaseUrl.replace(/\/+$/, "")

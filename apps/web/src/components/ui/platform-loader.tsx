@@ -42,8 +42,12 @@ export function PlatformLoader({
       <div className="relative flex items-center justify-center w-24 h-24">
         <div className="absolute inset-0 rounded-3xl bg-emerald-500/15 border border-emerald-500/30 animate-emerald-ring" />
         <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 opacity-20 blur-xl animate-pulse" />
-        <div className="relative w-16 h-16 rounded-2xl bg-[#071f19] text-[#10b981] flex items-center justify-center shadow-2xl border border-emerald-500/30">
-          <span className="font-black text-2xl tracking-tighter text-emerald-400">N</span>
+        <div className="relative w-18 h-18 rounded-2xl bg-white/95 dark:bg-[#071f19] p-2.5 flex items-center justify-center shadow-2xl border border-emerald-500/30">
+          <img
+            src="/kb-daftar-logo.png"
+            alt="KB Daftar"
+            className="w-full h-full object-contain"
+          />
         </div>
       </div>
 

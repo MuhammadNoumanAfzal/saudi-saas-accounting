@@ -140,10 +140,11 @@ router.post("/auth/logout", async (req, res) => {
 router.get("/auth/me", async (req, res) => {
   const session = await resolveLocalSession(req);
   if (!session) {
-    res.status(401).json({ error: "Not authenticated" });
+    res.json({ authenticated: false, user: null });
     return;
   }
   res.json({
+    authenticated: true,
     user: {
       id: session.userId,
       email: session.email,
