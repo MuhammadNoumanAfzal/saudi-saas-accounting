@@ -32,6 +32,8 @@ export function AccountsList() {
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization.id || '';
 
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const debouncedSearch = useDebounce(search, 300);
   const [typeFilter, setTypeFilter] = useState<string>('');
   const [createOpen, setCreateOpen] = useState(false);
@@ -193,28 +195,92 @@ export function AccountsList() {
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground rtl:left-auto rtl:right-3 pointer-events-none z-10" />
             <input 
               value={search} 
-              onChange={e => setSearch(e.target.value)} 
+              onChange={e => { setSearch(e.target.value); setPage(1); }} 
               placeholder={t('Search by account code or name...', 'البحث بالرمز أو اسم الحساب...')}
               className="field !pl-10 rtl:!pl-3.5 rtl:!pr-10 bg-background h-10 rounded-xl w-full text-xs font-semibold" 
             />
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
             <Filter size={15} className="text-muted-foreground shrink-0" />
-            <AccountTypeSelect value={typeFilter} onChange={setTypeFilter}/>
+            <AccountTypeSelect value={typeFilter} onChange={(v) => { setTypeFilter(v); setPage(1); }}/>
           </div>
         </div>
 
         {/* Account Table Component */}
-        <AccountTable 
-          accounts={accounts}
-          isLoading={isLoading}
-          search={search}
-          typeFilter={typeFilter}
-          onViewAccount={setViewAccount}
-          onEditAccount={setEditAccount}
-          onDeleteAccount={handleDeleteAccount}
-          onCreateClick={() => setCreateOpen(true)}
-        />
+        {(() => {
+          const totalItems = accounts.length;
+          const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+          const safePage = Math.min(page, totalPages);
+          const startIdx = (safePage - 1) * pageSize;
+          const paginatedAccounts = accounts.slice(startIdx, startIdx + pageSize);
+          return (
+            <>
+              <AccountTable 
+                accounts={paginatedAccounts}
+                isLoading={isLoading}
+                search={search}
+                typeFilter={typeFilter}
+                onViewAccount={setViewAccount}
+                onEditAccount={setEditAccount}
+                onDeleteAccount={handleDeleteAccount}
+                onCreateClick={() => setCreateOpen(true)}
+              />
+
+              {/* Pagination Controls */}
+              {totalItems > 0 && (
+                <div className="px-4 py-3 border-t border-border bg-muted/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <span>{t('Rows per page:', 'صفوف لكل صفحة:')}</span>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value));
+                        setPage(1);
+                      }}
+                      className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+                    >
+                      {[10, 20, 30, 50, 100].map((size) => (
+                        <option key={size} value={size}>{size}</option>
+                      ))}
+                    </select>
+                    <span className="ml-2">
+                      {t(
+                        `Showing ${startIdx + 1}–${Math.min(startIdx + pageSize, totalItems)} of ${totalItems}`,
+                        `عرض ${startIdx + 1}–${Math.min(startIdx + pageSize, totalItems)} من ${totalItems}`
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage(p => Math.max(1, p - 1))}
+                      className="h-8 px-3 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-40"
+                    >
+                      {t('Previous', 'السابق')}
+                    </Button>
+                    <span className="px-2.5 text-xs font-bold text-foreground">
+                      {safePage} / {totalPages}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={safePage >= totalPages}
+                      onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                      className="h-8 px-3 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-40"
+                    >
+                      {t('Next', 'التالي')}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
 
       {/* Account Create Sheet */}
