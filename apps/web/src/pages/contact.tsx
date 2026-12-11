@@ -1,254 +1,223 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { PublicLayout } from '@/components/layout/public-layout';
 import { useTranslation } from '@/lib/utils';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  MessageSquare, 
-  Send, 
-  CheckCircle2, 
-  Clock,
-  Building2,
-  ShieldCheck
-} from 'lucide-react';
 import { showAlert } from '@/lib/alerts';
+import { Mail, Phone, MapPin, Clock, Send, MessageSquare } from 'lucide-react';
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 24 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
+  }),
+};
 
 export function ContactPage() {
-  const { isRtl, t } = useTranslation();
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
   const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
       showAlert.error(
-        t('Validation Error', 'خطأ في المدخلات'),
-        t('Please fill in all required contact fields.', 'يرجى تعبئة جميع الحقول المطلوبة.')
+        t('Missing Details', 'بيانات ناقصة'),
+        t('Please fill in your name, email, and message.', 'يرجى إدخال الاسم والبريد الإلكتروني والرسالة.')
       );
       return;
     }
-
-    setSubmitting(true);
+    setSending(true);
     setTimeout(() => {
-      setSubmitting(false);
-      showAlert.success(
-        t('Message Sent Successfully!', 'تم إرسال رسالتك بنجاح!'),
-        t(
-          'Thank you for contacting KB Daftar Saudi HQ. Our enterprise team will respond within 2 business hours.',
-          'شكراً لتواصلك مع المقر الرئيسي لنكسس بالرياض. سيرد فريقنا خلال ساعتي عمل.'
-        )
-      );
+      setSending(false);
       setName('');
       setEmail('');
-      setPhone('');
       setCompany('');
       setMessage('');
-    }, 800);
+      showAlert.success(
+        t('Message Sent!', 'تم إرسال رسالتك بنجاح!'),
+        t(
+          'Thank you for reaching out to KB Daftar. Our Saudi support team will respond shortly.',
+          'شكراً لتواصلك مع KB Daftar. سيتواصل معك فريق الدعم في أقرب وقت.'
+        )
+      );
+    }, 500);
   };
+
+  const infoCards = [
+    {
+      icon: MapPin,
+      title: t('Saudi Headquarters', 'المقر الرئيسي بالمملكة'),
+      value: t('King Fahd Road, Olaya District, Riyadh, KSA', 'طريق الملك فهد، حي العليا، الرياض، المملكة العربية السعودية'),
+    },
+    {
+      icon: Mail,
+      title: t('Email Support', 'البريد الإلكتروني'),
+      value: 'support@kbdaftar.com',
+    },
+    {
+      icon: Phone,
+      title: t('Phone & WhatsApp', 'الهاتف والدعم المباشر'),
+      value: '+966 11 482 9100',
+    },
+    {
+      icon: Clock,
+      title: t('Working Hours', 'ساعات العمل'),
+      value: t('Sun – Thu, 9:00 AM – 6:00 PM (AST)', 'الأحد – الخميس، 9:00 صباحاً – 6:00 مساءً'),
+    },
+  ];
 
   return (
     <PublicLayout>
-      <section className="mx-auto max-w-[1280px] px-6 py-12 lg:px-10 lg:py-16">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#176752]/25 bg-white/80 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-[#176752] shadow-sm mb-4">
-            <MessageSquare size={14} className="text-[#d4af37]" />
-            <span>{t('24/7 Saudi Technical Support', 'دعم فني سعودي على مدار 24/7')}</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#071f19]">
-            {t('Get in Touch with Our', 'تواصل مع فريق')} <span className="bg-gradient-to-r from-[#176752] via-[#b8800b] to-[#d4af37] bg-clip-text text-transparent">{t('Enterprise Team', 'المبيعات والدعم الفني')}</span>
-          </h1>
-          <p className="mt-4 text-base text-[#485d56]">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#f3fbf7] via-white to-white pt-14 pb-12 sm:pt-20 sm:pb-16">
+        <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-emerald-200/35 blur-3xl" />
+
+        <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeUp}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-4 py-1.5 text-xs font-bold text-[#027C45] mb-5"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>{t('Contact & Support', 'تواصل مع فريق الدعم')}</span>
+          </motion.div>
+
+          <motion.h1
+            initial="hidden"
+            animate="visible"
+            custom={1}
+            variants={fadeUp}
+            className="mx-auto max-w-2xl text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0f1f2e]"
+          >
+            {t('We’re Here to ', 'نحن هنا ')}
+            <span className="text-[#027C45]">{t('Help You Grow', 'لمساعدتك على النمو')}</span>
+          </motion.h1>
+
+          <motion.p
+            initial="hidden"
+            animate="visible"
+            custom={2}
+            variants={fadeUp}
+            className="mx-auto mt-4 max-w-xl text-sm sm:text-base text-slate-600"
+          >
             {t(
-              'Have questions about ZATCA Phase 2 clearance, SOCPA accounting migration, or enterprise pricing? We are here to assist your company.',
-              'هل لديك استفسارات حول ربط هيئة الزكاة المرحلة 2، أو نقل البيانات، أو باقات الأسعار؟ نحن هنا لمساعدتك.'
+              'Questions about ZATCA Phase 2 onboarding, migrating from QuickBooks/Odoo, or enterprise plans? Send us a message.',
+              'هل لديك استفسار حول الربط مع هيئة الزكاة أو نقل بياناتك من الأنظمة الأخرى؟ أرسل لنا رسالة وسنرد عليك فوراً.'
             )}
-          </p>
+          </motion.p>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Left: Contact Info & Offices */}
-          <div className="lg:col-span-5 space-y-8">
-            
-            <div className="rounded-2xl border border-[#e2dcce] bg-white p-8 shadow-sm">
-              <h3 className="text-xl font-bold text-[#071f19] mb-6 flex items-center gap-2">
-                <Building2 className="text-[#176752]" size={20} />
-                <span>Riyadh Headquarters</span>
-              </h3>
+      {/* Contact Grid */}
+      <section className="pb-16 sm:pb-24 bg-white">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-5 gap-8">
+          {/* Left Info Cards */}
+          <div className="lg:col-span-2 space-y-4">
+            {infoCards.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.title}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true }}
+                  custom={idx}
+                  variants={fadeUp}
+                  className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 hover:border-[#027C45]/30 hover:bg-white hover:shadow-md transition-all"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 text-[#027C45] flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-[#0f1f2e]">{item.title}</h3>
+                    <p className="mt-1 text-sm text-slate-600 break-words">{item.value}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
 
-              <div className="space-y-6 text-sm text-[#3e524b]">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#176752]/10 text-[#176752] flex items-center justify-center shrink-0 mt-0.5">
-                    <MapPin size={20} />
-                  </div>
-                  <div>
-                    <div className="font-bold text-[#071f19]">Address</div>
-                    <div className="mt-1 text-xs text-[#5c726a] leading-relaxed">
-                      Olaya Financial District, King Fahd Road, P.O. Box 12214, Riyadh, Kingdom of Saudi Arabia
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#176752]/10 text-[#176752] flex items-center justify-center shrink-0">
-                    <Mail size={20} />
-                  </div>
-                  <div>
-                    <div className="font-bold text-[#071f19]">Email Support</div>
-                    <div className="mt-1 text-xs text-[#5c726a]">support@kbdaftar.com</div>
-                    <div className="text-xs text-[#5c726a]">sales@khanbas-nexus.sa</div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#176752]/10 text-[#176752] flex items-center justify-center shrink-0">
-                    <Phone size={20} />
-                  </div>
-                  <div>
-                    <div className="font-bold text-[#071f19]">Phone & WhatsApp</div>
-                    <div className="mt-1 text-xs text-[#5c726a]">+966 11 482 9100 (Toll Free)</div>
-                    <div className="text-xs text-[#5c726a]">+966 50 123 4567 (WhatsApp Business)</div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#d4af37]/15 text-[#b8800b] flex items-center justify-center shrink-0">
-                    <Clock size={20} />
-                  </div>
-                  <div>
-                    <div className="font-bold text-[#071f19]">Working Hours</div>
-                    <div className="mt-1 text-xs text-[#5c726a]">Sunday – Thursday: 8:00 AM – 5:00 PM (AST)</div>
-                    <div className="text-xs text-[#5c726a]">24/7 Automated System Monitoring</div>
-                  </div>
-                </div>
+          {/* Right Form */}
+          <motion.form
+            onSubmit={handleSubmit}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={1}
+            variants={fadeUp}
+            className="lg:col-span-3 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-lg space-y-5"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  {t('Full Name *', 'الاسم الكامل *')}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t('Ahmed Al-Rashid', 'أحمد الراشد')}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 focus:border-[#027C45] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#027C45]/15 transition"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  {t('Work Email *', 'البريد الإلكتروني *')}
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@company.sa"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 focus:border-[#027C45] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#027C45]/15 transition"
+                />
               </div>
             </div>
 
-            {/* Direct WhatsApp Badge */}
-            <a 
-              href="https://wa.me/966501234567" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-2xl border border-emerald-300 bg-emerald-50/80 p-5 text-emerald-900 shadow-sm hover:bg-emerald-100 transition-all cursor-pointer group"
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {t('Company / Organization', 'اسم الشركة أو المنشأة')}
+              </label>
+              <input
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder={t('Al-Rashid Trading Co.', 'شركة الراشد للتجارة')}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 focus:border-[#027C45] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#027C45]/15 transition"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {t('How can we help? *', 'كيف يمكننا مساعدتك؟ *')}
+              </label>
+              <textarea
+                rows={4}
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder={t('Tell us about your business and accounting needs...', 'أخبرنا عن نشاطك التجاري واحتياجاتك المحاسبية...')}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 focus:border-[#027C45] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#027C45]/15 transition resize-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={sending}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#027C45] hover:bg-[#02693a] disabled:opacity-60 text-white font-bold text-sm py-3.5 px-6 shadow-md shadow-[#027C45]/20 transition-all cursor-pointer"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black">
-                  WA
-                </div>
-                <div>
-                  <div className="font-bold text-sm">Instant WhatsApp Support</div>
-                  <div className="text-xs text-emerald-700">Chat directly with a Saudi tax consultant</div>
-                </div>
-              </div>
-              <Send size={18} className="text-emerald-700 group-hover:translate-x-1 transition-transform" />
-            </a>
-
-          </div>
-
-          {/* Right: Interactive Contact Form */}
-          <div className="lg:col-span-7 rounded-2xl border border-[#e2dcce] bg-white p-8 lg:p-10 shadow-lg">
-            <h3 className="text-2xl font-bold text-[#071f19] mb-2">Send Us a Message</h3>
-            <p className="text-xs text-[#5c726a] mb-8">
-              Fill out the form below and our team will get back to you with custom demo details.
-            </p>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#3e524b] mb-2">
-                    Full Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Mohammed Al-Otaibi"
-                    className="w-full rounded-xl border border-[#d6cfbe] bg-[#fbf9f5] px-4 py-3 text-sm font-medium text-[#0a2620] focus:border-[#176752] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#176752]/20 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#3e524b] mb-2">
-                    Work Email <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@company.sa"
-                    className="w-full rounded-xl border border-[#d6cfbe] bg-[#fbf9f5] px-4 py-3 text-sm font-medium text-[#0a2620] focus:border-[#176752] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#176752]/20 transition"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#3e524b] mb-2">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+966 50 000 0000"
-                    className="w-full rounded-xl border border-[#d6cfbe] bg-[#fbf9f5] px-4 py-3 text-sm font-medium text-[#0a2620] focus:border-[#176752] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#176752]/20 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#3e524b] mb-2">
-                    Company Name
-                  </label>
-                  <input
-                    type="text"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="e.g. Al-Riyadh Trading Co."
-                    className="w-full rounded-xl border border-[#d6cfbe] bg-[#fbf9f5] px-4 py-3 text-sm font-medium text-[#0a2620] focus:border-[#176752] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#176752]/20 transition"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#3e524b] mb-2">
-                  Message / Inquiry Details <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="How can we assist your business with ZATCA Phase 2 or SaaS accounting?"
-                  className="w-full rounded-xl border border-[#d6cfbe] bg-[#fbf9f5] px-4 py-3 text-sm font-medium text-[#0a2620] focus:border-[#176752] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#176752]/20 transition"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full btn-primary flex items-center justify-center gap-2 py-4 text-sm font-bold shadow-lg shadow-[#176752]/25 hover:scale-[1.01] transition-all cursor-pointer"
-              >
-                {submitting ? (
-                  <span>Sending Message...</span>
-                ) : (
-                  <>
-                    <span>Submit Inquiry</span>
-                    <Send size={16} />
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-
+              <Send className="w-4 h-4" />
+              <span>{sending ? t('Sending...', 'جاري الإرسال...') : t('Send Message', 'إرسال الرسالة')}</span>
+            </button>
+          </motion.form>
         </div>
       </section>
     </PublicLayout>
