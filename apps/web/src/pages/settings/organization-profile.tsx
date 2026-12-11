@@ -286,6 +286,42 @@ export function OrganizationProfile() {
         </h1>
       </div>
 
+      {/* 2. Clean Compact Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('Organization', 'المنشأة')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-foreground truncate">
+            {form.legalNameEnglish || activeOrg?.legalNameEnglish || t('Not set', 'غير محدد')}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('VAT Number', 'الرقم الضريبي')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-emerald-700 dark:text-emerald-400 truncate">
+            {form.vatNumber || activeOrg?.vatNumber || t('Not set', 'غير محدد')}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('City', 'المدينة')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-foreground truncate">
+            {form.city || activeOrg?.city || t('Not set', 'غير محدد')}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('Currency', 'العملة')}
+          </div>
+          <div className="mt-1 text-sm font-bold text-primary">
+            {form.currency || activeOrg?.currency || 'SAR'}
+          </div>
+        </div>
+      </div>
+
       {/* 3. Multi-Form Stepper & Progress Bar Card */}
       <div className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-5">
         {/* Progress Bar Header */}
@@ -384,11 +420,8 @@ export function OrganizationProfile() {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-foreground">
-                    {t('Official Company Logo & Branding', 'شعار المنشأة والعلامة التجارية')}
+                    {t('Company Logo', 'شعار المنشأة')}
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
-                    {t('Printed on electronic tax invoices and PDF financial vouchers.', 'يظهر في الفواتير الضريبية الإلكترونية والسندات المالية المصدرة.')}
-                  </p>
                 </div>
               </div>
 
@@ -580,16 +613,6 @@ export function OrganizationProfile() {
                   {t('National Address', 'العنوان الوطني')}
                 </h2>
               </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20 text-xs text-foreground flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-              <span>
-                {t(
-                  'Building number, street name, district, city, and postal code will be embedded in QR codes generated for B2C and B2B invoices.',
-                  'يتم تضمين رقم المبنى واسم الشارع والحي والمدينة والرمز البريدي في الختم المشفر ورمز QR للفواتير الضريبية.'
-                )}
-              </span>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
