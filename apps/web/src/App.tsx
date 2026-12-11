@@ -1,74 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
-import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from '@clerk/react';
-import { publishableKeyFromHost } from '@clerk/react/internal';
-import { shadcn } from '@clerk/themes';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
-import { getGetCurrentSessionQueryKey, getListOrganizationModulesQueryKey, setAuthTokenGetter, useGetCurrentSession, useListOrganizationModules } from '@workspace/api-client-react';
+import { getGetCurrentSessionQueryKey, getListOrganizationModulesQueryKey, useGetCurrentSession, useListOrganizationModules } from '@workspace/api-client-react';
 import type { ModuleKey } from '@workspace/platform-core';
 
 import { LocalAuthProvider, useLocalAuth } from './lib/auth';
 import { CustomSignInForm, CustomSignUpForm, CustomForgotPasswordForm } from './components/auth/auth-forms';
 import { showAlert } from './lib/alerts';
-
-function AuthAlertNotifier() {
-  const { isSignedIn, isLoaded } = useAuth();
-  const { user } = useUser();
-  const { t } = useTranslation();
-
-  useEffect(() => {
-    if (isLoaded && isSignedIn && user?.id) {
-      // Set long-lived client trust cookie so Clerk remembers this device
-      const nowSecs = Math.floor(Date.now() / 1000);
-      document.cookie = `__client_uat=${nowSecs}; path=/; max-age=31536000; SameSite=Lax`;
-
-      const storageKey = `nexus_auth_alert_${user.id}`;
-      const hasAlerted = sessionStorage.getItem(storageKey);
-
-      if (!hasAlerted) {
-        sessionStorage.setItem(storageKey, 'true');
-
-        const createdAtTime = user.createdAt ? new Date(user.createdAt).getTime() : Date.now();
-        const isNewAccount = (Date.now() - createdAtTime) < 15 * 60 * 1000;
-
-        if (isNewAccount) {
-          showAlert.success(
-            t('Account Verified & Workspace Created! 🎉', 'تم إنشاء وتفعيل الحساب بنجاح! 🎉'),
-            t('Welcome to KB Daftar! Your ZATCA Phase 1 & 2 compliant accounting workspace is now active.', 'مرحباً بك في منصة نكسس! مساحة عملك المحاسبية المعتمدة نشطة وجاهزة الآن.')
-          );
-        } else {
-          showAlert.toast(
-            t('Signed In Successfully!', 'تم تسجيل الدخول بنجاح!'),
-            'success'
-          );
-        }
-      }
-    }
-  }, [isSignedIn, isLoaded, user, t]);
-
-  return null;
-}
-
-function ClerkTokenInitializer({ children }: { children: React.ReactNode }) {
-  const { getToken } = useAuth();
-  useEffect(() => {
-    setAuthTokenGetter(async () => {
-      try {
-        return await getToken();
-      } catch {
-        return null;
-      }
-    });
-  }, [getToken]);
-
-  return (
-    <>
-      <AuthAlertNotifier />
-      {children}
-    </>
-  );
-}
 
 import { AppShell } from './components/layout/app-shell';
 import { Onboarding } from './pages/onboarding';
@@ -127,9 +66,6 @@ import { BankingPage } from './pages/banking';
 import { RecurringInvoicesPage } from './pages/recurring-invoices';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
-const rawPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-const clerkPubKey = clerkProxyUrl && rawPubKey ? publishableKeyFromHost(window.location.hostname, rawPubKey) : rawPubKey;
 
 import { PlatformLoader, SkeletonPage } from './components/ui/platform-loader';
 
@@ -582,7 +518,6 @@ function SignUpPage() {
 }
 
 const clerkAppearance = {
-  theme: shadcn,
   cssLayerName: "clerk",
   options: {
     logoPlacement: "inside" as const,
@@ -960,21 +895,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      {clerkPubKey ? (
-        <ClerkProvider
-          publishableKey={clerkPubKey}
-          {...(clerkProxyUrl ? { proxyUrl: clerkProxyUrl } : {})}
-          appearance={clerkAppearance}
-          signInUrl={`${basePath}/sign-in`}
-          signUpUrl={`${basePath}/sign-up`}
-        >
-          <LocalAuthProvider>
-            <ClerkTokenInitializer>{routes}</ClerkTokenInitializer>
-          </LocalAuthProvider>
-        </ClerkProvider>
-      ) : (
-        <LocalAuthProvider>{routes}</LocalAuthProvider>
-      )}
+      <LocalAuthProvider>{routes}</LocalAuthProvider>
     </ErrorBoundary>
   );
 }

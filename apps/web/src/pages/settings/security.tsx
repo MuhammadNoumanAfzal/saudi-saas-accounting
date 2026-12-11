@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {UserProfile,useClerk,useUser} from '@clerk/react';
+import {useLocalAuth} from '@/lib/auth';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {customFetch} from '@workspace/api-client-react';
 import {Button} from '@/lib/utils';
@@ -8,11 +8,10 @@ import {getErrorMessage} from '@/lib/form-errors';
 import {RefreshCw,Lock,ChevronLeft,ChevronRight} from 'lucide-react';
 type Sessions={items:{id:string;current:boolean;status:string;lastActiveAt:number}[];total:number};
 export function SecuritySettings(){
- const {user}=useUser(),{signOut}=useClerk();
+ const {user,refresh,logout}=useLocalAuth();
  return <main className="space-y-5 pb-10"><header><h1 className="text-xl font-semibold">Account Security</h1></header>
-  <dl className="grid sm:grid-cols-3 gap-4 border-y py-4 text-sm"><div><dt className="text-xs text-muted-foreground">Identity provider</dt><dd>Clerk</dd></div><div><dt className="text-xs text-muted-foreground">Two-factor authentication</dt><dd>{!user?'Loading...':user.twoFactorEnabled?'Enabled':'Not enabled'}</dd></div><div className="min-w-0"><dt className="text-xs text-muted-foreground">Primary email</dt><dd className="break-all">{user?.primaryEmailAddress?.emailAddress||'Not available'}</dd></div></dl>
-  <SessionSecurity key={user?.id} userId={user?.id||''} reload={()=>user?.reload()} signOut={()=>signOut({redirectUrl:'/sign-in'})}/>
-  <section className="border-t pt-5 overflow-x-auto"><UserProfile routing="hash" appearance={{elements:{rootBox:'w-full max-w-full',cardBox:'w-full max-w-full shadow-none border-0',pageScrollBox:'min-w-0 w-full',navbarButton:'cursor-pointer',formButtonPrimary:'cursor-pointer'}}}/></section>
+  <dl className="grid sm:grid-cols-3 gap-4 border-y py-4 text-sm"><div><dt className="text-xs text-muted-foreground">Identity provider</dt><dd>KB Daftar (PostgreSQL)</dd></div><div><dt className="text-xs text-muted-foreground">Session encryption</dt><dd>HttpOnly + SHA-256</dd></div><div className="min-w-0"><dt className="text-xs text-muted-foreground">Primary email</dt><dd className="break-all">{user?.email||'Not available'}</dd></div></dl>
+  <SessionSecurity key={user?.id} userId={user?.id||''} reload={()=>refresh()} signOut={async()=>{await logout();window.location.replace('/sign-in');}}/>
  </main>;
 }
 export function SessionSecurity({userId,reload,signOut}:{userId:string;reload:()=>Promise<unknown>|undefined;signOut:()=>Promise<unknown>}){

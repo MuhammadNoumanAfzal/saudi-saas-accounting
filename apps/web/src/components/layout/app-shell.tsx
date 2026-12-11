@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useLocation, Link } from 'wouter';
-import { useClerk, useUser } from '@clerk/react';
 import { useLocalAuth } from '@/lib/auth';
 import { customFetch, getGetCurrentSessionQueryKey, getListOrganizationModulesQueryKey, getFindPartiesQueryKey, useGetCurrentSession, useUpdateUserPreferences, useListOrganizationModules, useFindParties, useListCatalogItems, getListCatalogItemsQueryKey } from '@workspace/api-client-react';
 import { useQuery } from '@tanstack/react-query';
@@ -294,9 +293,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [location]);
 
   const visibleNavSettings = navSettings.filter((item: any) => canAccessPath(item.href));
-  const { signOut } = useClerk();
-  const { logout: localLogout } = useLocalAuth();
-  const { user } = useUser();
+  const { user: localUser, logout: localLogout } = useLocalAuth();
+  const user = localUser
+    ? {
+        firstName: localUser.displayName?.split(' ')[0] || localUser.email?.[0] || 'U',
+        fullName: localUser.displayName,
+        emailAddresses: [{ emailAddress: localUser.email }],
+      }
+    : null;
   const org = session?.organizations?.find(o => o.organization.id === session.preferences.currentOrganizationId)?.organization || session?.organizations?.[0]?.organization;
   const debouncedSearch = useDebounce(search, 300);
 
@@ -1052,7 +1056,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       if (confirmed) {
                         setOverlay(null);
                         try { await localLogout(); } catch {}
-                        try { await signOut(); } catch {}
                         try {
                           queryClient.clear();
                           sessionStorage.clear();
