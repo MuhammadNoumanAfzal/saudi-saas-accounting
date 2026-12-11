@@ -67,16 +67,21 @@ export function OrganizationProfile() {
   const role = session?.organizations?.find(item => item.organization.id === orgId)?.role;
   const canEdit = role === 'owner' || role === 'admin';
   const [saved, setSaved] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
   
   // Multi-step form step state (0 to 3)
   const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
-    if (activeOrg) setForm({ ...activeOrg });
+    if (activeOrg) {
+      setForm({ ...activeOrg });
+      setIsDirty(false);
+    }
   }, [activeOrg]);
 
   const set = (key: keyof OrganizationInput | 'logoUrl', value: any) => {
     setForm(prev => ({ ...prev, [key]: value }));
+    setIsDirty(true);
     setErrors(prev => { const next = { ...prev }; delete next[key]; return next; });
   };
 
@@ -184,6 +189,7 @@ export function OrganizationProfile() {
           queryClient.setQueryData(getGetOrganizationQueryKey(orgId), value);
           queryClient.invalidateQueries({ queryKey: getGetCurrentSessionQueryKey() });
           setSaved(true);
+          setIsDirty(false);
           showAlert.success(
             t('Profile Saved!', 'تم حفظ الملف بنجاح!'),
             t('Your organization details have been updated.', 'تم تحديث بيانات منشأتك بنجاح.')
@@ -283,11 +289,31 @@ export function OrganizationProfile() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
-      {/* 1. Minimal Clean Header */}
-      <div className="print:hidden px-1">
+      {/* 1. Minimal Clean Header + Contextual Save Button */}
+      <div className="print:hidden px-1 flex items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
           {t('Organization Profile', 'ملف المنشأة')}
         </h1>
+        {isDirty && canEdit && (
+          <Button
+            type="button"
+            onClick={save}
+            disabled={update.isPending || logoPending}
+            className="h-9 px-5 rounded-xl btn-primary shadow-sm hover:shadow-md transition-all text-xs font-bold cursor-pointer flex items-center gap-1.5"
+          >
+            {update.isPending ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <span>{t('Saving...', 'جاري الحفظ...')}</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-3.5 h-3.5" />
+                <span>{t('Save Changes', 'حفظ التغييرات')}</span>
+              </>
+            )}
+          </Button>
+        )}
       </div>
 
       {/* 2. Clean Compact Summary Cards */}
