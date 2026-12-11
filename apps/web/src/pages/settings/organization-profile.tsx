@@ -108,24 +108,77 @@ export function OrganizationProfile() {
     } finally { setLogoPending(false); }
   };
 
+  const validateStep = (stepIdx: number): Record<string, string> => {
+    const stepErrors: Record<string, string> = {};
+    const allErrors = organizationProfileErrors(form);
+    if (stepIdx === 0) {
+      if (!(form.legalNameEnglish ?? '').trim()) {
+        stepErrors.legalNameEnglish = t('Legal name (English) is required.', 'الاسم القانوني مطلوب.');
+      }
+      if (form.commercialRegistrationNumber && !/^\d{10}$/.test(form.commercialRegistrationNumber.trim())) {
+        stepErrors.commercialRegistrationNumber = t('CR number must be exactly 10 digits.', 'رقم السجل التجاري يجب أن يكون 10 أرقام.');
+      }
+      if (form.vatNumber && !/^3\d{13}3$/.test(form.vatNumber.trim())) {
+        stepErrors.vatNumber = t('VAT number must be 15 digits starting and ending with 3.', 'الرقم الضريبي يجب أن يكون 15 رقماً يبدأ وينتهي بـ 3.');
+      }
+      if (allErrors.legalNameEnglish) stepErrors.legalNameEnglish = allErrors.legalNameEnglish;
+      if (allErrors.commercialRegistrationNumber) stepErrors.commercialRegistrationNumber = allErrors.commercialRegistrationNumber;
+      if (allErrors.vatNumber) stepErrors.vatNumber = allErrors.vatNumber;
+    } else if (stepIdx === 1) {
+      if (form.buildingNumber && !/^\d{4}$/.test(form.buildingNumber.trim())) {
+        stepErrors.buildingNumber = t('Building number must be 4 digits.', 'رقم المبنى يجب أن يكون 4 أرقام.');
+      }
+      if (form.postalCode && !/^\d{5}$/.test(form.postalCode.trim())) {
+        stepErrors.postalCode = t('Postal code must be 5 digits.', 'الرمز البريدي يجب أن يكون 5 أرقام.');
+      }
+      if (allErrors.buildingNumber) stepErrors.buildingNumber = allErrors.buildingNumber;
+      if (allErrors.postalCode) stepErrors.postalCode = allErrors.postalCode;
+      if (allErrors.additionalNumber) stepErrors.additionalNumber = allErrors.additionalNumber;
+    } else if (stepIdx === 2) {
+      if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+        stepErrors.email = t('Enter a valid email address.', 'أدخل بريداً إلكترونياً صحيحاً.');
+      }
+      if (allErrors.email) stepErrors.email = allErrors.email;
+    }
+    return stepErrors;
+  };
+
+  const handleNextStep = () => {
+    const stepErrors = validateStep(activeStep);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(prev => ({ ...prev, ...stepErrors }));
+      const firstError = Object.values(stepErrors)[0];
+      showAlert.error(t('Check Required Fields', 'تحقق من الحقول'), firstError);
+      return;
+    }
+    setActiveStep(prev => Math.min(3, prev + 1));
+  };
+
   const save = () => {
     if (!canEdit || logoPending) return;
-    const fieldErrors = organizationProfileErrors(form);
+    const fieldErrors = {
+      ...organizationProfileErrors(form),
+      ...validateStep(0),
+      ...validateStep(1),
+      ...validateStep(2),
+    };
     setErrors(fieldErrors);
     if (Object.keys(fieldErrors).length) {
-      // Find which step contains the first error and switch to it
       if (fieldErrors.legalNameEnglish || fieldErrors.vatNumber || fieldErrors.commercialRegistrationNumber) {
         setActiveStep(0);
       } else if (fieldErrors.buildingNumber || fieldErrors.postalCode || fieldErrors.additionalNumber) {
         setActiveStep(1);
+      } else if (fieldErrors.email) {
+        setActiveStep(2);
       }
-      showAlert.toast(t('Please review required fields before saving.', 'يرجى مراجعة الحقول الإلزامية قبل الحفظ.'), 'error');
+      const firstError = Object.values(fieldErrors)[0];
+      showAlert.error(t('Please Fix Validation Errors', 'يرجى تصحيح الأخطاء'), firstError);
       return;
     }
     const legalNameEnglish = (form.legalNameEnglish ?? activeOrg?.legalNameEnglish ?? '').trim();
     if (!legalNameEnglish) {
       setActiveStep(0);
-      showAlert.toast(t('Legal name is required.', 'الاسم القانوني مطلوب.'), 'error');
+      showAlert.error(t('Missing Legal Name', 'الاسم القانوني مطلوب'), t('Legal name (English) is required.', 'الاسم القانوني مطلوب.'));
       return;
     }
     if (orgId && orgId !== 'org_default') {
@@ -137,13 +190,16 @@ export function OrganizationProfile() {
           queryClient.setQueryData(getGetOrganizationQueryKey(orgId), value);
           queryClient.invalidateQueries({ queryKey: getGetCurrentSessionQueryKey() });
           setSaved(true);
-          showAlert.toast(t('Organization profile saved successfully!', 'تم حفظ بيانات المنشأة بنجاح!'), 'success');
+          showAlert.success(
+            t('Profile Saved!', 'تم حفظ الملف بنجاح!'),
+            t('Your organization details have been updated.', 'تم تحديث بيانات منشأتك بنجاح.')
+          );
           window.setTimeout(() => setSaved(false), 3000);
         },
         onError: (error) => {
           const details = (error as { data?: { fieldErrors?: Record<string, string> } }).data?.fieldErrors;
           if (details) setErrors(details);
-          showAlert.toast(t('Error saving organization profile.', 'حدث خطأ أثناء حفظ بيانات المنشأة.'), 'error');
+          showAlert.error(t('Save Failed', 'فشل الحفظ'), t('Could not save organization profile. Please try again.', 'تعذر حفظ بيانات المنشأة. يرجى المحاولة مرة أخرى.'));
         }
       });
     } else {
@@ -223,53 +279,23 @@ export function OrganizationProfile() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
-      {/* 1. Executive Header & Action Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 print:hidden p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-xs">
+      {/* 1. Clean Header & Save Button */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden p-5 rounded-2xl bg-card border border-border shadow-xs">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <ShieldCheck className="w-3 h-3 text-amber-500" />
-              <span>{t('Legal Entity Profile', 'هوية الكيان القانوني')}</span>
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
             {t('Organization Profile', 'ملف المنشأة')}
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Manage the official legal identity, VAT tax parameters, and national address of your Saudi enterprise.', 'إدارة الهوية القانونية والتجارية، البيانات الضريبية والعنوان الوطني لمنشأتك.')}
+            {t('Company identity, ZATCA VAT, and national address.', 'بيانات المنشأة والرقم الضريبي والعنوان الوطني.')}
           </p>
         </div>
 
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
-          <Button
-            type="button"
-            onClick={() => refetch()}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all duration-200 text-xs font-semibold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-            title={t('Refresh Data', 'تحديث')}
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5 text-muted-foreground', isLoading && 'animate-spin text-primary')} />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={() => window.print()}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all duration-200 text-xs font-semibold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-          >
-            <Printer className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-xs">{t('Print Profile', 'طباعة الهوية')}</span>
-          </Button>
-
+        <div className="flex items-center gap-2 shrink-0">
           <Button 
             type="button"
             onClick={save} 
             disabled={update.isPending || !canEdit || logoPending}
-            className="h-9 px-4.5 rounded-xl btn-primary shadow-xs hover:shadow-md transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-9 px-5 rounded-xl btn-primary shadow-xs hover:shadow-md transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
             {update.isPending ? (
               <>
@@ -290,15 +316,6 @@ export function OrganizationProfile() {
           </Button>
         </div>
       </div>
-
-      {/* 2. Top Summary KPI Cards Component */}
-      <OrgKpiCards
-        legalName={form.legalNameEnglish || activeOrg?.legalNameEnglish || ''}
-        vatNumber={form.vatNumber || activeOrg?.vatNumber || ''}
-        city={form.city || activeOrg?.city || ''}
-        currency={form.currency || activeOrg?.currency || 'SAR'}
-        isLoading={isLoading && !activeOrg}
-      />
 
       {/* 3. Multi-Form Stepper & Progress Bar Card */}
       <div className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-5">
@@ -912,7 +929,7 @@ export function OrganizationProfile() {
             <Button
               type="button"
               size="sm"
-              onClick={() => setActiveStep(prev => Math.min(3, prev + 1))}
+              onClick={handleNextStep}
               className="h-9 px-5 rounded-xl btn-primary text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
               <span>{t('Next Step', 'الخطوة التالية')}</span>

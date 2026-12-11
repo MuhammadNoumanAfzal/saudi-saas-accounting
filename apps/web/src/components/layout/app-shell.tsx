@@ -367,8 +367,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <button
         type="button"
-        aria-label="NEXUS"
-        title={t('Open NEXUS modules', 'فتح وحدات نكسس')}
+        aria-label="KB Daftar"
+        title={t('Open KB Daftar modules', 'فتح وحدات KB Daftar')}
         onClick={() => {
           setMobileOpen(false);
           setOverlay('modules');
@@ -380,7 +380,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         {!collapsed && (
           <div className="flex-1 min-w-0 overflow-hidden">
-            <div className="text-base font-bold tracking-tight text-primary-foreground truncate">NEXUS</div>
+            <div className="text-base font-bold tracking-tight text-primary-foreground truncate">KB Daftar</div>
             <div className="text-[10px] text-primary-foreground/50">
               {t('Open modules', 'فتح الوحدات')}
             </div>
