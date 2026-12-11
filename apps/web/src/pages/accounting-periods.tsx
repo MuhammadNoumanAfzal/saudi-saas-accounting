@@ -948,10 +948,6 @@ export function AccountingPeriodsWorkspace({
                         </time>
                       </div>
                       <p className="text-foreground text-xs break-words">{event.reason}</p>
-                      <div className="text-[10px] text-muted-foreground font-mono flex items-center justify-between pt-1">
-                        <span>Actor: {event.actor_id}</span>
-                        <span>Version {event.version}</span>
-                      </div>
                     </div>
                   ))}
 
