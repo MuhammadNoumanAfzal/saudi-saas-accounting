@@ -279,42 +279,11 @@ export function OrganizationProfile() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
-      {/* 1. Clean Header & Save Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden p-5 rounded-2xl bg-card border border-border shadow-xs">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-            {t('Organization Profile', 'ملف المنشأة')}
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Company identity, ZATCA VAT, and national address.', 'بيانات المنشأة والرقم الضريبي والعنوان الوطني.')}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Button 
-            type="button"
-            onClick={save} 
-            disabled={update.isPending || !canEdit || logoPending}
-            className="h-9 px-5 rounded-xl btn-primary shadow-xs hover:shadow-md transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            {update.isPending ? (
-              <>
-                <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>{t('Saving...', 'جاري الحفظ...')}</span>
-              </>
-            ) : saved ? (
-              <>
-                <Check className="w-4 h-4 text-emerald-300" />
-                <span>{t('Saved', 'تم الحفظ')}</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>{t('Save Changes', 'حفظ التغييرات')}</span>
-              </>
-            )}
-          </Button>
-        </div>
+      {/* 1. Minimal Clean Header */}
+      <div className="print:hidden px-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+          {t('Organization Profile', 'ملف المنشأة')}
+        </h1>
       </div>
 
       {/* 3. Multi-Form Stepper & Progress Bar Card */}
@@ -496,9 +465,6 @@ export function OrganizationProfile() {
                   <h2 className="text-sm font-bold text-foreground">
                     {t('Business Registration & Identity', 'بيانات السجل التجاري والهوية الرسمية')}
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
-                    {t('Official ZATCA tax invoice & commercial registration attributes.', 'بيانات الفوترة والتسجيل الرسمي لدى الجهات الحكومية.')}
-                  </p>
                 </div>
               </div>
 
@@ -611,11 +577,8 @@ export function OrganizationProfile() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-foreground">
-                  {t('Saudi National Address & Location', 'العنوان الوطني والموقع الجغرافي')}
+                  {t('National Address', 'العنوان الوطني')}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('Mandatory address attributes required for ZATCA Phase-2 cryptographic clearance.', 'حقول العنوان الوطني الإلزامية المطلوبة لاعتماد الفاتورة الإلكترونية لدى هيئة الزكاة.')}
-                </p>
               </div>
             </div>
 
@@ -796,11 +759,8 @@ export function OrganizationProfile() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-foreground">
-                  {t('Financial & Tax Accounting Parameters', 'الإعدادات المالية والضريبية')}
+                  {t('Financial & Tax Setup', 'الإعدادات المالية والضريبية')}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('Fiscal year cycles, invoice bilingual layout, and SAR currency controls.', 'إعدادات السنة المالية، الفاتورة الضريبية ثنائية اللغة والعملة المحاسبية.')}
-                </p>
               </div>
             </div>
 
