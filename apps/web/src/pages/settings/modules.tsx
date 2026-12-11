@@ -80,48 +80,48 @@ export function ModulesSettings() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 fade-up pb-16">
-      {/* 1. Executive Header & Action Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl bg-card border border-border shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
-              <span>{t('SaaS Module Control', 'إدارة وتفعيل الوحدات')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-              <ShieldCheck size={13} /> {t('Backend Enforced', 'مؤمن سحابياً')}
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">
-            {t('Workspace Modules', 'وحدات النظام والخدمات')}
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t(
-              'Explore platform modules, active business workflows, and Saudi ZATCA compliance features included with your workspace.',
-              'استكشاف وحدات النظام المتاحة، مساحات العمل التشغيلية، وميزات الامتثال الزكوي المشمولة في منشأتك.'
-            )}
-          </p>
-        </div>
-
-        {/* Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
-          <Button
-            type="button"
-            onClick={() => refetch()}
-            variant="outline"
-            size="sm"
-            disabled={isFetching}
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all duration-200 text-xs font-semibold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-            title={t('Refresh Modules', 'تحديث')}
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5 text-muted-foreground', isFetching && 'animate-spin text-primary')} />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
-          </Button>
-        </div>
+      {/* 1. Minimal Clean Header */}
+      <div className="px-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+          {t('Workspace Modules', 'وحدات النظام')}
+        </h1>
       </div>
 
-      {/* 2. Top Metric Cards */}
-      <ModuleKpiCards totalModules={MODULE_REGISTRY.length} activeModules={activeCount} isLoading={isLoading} />
+      {/* 2. Clean Compact Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('Total Modules', 'إجمالي الوحدات')}
+          </div>
+          <div className="mt-1 text-xl font-extrabold text-foreground">
+            {MODULE_REGISTRY.length}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('Active', 'مفعلة')}
+          </div>
+          <div className="mt-1 text-xl font-extrabold text-emerald-700 dark:text-emerald-400">
+            {activeCount}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('Coming Soon', 'قريباً')}
+          </div>
+          <div className="mt-1 text-xl font-extrabold text-blue-600 dark:text-blue-400">
+            {MODULE_REGISTRY.length - activeCount}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {t('ZATCA Status', 'حالة الزكاة')}
+          </div>
+          <div className="mt-1 text-sm font-extrabold text-primary">
+            {t('Phase 2 Ready', 'جاهز للمرحلة 2')}
+          </div>
+        </div>
+      </div>
 
       {/* 3. Search Bar & Segmented Filter Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-card border border-border shadow-xs">
@@ -239,43 +239,20 @@ export function ModulesSettings() {
                     </span>
                   </div>
 
-                  {/* Module Title & Key */}
+                  {/* Module Title & Description */}
                   <div className="mt-3.5 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-foreground text-sm group-hover:text-primary transition-colors">
-                        {isRtl ? moduleDef.nameAr : moduleDef.name}
-                      </h3>
-                      <span className="font-mono text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground border border-border/80">
-                        {moduleDef.key}
-                      </span>
-                    </div>
+                    <h3 className="font-bold text-foreground text-sm group-hover:text-primary transition-colors">
+                      {(isRtl ? moduleDef.nameAr : moduleDef.name).replace(/^Nexus\s+/i, 'KB ')}
+                    </h3>
                     <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                       {isRtl ? moduleDef.descriptionAr : moduleDef.description}
                     </p>
                   </div>
-
-                  {/* Feature Tags */}
-                  {moduleDef.features && moduleDef.features.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-border/60">
-                      {moduleDef.features.map((f) => (
-                        <span
-                          key={f}
-                          className="text-[10px] font-semibold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded border border-border/60"
-                        >
-                          {f}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 {/* Card Footer: Quick Route Navigation */}
-                <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between">
-                  <span className="text-[11px] text-muted-foreground font-semibold">
-                    {isActive ? t('Ready to use', 'جاهز للاستخدام') : t('Phase roadmap', 'خريطة التطوير')}
-                  </span>
-
-                  {isActive && moduleDef.route ? (
+                {isActive && moduleDef.route && (
+                  <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-end">
                     <Link href={moduleDef.route}>
                       <Button
                         type="button"
@@ -287,12 +264,8 @@ export function ModulesSettings() {
                         {isRtl ? <ArrowRight size={13} /> : <ChevronRight size={13} />}
                       </Button>
                     </Link>
-                  ) : (
-                    <span className="text-[11px] font-mono text-muted-foreground">
-                      v2.0
-                    </span>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             );
           })}
