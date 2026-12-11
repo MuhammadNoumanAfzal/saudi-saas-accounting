@@ -84,23 +84,17 @@ export function OrganizationProfile() {
     if (!file || !canEdit) return;
     setLogoPending(true);
     try {
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
-        throw Error(t('Choose a PNG, JPG or WebP image up to 2 MB.', 'اختر صورة بصيغة PNG أو JPG أو WebP بحجم أقصاه 2 ميجابايت.'));
+      if (file.size > 2 * 1024 * 1024) {
+        throw Error(t('Image must be 2 MB or smaller.', 'يجب أن يكون حجم الصورة 2 ميجابايت أو أقل.'));
       }
       const bitmap = await createImageBitmap(file);
       try {
-        if (bitmap.width * bitmap.height > 16_000_000) {
-          throw Error(t('Image dimensions are too large.', 'أبعاد الصورة كبيرة جداً.'));
-        }
         const ratio = Math.min(1, 512 / bitmap.width, 512 / bitmap.height);
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
         canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
         canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        const value = canvas.toDataURL('image/png');
-        if (value.length > 273_100) {
-          throw Error(t('Logo is too detailed. Choose a simpler or smaller image.', 'الشعار يحتوي على تفاصيل دقيقة جداً. يرجى اختيار صورة أصغر.'));
-        }
+        const value = canvas.toDataURL('image/webp', 0.85);
         set('logoUrl', value);
       } finally { bitmap.close(); }
     } catch (error) {
