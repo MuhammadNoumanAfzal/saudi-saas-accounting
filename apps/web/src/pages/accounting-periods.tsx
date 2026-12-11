@@ -227,124 +227,78 @@ export function AccountingPeriodsWorkspace({
       !!(c.failedZatca || c.uncertainZatca || c.failedRecurring || c.draftJournals || c.legacyJournals));
 
   return (
-    <main className="max-w-7xl mx-auto p-4 md:p-6 space-y-5 fade-up pb-12">
-      {/* 1. Executive Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-card border border-border shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
-            <CalendarRange className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-foreground">
-                {t('Accounting Periods', 'الفترات المحاسبية')}
-              </h1>
-              <span className="hidden sm:inline-block text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
-                {isRtl ? 'إقفال الحسابات والرقابة' : 'Period Control & Audit'}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5 max-w-xl">
-              {t(
-                'Define, review, lock, and audit financial periods. Postings are only permitted within open periods.',
-                'تعريف ومراجعة وإقفال الفترات المالية وتدقيق القيود. يسمح بالترحيل فقط في الفترات المفتوحة.'
-              )}
-            </p>
-          </div>
-        </div>
+    <main className="max-w-7xl mx-auto space-y-6 fade-up pb-16">
+      {/* 1. Clean Header Bar */}
+      <div className="flex items-center justify-between gap-4 px-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+          {t('Accounting Periods', 'الفترات المحاسبية')}
+        </h1>
 
-        {/* Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 shrink-0">
+        {createAllowed && (
           <Button
             type="button"
-            variant="outline"
-            size="sm"
-            disabled={list.isFetching}
-            onClick={() => void client.invalidateQueries({ queryKey: prefix })}
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5 shadow-xs"
-            title={t('Refresh', 'تحديث')}
+            disabled={busy}
+            onClick={() => {
+              setCreateSheetOpen(true);
+              setError('');
+              setReason('');
+            }}
+            className="h-9 px-4 rounded-xl btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
-            <RefreshCw className={cn('w-3.5 h-3.5 text-muted-foreground', list.isFetching && 'animate-spin text-primary')} />
-            <span>{t('Refresh', 'تحديث')}</span>
+            <Plus className="w-4 h-4" />
+            <span>{t('New Period', 'فترة جديدة')}</span>
           </Button>
-
-          {createAllowed && (
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setCreateSheetOpen(true);
-                setError('');
-                setReason('');
-              }}
-              className="h-9 px-4 rounded-xl btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{t('New Period', 'فترة جديدة')}</span>
-            </Button>
-          )}
-        </div>
+        )}
       </div>
 
-      {/* 2. Executive KPI Cards */}
+      {/* 2. Clean Compact KPI Cards */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <div className="p-4 rounded-xl bg-card border border-border shadow-xs hover:shadow-sm transition-all">
+        <div className="p-4 rounded-xl bg-card border border-border shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
             <span>{t('Total Periods', 'إجمالي الفترات')}</span>
             <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center">
               <Layers className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
+          <div className="text-2xl font-bold text-foreground mt-2 tabular-nums">
             {kpis.total}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            {t('Defined fiscal periods', 'الفترات المالية المعرفة')}
-          </p>
         </div>
 
-        <div className="p-4 rounded-xl bg-card border border-emerald-500/20 shadow-xs hover:shadow-sm transition-all">
+        <div className="p-4 rounded-xl bg-card border border-emerald-500/20 shadow-xs">
           <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
             <span>{t('Open Periods', 'الفترات المفتوحة')}</span>
             <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-2 tabular-nums">
+          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2 tabular-nums">
             {kpis.open}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            {t('Accepting posted entries', 'تقبل ترحيل القيود اليومية')}
-          </p>
         </div>
 
-        <div className="p-4 rounded-xl bg-card border border-amber-500/20 shadow-xs hover:shadow-sm transition-all">
+        <div className="p-4 rounded-xl bg-card border border-amber-500/20 shadow-xs">
           <div className="flex items-center justify-between text-amber-600 dark:text-amber-400 text-xs font-semibold">
             <span>{t('Reviewed Periods', 'فترات قيد المراجعة')}</span>
             <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-2 tabular-nums">
+          <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-2 tabular-nums">
             {kpis.reviewed}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            {t('Pending final owner lock', 'بانتظار إقفال المالك النهائي')}
-          </p>
         </div>
 
-        <div className="p-4 rounded-xl bg-card border border-slate-500/20 shadow-xs hover:shadow-sm transition-all">
+        <div className="p-4 rounded-xl bg-card border border-slate-500/20 shadow-xs">
           <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs font-semibold">
             <span>{t('Closed Periods', 'الفترات المقفلة')}</span>
             <div className="w-7 h-7 rounded-lg bg-slate-500/10 flex items-center justify-center">
               <LockKeyhole className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-slate-600 dark:text-slate-400 mt-2 tabular-nums">
+          <div className="text-2xl font-bold text-slate-600 dark:text-slate-400 mt-2 tabular-nums">
             {kpis.closed}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            {t('Locked & audited', 'محكمة ومقفلة بالكامل')}
-          </p>
         </div>
       </div>
 
