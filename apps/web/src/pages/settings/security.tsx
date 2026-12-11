@@ -1,44 +1,112 @@
-import {useState} from 'react';
-import {useLocalAuth} from '@/lib/auth';
-import {useQuery,useQueryClient} from '@tanstack/react-query';
-import {customFetch} from '@workspace/api-client-react';
-import {Button} from '@/lib/utils';
-import {showAlert} from '@/lib/alerts';
-import {getErrorMessage} from '@/lib/form-errors';
-import {RefreshCw,Lock,ChevronLeft,ChevronRight} from 'lucide-react';
-type Sessions={items:{id:string;current:boolean;status:string;lastActiveAt:number}[];total:number};
-export function SecuritySettings(){
- const {user,refresh,logout}=useLocalAuth();
- return <main className="space-y-5 pb-10"><header><h1 className="text-xl font-semibold">Account Security</h1></header>
-  <dl className="grid sm:grid-cols-3 gap-4 border-y py-4 text-sm"><div><dt className="text-xs text-muted-foreground">Identity provider</dt><dd>KB Daftar (PostgreSQL)</dd></div><div><dt className="text-xs text-muted-foreground">Session encryption</dt><dd>HttpOnly + SHA-256</dd></div><div className="min-w-0"><dt className="text-xs text-muted-foreground">Primary email</dt><dd className="break-all">{user?.email||'Not available'}</dd></div></dl>
-  <SessionSecurity key={user?.id} userId={user?.id||''} reload={()=>refresh()} signOut={async()=>{await logout();window.location.replace('/sign-in');}}/>
- </main>;
-}
-export function SessionSecurity({userId,reload,signOut}:{userId:string;reload:()=>Promise<unknown>|undefined;signOut:()=>Promise<unknown>}){
- const client=useQueryClient(),[page,setPage]=useState(1),[preserve,setPreserve]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const prefix=['security-sessions',userId],button='h-9 gap-2 cursor-pointer disabled:cursor-not-allowed';
- const sessions=useQuery({queryKey:[...prefix,page],queryFn:({signal})=>customFetch<Sessions>(`/api/security/sessions?page=${page}`,{responseType:'json',signal}),enabled:!!userId,staleTime:15000,retry:false,refetchOnWindowFocus:false});
- const refresh=async()=>{setError('');try{await reload();await client.invalidateQueries({queryKey:prefix});}catch(e){setError(getErrorMessage(e,'Account refresh failed.'));}};
- const revoke=async()=>{
-  if(busy)return;
-  if(!await showAlert.confirm(preserve?'Revoke Other Sessions?':'Revoke All Sessions?',preserve?'Keep this session signed in and sign out other active sessions?':'This also signs you out from this device.','Revoke','Cancel'))return;
-  setBusy(true);setError('');setNotice('');
-  try{
-   const result=await customFetch<{revoked:number;currentRevoked:boolean}>('/api/security/sessions/revoke',{method:'POST',responseType:'json',headers:{'Content-Type':'application/json'},body:JSON.stringify({preserveCurrent:preserve})});
-   setNotice(`${result.revoked} sessions revoked.`);
-   if(result.currentRevoked){client.clear();await signOut();}else await client.invalidateQueries({queryKey:prefix});
-  }catch(e){setError(getErrorMessage(e,'Revocation was not verified. Refresh before retrying.'));await client.invalidateQueries({queryKey:prefix});}
-  finally{setBusy(false);}
- };
- return <section className="space-y-3"><header className="flex justify-between items-center"><h2 className="text-base font-semibold">Active Sessions</h2><Button className={button} variant="outline" title="Refresh account and sessions" aria-label="Refresh account and sessions" disabled={busy||sessions.isFetching} onClick={()=>void refresh()}><RefreshCw size={16}/></Button></header>
-  {error&&<p role="alert" className="text-sm text-destructive break-words">{error}</p>}{notice&&<p role="status" className="text-sm">{notice}</p>}
-  {sessions.isPending?<p role="status">Loading sessions...</p>:sessions.isError?<p role="alert" className="text-sm text-destructive">{getErrorMessage(sessions.error,'Sessions could not be loaded.')}</p>:<>
-   <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="border-b"><tr>{['Session','Status','Last active'].map(label=><th key={label} className="text-left p-2 whitespace-nowrap">{label}</th>)}</tr></thead><tbody>{sessions.data?.items.map(s=><tr key={s.id} className="border-b"><td className="p-2 whitespace-nowrap">{s.current?'This device':'Other session'} / {s.id.slice(-8)}</td><td className="p-2">{s.status}</td><td className="p-2 whitespace-nowrap">{new Date(s.lastActiveAt).toLocaleString()}</td></tr>)}</tbody></table></div>
-   {!sessions.data?.items.length&&<p className="text-sm text-muted-foreground">No active sessions found.</p>}
-   <div className="flex justify-end items-center gap-2 text-xs"><span>{sessions.data?.total||0} sessions / Page {page}</span><Button className={button} variant="outline" title="Previous sessions" aria-label="Previous sessions" disabled={page===1||busy} onClick={()=>setPage(page-1)}><ChevronLeft size={16}/></Button><Button className={button} variant="outline" title="Next sessions" aria-label="Next sessions" disabled={page*25>=(sessions.data?.total||0)||busy} onClick={()=>setPage(page+1)}><ChevronRight size={16}/></Button></div>
-  </>}
-  <div className="flex flex-wrap items-center gap-4 border-t pt-4"><label className="flex gap-2 items-center text-sm cursor-pointer"><input type="checkbox" checked={preserve} disabled={busy} onChange={e=>setPreserve(e.target.checked)}/>Keep this session signed in</label><Button className={button} variant="outline" disabled={busy||sessions.isError||sessions.isPending} onClick={()=>void revoke()}><Lock size={16}/>{busy?'Revoking...':'Revoke sessions'}</Button></div>
- </section>;
-}
+import { useState } from 'react';
+import { useLocalAuth } from '@/lib/auth';
+import { useTranslation } from '@/lib/utils';
+import { showAlert } from '@/lib/alerts';
+import { queryClient } from '@/lib/queryClient';
+import { ShieldCheck, Lock, Mail, LogOut, CheckCircle2 } from 'lucide-react';
 
+export function SecuritySettings() {
+  const { user, logout } = useLocalAuth();
+  const { t } = useTranslation();
+  const [signingOut, setSigningOut] = useState(false);
 
+  const handleSignOut = async () => {
+    const confirmed = await showAlert.confirm(
+      t('Sign out from this device?', 'هل تريد تسجيل الخروج من هذا الجهاز؟'),
+      t('Sign Out', 'تسجيل الخروج'),
+      t('Yes, Sign Out', 'نعم، تسجيل الخروج'),
+      t('Cancel', 'إلغاء')
+    );
+    if (!confirmed) return;
+    setSigningOut(true);
+    try {
+      await logout();
+      queryClient.clear();
+      sessionStorage.clear();
+    } finally {
+      window.location.replace('/');
+    }
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6 fade-up pb-16">
+      {/* Minimal Clean Header */}
+      <div className="px-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+          {t('Account Security', 'أمان الحساب')}
+        </h1>
+      </div>
+
+      {/* 3 Clean Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <Mail className="w-3.5 h-3.5 text-primary" />
+            <span>{t('Account Email', 'البريد الإلكتروني')}</span>
+          </div>
+          <div className="mt-1.5 text-sm font-bold text-foreground truncate">
+            {user?.email || t('Not available', 'غير متوفر')}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{t('Authentication', 'نظام المصادقة')}</span>
+          </div>
+          <div className="mt-1.5 text-sm font-bold text-foreground">
+            KB Daftar (PostgreSQL)
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <Lock className="w-3.5 h-3.5 text-primary" />
+            <span>{t('Session Protection', 'حماية الجلسة')}</span>
+          </div>
+          <div className="mt-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+            HttpOnly + SHA-256
+          </div>
+        </div>
+      </div>
+
+      {/* Active Session Card */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-primary" />
+            <span>{t('Active Session', 'الجلسة النشطة')}</span>
+          </h2>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+            <CheckCircle2 className="w-3 h-3" />
+            {t('Active', 'نشطة')}
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <div className="text-sm font-bold text-foreground">
+              {user?.displayName || t('Current Device', 'الجهاز الحالي')}
+            </div>
+            <div className="text-xs text-muted-foreground">
+              {t(
+                'Your session is encrypted with an HttpOnly cookie and verified on every API request.',
+                'جلستك مشفرة عبر ملفات تعريف ارتباط HttpOnly ويتم التحقق منها في كل طلب.'
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={handleSignOut}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive hover:text-white text-destructive font-bold text-xs px-4 py-2.5 transition-all cursor-pointer shrink-0 disabled:opacity-60"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>{signingOut ? t('Signing out...', 'جاري الخروج...') : t('Sign Out Device', 'تسجيل الخروج')}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -30,61 +30,11 @@ export function LanguageSettings() {
 
   return (
     <div className="space-y-6 fade-up pb-16 print:p-0 print:m-0 print:space-y-0">
-      {/* Luxury Header & Action Toolbar Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 print:hidden p-5 rounded-2xl bg-gradient-to-r from-card via-card to-primary/5 border border-border shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider border border-primary/20">
-              <ShieldCheck className="w-3 h-3 text-amber-500" />
-              <span>{t('Localization & Regional Baseline', 'التوطين والمعايير الإقليمية')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">
-              <ShieldCheck size={13} /> ZATCA & SOCPA Bilingual Standard
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-2.5">
-            <Languages className="w-6 h-6 text-primary" />
-            <span>{t('Language & Regional Preferences', 'اللغة والإعدادات الإقليمية')}</span>
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Choose your interface display language, LTR/RTL text layout, and Saudi regional number formats.', 'إدارة لغة الواجهة، اتجاه النص من اليمين لليسار، وتنسيق الأرقام والعملات الإقليمية.')}
-          </p>
-        </div>
-
-        {/* Uniform Single-Line Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 shrink-0">
-          <Button
-            type="button"
-            onClick={() => refetch()}
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-primary/5 hover:border-primary/40 text-foreground hover:text-primary transition-all duration-200 text-xs font-bold cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
-            title={t('Refresh Settings', 'تحديث')}
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{t('Refresh', 'تحديث')}</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={() => setLanguage('en')}
-            variant={currentLang === 'en' ? 'default' : 'outline'}
-            size="sm"
-            className={`h-9 px-3.5 rounded-xl font-bold transition-all text-xs cursor-pointer shrink-0 ${currentLang === 'en' ? 'btn-primary' : 'bg-card border-border'}`}
-          >
-            English (EN)
-          </Button>
-
-          <Button
-            type="button"
-            onClick={() => setLanguage('ar')}
-            variant={currentLang === 'ar' ? 'default' : 'outline'}
-            size="sm"
-            className={`h-9 px-3.5 rounded-xl font-bold transition-all text-xs cursor-pointer shrink-0 ${currentLang === 'ar' ? 'btn-primary' : 'bg-card border-border'}`}
-          >
-            العربية (AR)
-          </Button>
-        </div>
+      {/* Minimal Clean Header */}
+      <div className="print:hidden px-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+          {t('Language & Region', 'اللغة والإعدادات الإقليمية')}
+        </h1>
       </div>
 
       <div className="space-y-6">
@@ -117,7 +67,7 @@ export function LanguageSettings() {
                 </div>
                 <p className="text-xs text-muted-foreground mb-2 font-medium">Left-to-right (LTR) layout direction</p>
                 <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-[11px] font-mono text-muted-foreground">
-                  Preview: "Saudi SaaS Accounting Platform"
+                  Preview: "KB Daftar — Saudi Accounting Cloud"
                 </div>
               </div>
             </button>
