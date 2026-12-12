@@ -602,27 +602,24 @@ export function FinancialReport({ kind }: { kind: Kind }) {
           </div>
 
           {/* 3. Executive KPI Summary Cards */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className={cn('grid gap-3 grid-cols-2', summary[kind].length >= 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>
             {summary[kind].map((key) => {
               const visual = getMetricCardVisual(key, String(report[key]), report.isBalanced);
               const VisualIcon = visual.icon;
               return (
                 <div
                   key={key}
-                  className={cn(
-                    'p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all select-none hover:shadow-md cursor-pointer',
-                    visual.borderClass
-                  )}
+                  className="p-4 rounded-xl bg-card border border-border hover:border-primary/40 shadow-xs transition-all select-none hover:shadow-sm"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted-foreground">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-muted-foreground truncate">
                       {label(key)} {visual.labelExtra}
                     </span>
                     <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center shrink-0', visual.iconClass)}>
                       <VisualIcon className="w-3.5 h-3.5" />
                     </div>
                   </div>
-                  <div className={cn('text-2xl font-bold font-mono mt-1 tabular-nums', visual.valClass)}>
+                  <div className={cn('text-xl font-extrabold mt-2 tabular-nums', visual.valClass)}>
                     {exactReportAmount(report[key])}
                     <span className="text-[11px] font-sans font-medium text-muted-foreground ml-1.5">
                       {report.currency}
