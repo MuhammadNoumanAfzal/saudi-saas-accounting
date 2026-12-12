@@ -94,7 +94,7 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
       `"${i.status}"`
     ]);
     const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -111,7 +111,7 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
       `<tr><td>${i.invoiceNumber}</td><td>${i.invoiceType}</td><td>${i.customerName || ''}</td><td>${new Date(i.issueDate).toLocaleDateString()}</td><td>${i.dueDate ? new Date(i.dueDate).toLocaleDateString() : ''}</td><td>${i.totalAmount}</td><td>${i.status}</td></tr>`
     ).join('');
     const xlsContent = `<html><head><meta charset="utf-8"/></head><body><table><thead><tr><th>Invoice #</th><th>Type</th><th>Customer</th><th>Issue Date</th><th>Due Date</th><th>Total (SAR)</th><th>Status</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
-    const blob = new Blob([xlsContent], { type: 'application/vnd.ms-excel' });
+    const blob = new Blob(['\uFEFF' + xlsContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

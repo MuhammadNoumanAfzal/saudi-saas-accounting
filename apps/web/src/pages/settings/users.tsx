@@ -189,7 +189,7 @@ export function UsersSettings() {
   const exportCsv = () => {
     const rows = filtered.map((member) => [member.displayName, member.email, member.role, branchLabel(member.branchId), member.status, member.type || 'member'].map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','));
     const csv = [['Name', 'Email', 'Role', 'Branch', 'Status', 'Type'].join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;

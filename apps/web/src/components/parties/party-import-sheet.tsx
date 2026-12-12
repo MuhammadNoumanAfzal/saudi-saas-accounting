@@ -50,13 +50,13 @@ export function PartyImportSheet({
   };
 
   const handleDownloadTemplate = () => {
-    const csvTemplate = 
+    const csvTemplate =
 `partyType,businessNameEnglish,businessNameArabic,firstName,lastName,commercialRegistrationNumber,vatRegistered,vatNumber,city,primaryEmail,primaryPhone
-organization,Al Rajhi Trading Co.,شركة الراجحي للتجارة,,,1010123456,true,300123456700003,Riyadh,info@alrajhi-trading.sa,+966114567890
-organization,Saudi Technical Solutions,الحلول التقنية السعودية,,,1010987654,true,310987654300003,Jeddah,contact@sauditech.sa,+966126543210
-individual,,,Ahmed,Al-Otaibi,,false,,Dammam,ahmed@example.com,+966501234567
+organization,"Al Rajhi Trading Co.","شركة الراجحي للتجارة",,,"=""1010123456""",true,"=""300123456700003""",Riyadh,info@alrajhi-trading.sa,"=""+966114567890"""
+organization,"Saudi Technical Solutions","الحلول التقنية السعودية",,,"=""1010987654""",true,"=""310987654300003""",Jeddah,contact@sauditech.sa,"=""+966126543210"""
+individual,,,Ahmed,Al-Otaibi,,false,,Dammam,ahmed@example.com,"=""+966501234567"""
 `;
-    const blob = new Blob([csvTemplate], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + csvTemplate], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

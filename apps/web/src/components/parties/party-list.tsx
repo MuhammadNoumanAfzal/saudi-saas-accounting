@@ -202,7 +202,8 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
         responseType: 'text'
       });
       
-      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const safeCsv = csvText.startsWith('\uFEFF') ? csvText : '\uFEFF' + csvText;
+      const blob = new Blob([safeCsv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

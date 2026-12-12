@@ -141,7 +141,7 @@ export function CatalogList() {
         status: queryParams.status as any,
         taxCategory: queryParams.taxCategory as any,
       });
-      const url = URL.createObjectURL(new Blob([blob as any]));
+      const url = URL.createObjectURL(new Blob(['\uFEFF', blob as any], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a');
       a.href = url;
       a.download = `catalog_export_${new Date().toISOString().split('T')[0]}.csv`;

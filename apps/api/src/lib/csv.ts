@@ -16,5 +16,10 @@ export function parseCsvRows(text: string): Record<string, string>[] {
   }
   if (cell || row.length) { row.push(cell.trim()); records.push(row); }
   const headers = records.shift() ?? [];
-  return records.map((values) => Object.fromEntries(headers.map((header, i) => [header, values[i] ?? ""])));
+  const unwrap = (v: string) => {
+    const trimmed = v.trim();
+    const excelText = /^="([\s\S]*)"$/.exec(trimmed);
+    return excelText ? excelText[1] : trimmed;
+  };
+  return records.map((values) => Object.fromEntries(headers.map((header, i) => [header.trim(), unwrap(values[i] ?? "")])));
 }

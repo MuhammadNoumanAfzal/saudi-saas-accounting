@@ -48,7 +48,7 @@ export function CatalogImportSheet({
   const handleDownloadTemplate = async () => {
     try {
       const blob = await downloadCatalogImportTemplate(orgId);
-      const url = URL.createObjectURL(new Blob([blob as any]));
+      const url = URL.createObjectURL(new Blob(['\uFEFF', blob as any], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a');
       a.href = url;
       a.download = `catalog_import_template.csv`;
