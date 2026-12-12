@@ -602,7 +602,7 @@ export function FinancialReport({ kind }: { kind: Kind }) {
           </div>
 
           {/* 3. Executive KPI Summary Cards */}
-          <div className={cn('grid gap-3 grid-cols-2', summary[kind].length >= 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>
+          <div className={cn('grid gap-3 grid-cols-1 sm:grid-cols-2', summary[kind].length >= 5 ? 'lg:grid-cols-5' : summary[kind].length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4')}>
             {summary[kind].map((key) => {
               const visual = getMetricCardVisual(key, String(report[key]), report.isBalanced);
               const VisualIcon = visual.icon;
