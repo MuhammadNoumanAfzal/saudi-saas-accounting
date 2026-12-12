@@ -244,6 +244,38 @@ export function DeliveryNotesPage() {
     URL.revokeObjectURL(url);
   };
 
+  const handlePrintDn = (dn: any) => {
+    const win = window.open('', '_blank', 'width=900,height=700');
+    if (!win) return;
+    const rowsHtml = (dn.items || [])
+      .map(
+        (it: any, idx: number) =>
+          `<tr><td>${idx + 1}</td><td>${it.description}</td><td style="text-align:right"><strong>${Number(it.quantity)}</strong></td><td style="text-align:right">${it.unit || 'PCS'}</td></tr>`
+      )
+      .join('');
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"/><title>${dn.dnNumber}</title>
+      <style>body{font-family:system-ui,-apple-system,sans-serif;padding:36px;color:#0f172a}
+      .hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #027C45;padding-bottom:16px;margin-bottom:24px}
+      .title{font-size:24px;font-weight:800;color:#027C45;margin:0}
+      .meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;font-size:14px}
+      table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:36px}
+      th{background:#f8fafc;border-bottom:2px solid #e2e8f0;padding:10px;text-align:left;font-size:12px;text-transform:uppercase;color:#475569}
+      td{border-bottom:1px solid #e2e8f0;padding:10px}
+      .sigs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:48px;text-align:center;font-size:13px}
+      .sigline{border-bottom:1px dashed #94a3b8;height:40px;margin-bottom:8px}
+      @media print{body{padding:16px}}</style></head><body>
+      <div class="hdr"><div><h1 class="title">DELIVERY NOTE</h1><div style="color:#64748b;margin-top:4px">${dn.dnNumber} · ${dn.status}</div></div>
+      <div style="text-align:right"><strong>Warehouse Copy (No Prices)</strong></div></div>
+      <div class="meta"><div><div style="color:#64748b;font-size:12px">CUSTOMER</div><strong>${dn.customerName}</strong><div>${dn.deliveryAddress || ''}</div></div>
+      <div style="text-align:right"><div style="color:#64748b;font-size:12px">DELIVERY DATE</div><strong>${dn.deliveryDate ? new Date(dn.deliveryDate).toLocaleDateString() : '-'}</strong><div>${dn.sourceReference ? 'Ref: ' + dn.sourceReference : ''}</div></div></div>
+      <table><thead><tr><th>#</th><th>Item Description</th><th style="text-align:right">Quantity</th><th style="text-align:right">Unit</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div class="sigs"><div><div class="sigline"></div><strong>Prepared By</strong></div>
+      <div><div class="sigline"></div><strong>Driver</strong><div>${dn.driverName || ''}</div></div>
+      <div><div class="sigline"></div><strong>Received By (Customer)</strong></div></div>
+      <script>window.onload=function(){window.print();}</script></body></html>`);
+    win.document.close();
+  };
+
   return (
     <div className="max-w-7xl mx-auto space-y-5 fade-up pb-12">
       {/* Header */}
@@ -545,7 +577,7 @@ export function DeliveryNotesPage() {
               </DialogHeader>
 
               <div className="flex flex-wrap gap-2 print:hidden">
-                <Button variant="outline" size="sm" onClick={() => window.print()} className="rounded-xl text-xs gap-1.5">
+                <Button variant="outline" size="sm" onClick={() => handlePrintDn(selectedDn)} className="rounded-xl text-xs gap-1.5">
                   <Printer className="w-3.5 h-3.5" /> {t('Print Warehouse Copy', 'طباعة نسخة المستودع')}
                 </Button>
                 {selectedDn.status === 'DRAFT' && (

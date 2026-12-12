@@ -195,6 +195,7 @@ export function PurchaseOrdersPage() {
   };
 
   const handleConvertToBill = async (po: any) => {
+    setSelectedPoId(null);
     const ok = await showAlert.confirm(
       t(`Convert ${po.poNumber} to Purchase Bill?`, `تحويل ${po.poNumber} إلى فاتورة مشتريات؟`),
       t('This will create a Draft Purchase Bill with all supplier items and 15% VAT.', 'سيتم إنشاء فاتورة مشتريات مسودة بجميع البنود وضريبة 15%.'),
@@ -209,7 +210,6 @@ export function PurchaseOrdersPage() {
         { method: 'POST' }
       );
       await refetch();
-      setSelectedPoId(null);
       showAlert.success(
         t('Converted to Purchase Bill!', 'تم التحويل إلى فاتورة مشتريات!'),
         t('Opening your new Draft Purchase Bill.', 'جاري فتح فاتورة المشتريات الجديدة.')
@@ -220,6 +220,39 @@ export function PurchaseOrdersPage() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handlePrintPo = (po: any) => {
+    const win = window.open('', '_blank', 'width=900,height=700');
+    if (!win) return;
+    const rowsHtml = (po.items || [])
+      .map(
+        (it: any, idx: number) =>
+          `<tr><td>${idx + 1}</td><td>${it.description}</td><td style="text-align:right">${Number(it.quantity)}</td><td style="text-align:right">SAR ${Number(it.unitPrice).toFixed(2)}</td><td style="text-align:right"><strong>SAR ${Number(it.lineTotal).toFixed(2)}</strong></td></tr>`
+      )
+      .join('');
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"/><title>${po.poNumber}</title>
+      <style>body{font-family:system-ui,-apple-system,sans-serif;padding:36px;color:#0f172a}
+      .hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #027C45;padding-bottom:16px;margin-bottom:24px}
+      .title{font-size:24px;font-weight:800;color:#027C45;margin:0}
+      .meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;font-size:14px}
+      table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px}
+      th{background:#f8fafc;border-bottom:2px solid #e2e8f0;padding:10px;text-align:left;font-size:12px;text-transform:uppercase;color:#475569}
+      td{border-bottom:1px solid #e2e8f0;padding:10px}
+      .totals{margin-left:auto;width:280px;font-size:14px}
+      .totals div{display:flex;justify-content:space-between;padding:6px 0}
+      .grand{border-top:2px solid #027C45;margin-top:6px;padding-top:10px!important;font-size:16px;font-weight:800;color:#027C45}
+      @media print{body{padding:16px}}</style></head><body>
+      <div class="hdr"><div><h1 class="title">PURCHASE ORDER</h1><div style="color:#64748b;margin-top:4px">${po.poNumber} · ${po.status}</div></div>
+      <div style="text-align:right"><strong>KB Daftar</strong></div></div>
+      <div class="meta"><div><div style="color:#64748b;font-size:12px">SUPPLIER</div><strong>${po.supplierName}</strong></div>
+      <div style="text-align:right"><div style="color:#64748b;font-size:12px">ISSUE DATE</div><strong>${po.issueDate ? new Date(po.issueDate).toLocaleDateString() : '-'}</strong></div></div>
+      <table><thead><tr><th>#</th><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div class="totals"><div><span>Subtotal</span><span>SAR ${Number(po.subtotal || 0).toFixed(2)}</span></div>
+      <div><span>VAT (15%)</span><span>SAR ${Number(po.taxTotal || 0).toFixed(2)}</span></div>
+      <div class="grand"><span>Total</span><span>SAR ${Number(po.totalAmount || 0).toFixed(2)}</span></div></div>
+      <script>window.onload=function(){window.print();}</script></body></html>`);
+    win.document.close();
   };
 
   const handleDelete = async (po: any) => {
@@ -600,7 +633,7 @@ export function PurchaseOrdersPage() {
               </DialogHeader>
 
               <div className="flex flex-wrap gap-2 print:hidden">
-                <Button variant="outline" size="sm" onClick={() => window.print()} className="rounded-xl text-xs gap-1.5">
+                <Button variant="outline" size="sm" onClick={() => handlePrintPo(selectedPo)} className="rounded-xl text-xs gap-1.5">
                   <Printer className="w-3.5 h-3.5" /> {t('Print / PDF', 'طباعة')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => handleWhatsAppShare(selectedPo)} className="rounded-xl text-xs gap-1.5 text-emerald-700">
