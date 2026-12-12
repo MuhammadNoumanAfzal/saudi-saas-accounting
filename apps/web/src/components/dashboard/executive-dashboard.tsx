@@ -269,7 +269,7 @@ export function ExecutiveDashboard() {
 
           {/* 4. Interactive Revenue vs Expenses Donut Chart + Cash Flow & Liquidity */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-            <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between gap-5">
+            <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col gap-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
@@ -286,7 +286,7 @@ export function ExecutiveDashboard() {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
+              <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-6 my-auto py-2">
                 <div className="relative w-36 h-36 shrink-0">
                   <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90">
                     <circle
