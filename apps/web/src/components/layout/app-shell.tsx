@@ -257,6 +257,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { href: '/accounting/journal-entries', label: t('Journal Entries', 'القيود اليومية') },
         { href: '/accounting/trial-balance', label: t('Trial Balance', 'ميزان المراجعة') },
         { href: '/accounting/cost-centers', label: t('Cost Centers', 'مراكز التكلفة') },
+        { href: '/accounting/fixed-assets', label: t('Fixed Assets', 'الأصول الثابتة') },
       ]
     },
     {

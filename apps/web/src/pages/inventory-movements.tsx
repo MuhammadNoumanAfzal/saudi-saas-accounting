@@ -34,8 +34,8 @@ export function InventoryMovementsPage() {
   const [warehouseId, setWarehouseId] = useState('');
   const [targetWarehouseId, setTargetWarehouseId] = useState('');
   const [itemId, setItemId] = useState('');
-  const [quantity, setQuantity] = useState('10');
-  const [unitCost, setUnitCost] = useState('100');
+  const [quantity, setQuantity] = useState('');
+  const [unitCost, setUnitCost] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
   const [notes, setNotes] = useState('');
 

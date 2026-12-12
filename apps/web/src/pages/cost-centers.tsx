@@ -34,7 +34,7 @@ export function CostCentersPage() {
   const [nameEn, setNameEn] = useState('');
   const [nameAr, setNameAr] = useState('');
   const [type, setType] = useState<'PROJECT' | 'DEPARTMENT' | 'BRANCH'>('PROJECT');
-  const [budget, setBudget] = useState('50000');
+  const [budget, setBudget] = useState('');
   const [description, setDescription] = useState('');
 
   // Allocation form

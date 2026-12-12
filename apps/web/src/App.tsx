@@ -70,6 +70,7 @@ const InventoryWarehousesPage = lazy(() => import('./pages/inventory-warehouses'
 const InventoryStockPage = lazy(() => import('./pages/inventory-stock').then((m) => ({ default: m.InventoryStockPage })));
 const InventoryMovementsPage = lazy(() => import('./pages/inventory-movements').then((m) => ({ default: m.InventoryMovementsPage })));
 const CostCentersPage = lazy(() => import('./pages/cost-centers').then((m) => ({ default: m.CostCentersPage })));
+const FixedAssetsPage = lazy(() => import('./pages/fixed-assets').then((m) => ({ default: m.FixedAssetsPage })));
 const ProjectProfitabilityPage = lazy(() => import('./pages/project-profitability').then((m) => ({ default: m.ProjectProfitabilityPage })));
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -934,6 +935,14 @@ export default function App() {
                   <AuthGuard>
                     <ModuleGuard moduleKey="finance">
                       <ProjectProfitabilityPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/accounting/fixed-assets">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="accounting">
+                      <FixedAssetsPage />
                     </ModuleGuard>
                   </AuthGuard>
                 </Route>

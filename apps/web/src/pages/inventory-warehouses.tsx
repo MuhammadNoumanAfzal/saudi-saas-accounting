@@ -21,7 +21,7 @@ export function InventoryWarehousesPage() {
   const [busy, setBusy] = useState(false);
   const [nameEn, setNameEn] = useState('');
   const [nameAr, setNameAr] = useState('');
-  const [city, setCity] = useState('Riyadh');
+  const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
   const [isDefault, setIsDefault] = useState(false);
 
