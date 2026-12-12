@@ -273,22 +273,13 @@ export function BankingPage() {
           </form>
         </DialogContent>
       </Dialog>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20 mb-2">
-            <WalletCards size={14} /> {t('Banking', 'Banking')}
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-foreground">{t('Bank Accounts & Reconciliation', 'Bank Accounts & Reconciliation')}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{t('Cash and bank balances are calculated from posted double-entry journals.', 'Cash and bank balances are calculated from posted double-entry journals.')}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={() => { setForm(emptyForm); setFormOpen((open) => !open); }} className="h-10 px-4 rounded-xl cursor-pointer flex items-center gap-2">
-            <Plus size={16} /> {t('Bank Account', 'Bank Account')}
-          </Button>
-          <Button type="button" onClick={() => loadBanking()} disabled={loading} className="h-10 px-4 rounded-xl cursor-pointer disabled:cursor-not-allowed flex items-center gap-2">
-            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> {t('Refresh', 'Refresh')}
-          </Button>
-        </div>
+      <div className="flex items-center justify-between gap-4 px-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+          {t('Banking & Reconciliation', 'الحسابات البنكية والتسوية')}
+        </h1>
+        <Button type="button" onClick={() => { setForm(emptyForm); setFormOpen((open) => !open); }} className="h-9 px-4 rounded-xl btn-primary text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs">
+          <Plus size={15} /> {t('New Bank Account', 'حساب بنكي جديد')}
+        </Button>
       </div>
 
       <Sheet open={formOpen} onOpenChange={value=>{if(!saving)setFormOpen(value);}}><SheetContent className="w-full overflow-y-auto bg-card p-6 sm:max-w-md"><SheetHeader className="mb-6 border-b border-border pb-4"><SheetTitle>{form.id?'Edit bank / cash account':'New bank / cash account'}</SheetTitle><SheetDescription>Set the account name, ledger code and currency used for payments.</SheetDescription></SheetHeader>
@@ -321,22 +312,23 @@ export function BankingPage() {
         </form>
       </SheetContent></Sheet>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className={`grid grid-cols-1 md:grid-cols-2 ${accounts.length >= 3 ? 'lg:grid-cols-3' : ''} gap-4`}>
         {accounts.map((account) => (
-          <button key={account.id} type="button" onClick={() => selectAccount(account)} className={`text-left rounded-2xl border p-5 shadow-xs transition-all cursor-pointer hover:border-primary/50 ${selectedAccount?.id === account.id ? 'border-primary bg-primary/5' : 'border-border/80 bg-card'}`}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="p-2 rounded-xl bg-primary/10 text-primary"><Building2 size={18} /></div>
-              <span className="font-mono text-[11px] font-bold text-muted-foreground">{account.accountCode}</span>
-            </div>
-            <div className="mt-4"><AccountName english={account.name}/></div>
-            <div className="mt-2 text-2xl font-black text-foreground">{account.currency||'SAR'} {money(account.balance)}</div><p className="text-xs text-muted-foreground">Account currency: {account.currency || 'SAR'}</p>
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-muted-foreground uppercase">{account.accountType || 'BANK'} · {account.status || 'ACTIVE'}</p>
-              <span className="flex gap-1">
+          <button key={account.id} type="button" onClick={() => selectAccount(account)} className={`text-left rounded-2xl border p-5 shadow-xs transition-all cursor-pointer hover:border-primary/50 ${selectedAccount?.id === account.id ? 'border-primary bg-primary/5 ring-1 ring-primary/20' : 'border-border/80 bg-card'}`}>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0"><Building2 size={17} /></div>
+                <div className="min-w-0">
+                  <AccountName english={account.name}/>
+                  <span className="text-[11px] font-semibold text-muted-foreground">{account.accountCode} · {account.accountType || 'BANK'}</span>
+                </div>
+              </div>
+              <span className="flex gap-1 shrink-0">
                 <span onClick={(event) => { event.stopPropagation(); editAccount(account); }} className="p-1.5 rounded-lg hover:bg-primary/10 text-primary" title="Edit"><Pencil size={14} /></span>
                 <span onClick={(event) => { event.stopPropagation(); deactivateAccount(account); }} className="p-1.5 rounded-lg hover:bg-red-500/10 text-red-600" title="Deactivate"><Trash2 size={14} /></span>
               </span>
             </div>
+            <div className="mt-4 text-2xl font-extrabold text-foreground tabular-nums">{account.currency||'SAR'} {money(account.balance)}</div>
           </button>
         ))}
       </div>
