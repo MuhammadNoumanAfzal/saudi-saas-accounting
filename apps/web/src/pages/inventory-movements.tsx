@@ -24,7 +24,9 @@ export function InventoryMovementsPage() {
     session?.organizations?.[0]?.organization.id ||
     '';
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() =>
+    typeof window !== 'undefined' && window.location.search.includes('new=1')
+  );
   const [busy, setBusy] = useState(false);
   const [movementType, setMovementType] = useState<'IN' | 'OUT' | 'TRANSFER' | 'ADJUSTMENT'>('IN');
   const [warehouseId, setWarehouseId] = useState('');
@@ -169,7 +171,7 @@ export function InventoryMovementsPage() {
                   type="button"
                   onClick={() => setMovementType(tp)}
                   className={cn(
-                    'py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer',
+                    'py-2 px-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer truncate',
                     movementType === tp
                       ? 'bg-[#027C45] text-white border-[#027C45]'
                       : 'bg-background text-muted-foreground border-border hover:bg-muted'

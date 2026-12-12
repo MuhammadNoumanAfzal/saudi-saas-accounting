@@ -89,7 +89,7 @@ export function InventoryStockPage() {
           <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-9 rounded-xl text-xs gap-1.5">
             <Download className="w-3.5 h-3.5" /> {t('Export CSV', 'تصدير CSV')}
           </Button>
-          <Link href="/inventory/movements">
+          <Link href="/inventory/movements?new=1">
             <Button className="h-9 px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5">
               <ArrowLeftRight className="w-3.5 h-3.5" /> {t('Record Stock Movement', 'تسجيل حركة مخزون')}
             </Button>
