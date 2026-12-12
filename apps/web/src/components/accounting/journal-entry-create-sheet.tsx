@@ -199,17 +199,17 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
       <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-3xl md:max-w-4xl lg:max-w-5xl p-0 flex flex-col bg-background">
         <SheetHeader className="p-6 border-b border-border bg-card/50">
           <SheetTitle className="text-xl font-bold flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            {isRtl ? 'إعداد قيد محاسبي يدوي مزدوج (Journal Voucher)' : 'Create Manual Journal Voucher'}
+            <FileSpreadsheet className="w-5 h-5 text-primary" />
+            {isRtl ? 'قيد يومية يدوي' : 'New Journal Entry'}
           </SheetTitle>
-          <SheetDescription>
-            {isRtl ? 'تطبيق قاعدة القيد المزدوج: مجموع المدين يساوي مجموع الدائن' : 'Double-Entry Rule: Total Debits = Total Credits'}
-          </SheetDescription>
         </SheetHeader>
 
         {/* Content Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={openingEntry} onChange={e=>{setOpeningEntry(e.target.checked);setConfirmedWarning('');}}/>Opening balance entry (normal balance warnings also apply automatically with 30300 Opening Balance Equity)</label>
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+            <input type="checkbox" className="rounded border-border accent-primary" checked={openingEntry} onChange={e=>{setOpeningEntry(e.target.checked);setConfirmedWarning('');}}/>
+            <span>{isRtl ? 'قيد رصيد افتتاحي' : 'Opening balance entry'}</span>
+          </label>
           {period.isPending ? <p role="status" className="text-sm">Checking posting period...</p> : period.isError && <div role="alert" className="text-sm text-destructive">{getErrorMessage(period.error,'Posting period could not be verified.')} <a href="/accounting/periods" className="underline">Define or review accounting periods</a> <button type="button" onClick={()=>void period.refetch()}>Retry</button></div>}
           {warnings.length>0&&<div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm space-y-2" role="alert">{warnings.map(warning=><p key={warning}>{warning}</p>)}<label className="flex items-center gap-2"><input type="checkbox" checked={confirmedWarning===warningKey} onChange={e=>setConfirmedWarning(e.target.checked?warningKey:'')}/>I reviewed and confirm this opening balance.</label></div>}
           {partyMissing&&<p className="text-sm text-destructive">AR/AP control account lines need a Customer/Supplier to keep party statements synchronized.</p>}
