@@ -141,9 +141,13 @@ export function CatalogProfile({ id }: { id: string }) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 w-9 p-0 flex items-center justify-center rounded-lg border-border cursor-pointer">
-                <MoreHorizontal className="w-4 h-4 text-foreground" />
-              </Button>
+              <button
+                type="button"
+                aria-label="More actions"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer shrink-0"
+              >
+                <MoreHorizontal size={16} />
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-48">
               <DropdownMenuItem onClick={handleToggleStatus} className={data.status === 'ACTIVE' ? "text-destructive focus:text-destructive focus:bg-destructive/10 gap-2 font-medium cursor-pointer" : "gap-2 font-medium cursor-pointer"}>
