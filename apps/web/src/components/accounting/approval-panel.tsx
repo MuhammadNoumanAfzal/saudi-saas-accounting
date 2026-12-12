@@ -33,7 +33,8 @@ export function ApprovalPanel({org,branch,kind,id,actor,canApprove,onPosted}:{or
    if(action==='post'){onPosted?.();await client.invalidateQueries({predicate:q=>q.queryKey.some(v=>typeof v==='string'&&v.includes(`/organizations/${org}/`)&&(v.includes('purchase-bills')||v.includes('journal-entries')))});}
   }catch(e){setError(getErrorMessage(e,'Approval operation failed.'));}finally{setBusy(false);}
  };
- return <section className="border-y border-border py-4 space-y-3 print:hidden">
+ if(data&&!draft&&!data.required&&!r&&!data.events.length)return null;
+ return <section className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3 print:hidden">
   <header className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Approval</h2><span className="text-xs text-muted-foreground">{data?(r?.status|| (data.required?'NOT SUBMITTED':'NOT REQUIRED')):'Loading...'}</span></div><div className="flex flex-wrap gap-2">
    <Button className={button} variant="secondary" title="Refresh approval" aria-label="Refresh approval" disabled={busy||detail.isFetching} onClick={()=>void detail.refetch()}><RefreshCw size={15}/></Button>
    {draft&&data?.required&&!['PENDING','APPROVED'].includes(r?.status||'')&&<Button className={button} disabled={busy} onClick={()=>void mutate('submit')}><Send size={15}/>{r?'Resubmit':'Submit for approval'}</Button>}
