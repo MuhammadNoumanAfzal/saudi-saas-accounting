@@ -66,6 +66,9 @@ const BankingPage = lazy(() => import('./pages/banking').then((m) => ({ default:
 const RecurringInvoicesPage = lazy(() => import('./pages/recurring-invoices').then((m) => ({ default: m.RecurringInvoicesPage })));
 const PurchaseOrdersPage = lazy(() => import('./pages/purchase-orders').then((m) => ({ default: m.PurchaseOrdersPage })));
 const DeliveryNotesPage = lazy(() => import('./pages/delivery-notes').then((m) => ({ default: m.DeliveryNotesPage })));
+const InventoryWarehousesPage = lazy(() => import('./pages/inventory-warehouses').then((m) => ({ default: m.InventoryWarehousesPage })));
+const InventoryStockPage = lazy(() => import('./pages/inventory-stock').then((m) => ({ default: m.InventoryStockPage })));
+const InventoryMovementsPage = lazy(() => import('./pages/inventory-movements').then((m) => ({ default: m.InventoryMovementsPage })));
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -889,6 +892,30 @@ export default function App() {
                   <AuthGuard>
                     <ModuleGuard moduleKey="finance">
                       <DeliveryNotesPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/inventory/warehouses">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <InventoryWarehousesPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/inventory/stock-levels">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <InventoryStockPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/inventory/movements">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <InventoryMovementsPage />
                     </ModuleGuard>
                   </AuthGuard>
                 </Route>

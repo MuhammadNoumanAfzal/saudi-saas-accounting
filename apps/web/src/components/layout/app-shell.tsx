@@ -31,7 +31,7 @@ function moduleForPath(href: string): string | null {
   if (href.startsWith('/accounting/banking')) return 'banking';
   if (href.startsWith('/finance/customers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices') || href.startsWith('/finance/delivery-notes')) return 'sales';
   if (href.startsWith('/finance/suppliers') || href.startsWith('/finance/purchase-orders') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses')) return 'purchases';
-  if (href.startsWith('/finance/items')) return 'catalog';
+  if (href.startsWith('/finance/items') || href.startsWith('/inventory')) return 'catalog';
   if (href.startsWith('/accounting')) return 'accounting';
   if (href.startsWith('/reports')) return 'reports';
   if (href.startsWith('/settings/zatca')) return 'zatca';
@@ -235,6 +235,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     },
     { href: '/finance/items', label: t('Catalog', 'الكتالوج'), icon: Package },
+    {
+      key: 'inventory',
+      label: t('Inventory', 'المخزون'),
+      icon: Store,
+      children: [
+        { href: '/inventory/warehouses', label: t('Warehouses', 'المستودعات') },
+        { href: '/inventory/stock-levels', label: t('Stock Levels', 'مستويات المخزون') },
+        { href: '/inventory/movements', label: t('Stock Movements', 'حركات المخزون') },
+      ],
+    },
     {
       key: 'accounting',
       label: t('Accounting', 'المحاسبة'),
