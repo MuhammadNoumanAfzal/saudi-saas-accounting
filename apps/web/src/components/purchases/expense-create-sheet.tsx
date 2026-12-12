@@ -158,7 +158,7 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
         description: description.trim(),
         payeeName: description.trim(),
         supplierId: supplierId || null,
-        amount: String(gross.toFixed(2)),
+        amount: String(total.toFixed(2)),
         taxAmount: String(tax.toFixed(2)),
         totalAmount: String(total.toFixed(2)),
         paymentMethod,
