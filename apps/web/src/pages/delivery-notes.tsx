@@ -83,14 +83,14 @@ export function DeliveryNotesPage() {
   });
   const customers: any[] = Array.isArray(customersData)
     ? customersData
-    : (customersData as any)?.data || [];
+    : (customersData as any)?.items || (customersData as any)?.data || [];
 
   const { data: invoicesData } = useListInvoices(orgId, undefined, {
     query: { enabled: !!orgId && fromInvoiceOpen },
   });
   const invoices: any[] = Array.isArray(invoicesData)
     ? invoicesData
-    : (invoicesData as any)?.data || [];
+    : (invoicesData as any)?.items || (invoicesData as any)?.data || [];
 
   const filtered = useMemo(() => {
     return notesList.filter((dn) => {

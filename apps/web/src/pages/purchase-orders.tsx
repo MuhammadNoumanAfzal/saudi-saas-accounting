@@ -87,14 +87,14 @@ export function PurchaseOrdersPage() {
   });
   const suppliers: any[] = Array.isArray(suppliersData)
     ? suppliersData
-    : (suppliersData as any)?.data || [];
+    : (suppliersData as any)?.items || (suppliersData as any)?.data || [];
 
   const { data: catalogData } = useListCatalogItems(orgId, undefined, {
     query: { enabled: !!orgId },
   });
   const catalogItems: any[] = Array.isArray(catalogData)
     ? catalogData
-    : (catalogData as any)?.data || [];
+    : (catalogData as any)?.items || (catalogData as any)?.data || [];
 
   const filtered = useMemo(() => {
     return orders.filter((o) => {
