@@ -296,10 +296,10 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
               <span className="font-mono">{data.partyNumber}</span>
               <span>•</span>
               <span className="font-semibold text-foreground">{isCustomer ? t('Customer', 'عميل') : t('Supplier', 'مورد')}</span>
-              {data.city && (
+              {(data.city || (data as any).addresses?.[0]?.city) && (
                 <>
                   <span>•</span>
-                  <span>{data.city}</span>
+                  <span>{data.city || (data as any).addresses?.[0]?.city}</span>
                 </>
               )}
             </div>

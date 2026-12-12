@@ -438,7 +438,7 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
                           )}
                         </td>
                         <td className="px-5 py-4 text-muted-foreground font-semibold text-xs">
-                          {item.city || (item as any).city || '-'}
+                          {item.city || (item as any).addresses?.[0]?.city || '-'}
                         </td>
                         <td className="px-5 py-4 text-right rtl:text-left font-mono font-extrabold text-foreground text-sm">
                           {(() => {
