@@ -15,6 +15,7 @@ import purchaseOrdersAndDeliveryNotesRouter from "./purchaseOrdersAndDeliveryNot
 import inventoryRouter from "./inventory";
 import costCentersRouter from "./costCenters";
 import fixedAssetsRouter from "./fixedAssets";
+import payrollRouter from "./payroll";
 import accountingRouter from "./accounting";
 import accountingPeriodsRouter from './accountingPeriods';
 import reportsRouter from "./reports";
@@ -52,6 +53,7 @@ router.use(purchaseOrdersAndDeliveryNotesRouter);
 router.use(inventoryRouter);
 router.use(costCentersRouter);
 router.use(fixedAssetsRouter);
+router.use(payrollRouter);
 router.use(accountingRouter);
 router.use(accountingPeriodsRouter);
 router.use(bankingRouter);

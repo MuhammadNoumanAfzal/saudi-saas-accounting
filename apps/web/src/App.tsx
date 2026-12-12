@@ -71,6 +71,9 @@ const InventoryStockPage = lazy(() => import('./pages/inventory-stock').then((m)
 const InventoryMovementsPage = lazy(() => import('./pages/inventory-movements').then((m) => ({ default: m.InventoryMovementsPage })));
 const CostCentersPage = lazy(() => import('./pages/cost-centers').then((m) => ({ default: m.CostCentersPage })));
 const FixedAssetsPage = lazy(() => import('./pages/fixed-assets').then((m) => ({ default: m.FixedAssetsPage })));
+const PayrollEmployeesPage = lazy(() => import('./pages/payroll-employees').then((m) => ({ default: m.PayrollEmployeesPage })));
+const PayrollRunsPage = lazy(() => import('./pages/payroll-runs').then((m) => ({ default: m.PayrollRunsPage })));
+const PayrollClaimsPage = lazy(() => import('./pages/payroll-claims').then((m) => ({ default: m.PayrollClaimsPage })));
 const ProjectProfitabilityPage = lazy(() => import('./pages/project-profitability').then((m) => ({ default: m.ProjectProfitabilityPage })));
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -943,6 +946,30 @@ export default function App() {
                   <AuthGuard>
                     <ModuleGuard moduleKey="accounting">
                       <FixedAssetsPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/payroll/employees">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <PayrollEmployeesPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/payroll/runs">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <PayrollRunsPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/payroll/claims">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <PayrollClaimsPage />
                     </ModuleGuard>
                   </AuthGuard>
                 </Route>

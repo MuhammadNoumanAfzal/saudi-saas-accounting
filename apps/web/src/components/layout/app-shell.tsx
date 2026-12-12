@@ -32,7 +32,7 @@ function moduleForPath(href: string): string | null {
   if (href.startsWith('/finance/customers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices') || href.startsWith('/finance/delivery-notes')) return 'sales';
   if (href.startsWith('/finance/suppliers') || href.startsWith('/finance/purchase-orders') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses')) return 'purchases';
   if (href.startsWith('/finance/items') || href.startsWith('/inventory')) return 'catalog';
-  if (href.startsWith('/accounting')) return 'accounting';
+  if (href.startsWith('/accounting') || href.startsWith('/payroll')) return 'accounting';
   if (href.startsWith('/reports')) return 'reports';
   if (href.startsWith('/settings/zatca')) return 'zatca';
   if (href.startsWith('/settings/users')) return 'users';
@@ -273,6 +273,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { href: '/reports/supplier-statement', label: t('Supplier Statement', 'كشف المورد') },
         { href: '/reports/project-profitability', label: t('Project Profitability', 'ربحية المشاريع') },
       ]
+    },
+    {
+      key: 'payroll',
+      label: t('Payroll', 'الرواتب'),
+      icon: Users,
+      children: [
+        { href: '/payroll/employees', label: t('Employees', 'الموظفون') },
+        { href: '/payroll/runs', label: t('Payroll Runs', 'مسيرات الرواتب') },
+        { href: '/payroll/claims', label: t('Expense Claims', 'مطالبات الموظفين') },
+      ],
     },
   ];
 
