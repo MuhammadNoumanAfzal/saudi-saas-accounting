@@ -43,7 +43,9 @@ export function PartyProfile({ role, id }: { role: 'customer' | 'supplier'; id: 
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization?.id || '';
   
-  const [editOpen, setEditOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('edit') === '1'
+  );
   const [showBalanceExplainer, setShowBalanceExplainer] = useState(true);
 
   const isCustomer = role === 'customer';

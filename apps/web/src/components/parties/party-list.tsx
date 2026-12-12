@@ -453,7 +453,7 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
                         <td className="px-5 py-4 text-center" onClick={e => e.stopPropagation()}>
                           <RowActions
                             onView={() => setLocation(`/finance/${role}s/${item.id}`)}
-                            onEdit={() => setLocation(`/finance/${role}s/${item.id}`)}
+                            onEdit={() => setLocation(`/finance/${role}s/${item.id}?edit=1`)}
                             onDelete={() => handleDeleteParty(item.id, item.displayName)}
                             viewLabel={t('View Details', 'عرض التفاصيل')}
                             editLabel={t('Edit Profile', 'تعديل الملف')}
