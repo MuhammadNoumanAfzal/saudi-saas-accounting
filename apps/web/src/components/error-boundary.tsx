@@ -96,9 +96,30 @@ export class ErrorBoundary extends Component<
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo): void {
+    const err = toError(error);
+    const msg = err.message || '';
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('Loading chunk') ||
+      err.name === 'ChunkLoadError';
+
+    if (isChunkError && typeof window !== 'undefined') {
+      try {
+        const lastReload = Number(sessionStorage.getItem('kb_chunk_reload_at') || '0');
+        if (Date.now() - lastReload > 15000) {
+          sessionStorage.setItem('kb_chunk_reload_at', String(Date.now()));
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+
     console.error(
       'ErrorBoundary caught an error:',
-      toError(error),
+      err,
       info.componentStack,
     );
   }
