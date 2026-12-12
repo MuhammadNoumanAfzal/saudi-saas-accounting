@@ -329,15 +329,15 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                         step="0.01"
                         min="0"
                         placeholder="0.00"
-                        value={line.debit || ''}
+                        value={line.debit === 0 || line.debit === '0' ? '' : line.debit}
                         onChange={(e) => {
                           const copy = [...lines];
-                          const val = e.target.value || '0';
+                          const val = e.target.value.replace(/^0+(?=\d)/, '');
                           copy[idx].debit = val;
-                          if (Number(val) > 0) copy[idx].credit = 0;
+                          if (Number(val) > 0) copy[idx].credit = '';
                           setLines(copy);
                         }}
-                        className="w-full py-2 px-2.5 text-xs font-mono font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-emerald-600 dark:text-emerald-400 focus:ring-2 focus:ring-emerald-500/20"
+                        className="w-full py-2 px-2.5 text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-emerald-600 dark:text-emerald-400 focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
 
@@ -350,12 +350,12 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                         step="0.01"
                         min="0"
                         placeholder="0.00"
-                        value={line.credit || ''}
+                        value={line.credit === 0 || line.credit === '0' ? '' : line.credit}
                         onChange={(e) => {
                           const copy = [...lines];
-                          const val = e.target.value || '0';
+                          const val = e.target.value.replace(/^0+(?=\d)/, '');
                           copy[idx].credit = val;
-                          if (Number(val) > 0) copy[idx].debit = 0;
+                          if (Number(val) > 0) copy[idx].debit = '';
                           setLines(copy);
                         }}
                         className="w-full py-2 px-2.5 text-xs font-mono font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-indigo-600 dark:text-indigo-400 focus:ring-2 focus:ring-indigo-500/20"
