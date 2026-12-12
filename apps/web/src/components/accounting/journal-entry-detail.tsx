@@ -58,63 +58,66 @@ export function JournalEntryDetail({ entryId }: JournalEntryDetailProps) {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
-      {entry.sourceDocumentType==='MANUAL_JOURNAL'&&entry.status==='DRAFT'&&['owner','admin','accountant'].includes(member?.role||'')&&<div className="print:hidden"><JournalDraftEditor org={orgId} branch={branch} entry={entry} onSaved={()=>void refetch()}/></div>}
-      {entry.sourceDocumentType==='MANUAL_JOURNAL'&&entry.status==='POSTED'&&['owner','admin','accountant'].includes(member?.role||'')&&<div className="print:hidden"><JournalReversal org={orgId} branch={branch} entry={entry}/></div>}
-      {['MANUAL_JOURNAL','MANUAL_JOURNAL_REVERSAL'].includes(entry.sourceDocumentType)&&<DocumentApproval org={orgId} kind="JOURNAL" id={effectiveId} onPosted={()=>void refetch()}/>}
+    <div className="space-y-5 max-w-6xl mx-auto pb-12 fade-up">
       {/* Printable Document Header - Visible when printing */}
       <div className="hidden print:block mb-8 pb-6 border-b-2 border-slate-900">
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">شركة نعمان للتجارة والتقنية</h1>
-            <p className="text-sm font-semibold text-slate-700">Nouman Trading & Technology Co.</p>
-            <p className="text-xs text-slate-600 mt-1">الرياض، المملكة العربية السعودية | King Fahd Road, Riyadh</p>
-            <div className="text-xs text-slate-600 mt-0.5 flex gap-4">
-              <span><strong>سجل تجاري:</strong> 1010889922</span>
-              <span><strong>الرقم الضريبي:</strong> 310998877600003</span>
-            </div>
+            <h1 className="text-2xl font-bold text-slate-900">KB Daftar</h1>
+            <p className="text-xs text-slate-600 mt-1">Kingdom of Saudi Arabia</p>
           </div>
           <div className="text-right rtl:text-left">
             <div className="inline-block px-3 py-1 bg-emerald-100 text-emerald-900 font-bold rounded text-xs mb-1">
-              سند قيد متوازن 100% (Balanced JV)
+              Balanced Journal Voucher
             </div>
             <h2 className="text-xl font-bold text-slate-900">سند قيد محاسبي مزدوج</h2>
-            <p className="text-xs font-mono font-bold text-indigo-700">{entry.entryNumber}</p>
+            <p className="text-xs font-bold text-emerald-700">{entry.entryNumber}</p>
           </div>
         </div>
       </div>
 
-      {/* Screen Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden bg-card/70 backdrop-blur-md p-4 rounded-2xl border border-border shadow-xs">
+      {/* Unified Clean Top Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden bg-card p-4 rounded-2xl border border-border shadow-xs">
         <div className="flex items-center gap-3">
           <Button
-            variant="secondary"
+            variant="outline"
+            size="sm"
             onClick={() => setLocation('/accounting/journal-entries')}
-            className="gap-2 text-xs py-2 px-3 font-semibold cursor-pointer"
+            className="h-9 gap-1.5 text-xs px-3 rounded-xl font-semibold cursor-pointer"
           >
-            {isRtl ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
-            <span>{t('Back to Entries', 'العودة للقيود')}</span>
+            {isRtl ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
+            <span>{t('Back', 'رجوع')}</span>
           </Button>
-          <span className="text-muted-foreground/40 font-light">|</span>
+          <span className="text-muted-foreground/30">|</span>
           <div className="flex items-center gap-2">
-            <FileSpreadsheet size={18} className="text-primary" />
-            <span className="font-mono font-bold text-foreground text-sm">{entry.entryNumber}</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <FileSpreadsheet size={17} className="text-primary" />
+            <span className="font-bold text-foreground text-sm">{entry.entryNumber}</span>
+            <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3" />
               <span>{entry.status}</span>
             </span>
           </div>
         </div>
 
-        <Button
-          onClick={() => window.print()}
-          variant="secondary"
-          className="text-xs py-2 px-4 gap-1.5 font-semibold cursor-pointer hover:bg-primary/10 hover:text-primary transition-colors"
-        >
-          <Printer className="w-4 h-4" />
-          <span>{isRtl ? 'طباعة سند القيد (Print)' : 'Print Voucher'}</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          {entry.sourceDocumentType==='MANUAL_JOURNAL'&&entry.status==='POSTED'&&['owner','admin','accountant'].includes(member?.role||'')&&(
+            <JournalReversal org={orgId} branch={branch} entry={entry}/>
+          )}
+          <Button
+            onClick={() => window.print()}
+            variant="outline"
+            size="sm"
+            className="h-9 text-xs px-3.5 rounded-xl gap-1.5 font-semibold cursor-pointer hover:bg-primary/10 hover:text-primary transition-colors"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>{isRtl ? 'طباعة' : 'Print'}</span>
+          </Button>
+        </div>
       </div>
+
+      {entry.sourceDocumentType==='MANUAL_JOURNAL'&&entry.status==='DRAFT'&&['owner','admin','accountant'].includes(member?.role||'')&&(
+        <div className="print:hidden"><JournalDraftEditor org={orgId} branch={branch} entry={entry} onSaved={()=>void refetch()}/></div>
+      )}
 
       {/* Main Voucher Display Layout */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-xs space-y-8 print:border-none print:shadow-none print:p-0">
