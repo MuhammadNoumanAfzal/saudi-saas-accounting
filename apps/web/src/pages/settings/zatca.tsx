@@ -318,6 +318,36 @@ export function ZatcaSettings() {
           </div>
         </div>
 
+        {/* Dynamic Environment & Setup Instruction Banner */}
+        <div className="rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 text-xs space-y-1.5">
+          <div className="font-bold text-foreground flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              {envMode === 'production'
+                ? t('Production Mode (Live ZATCA Tax Reporting)', 'وضع الإنتاج (الربط الفعلي مع هيئة الزكاة)')
+                : envMode === 'simulation'
+                ? t('Simulation Mode (ZATCA Pre-Production Testing)', 'وضع المحاكاة (بيئة اختبار ما قبل الإنتاج)')
+                : t('Sandbox Mode (Developer Test Environment)', 'وضع التجربة (بيئة المطورين للاختبار)')}
+            </span>
+          </div>
+          <p className="text-muted-foreground leading-relaxed pl-6">
+            {envMode === 'production'
+              ? t(
+                  '1. Sign in to the official ZATCA Fatoora Portal (fatoora.zatca.gov.sa) → 2. Click "Onboard New Solution Unit / Device" to generate a 6-digit OTP → 3. Enter the OTP below and click Connect, then click Activate E-Invoicing.',
+                  '1. سجّل الدخول إلى بوابة فاتورة (fatoora.zatca.gov.sa) ← 2. اختر "ربط وحدة حلول جديدة" لإنشاء رمز OTP من 6 أرقام ← 3. أدخل الرمز أدناه واضغط ربط، ثم تفعيل الفوترة.',
+                )
+              : envMode === 'simulation'
+              ? t(
+                  'Test real ZATCA Phase 2 clearance using your company VAT without affecting live tax filings. Generate a Simulation OTP from the ZATCA Fatoora Simulation Portal and enter it below.',
+                  'اختبر الربط الفعلي للمرحلة الثانية باستخدام الرقم الضريبي لمنشأتك دون التأثير على الإقرارات الفعلية عبر رمز OTP من بوابة المحاكاة.',
+                )
+              : t(
+                  'Public ZATCA developer sandbox for quick connectivity tests. Use the public test OTP 123345 in Step 1 to issue a test certificate.',
+                  'بيئة تجريبية للمطورين للتحقق السريع من الربط. استخدم رمز الاختبار 123345 في الخطوة 1.',
+                )}
+          </p>
+        </div>
+
         {/* Step 1: Fatoora OTP */}
         <form onSubmit={handleOnboard} className="space-y-4">
           <div className="flex items-center gap-2.5">
