@@ -1,28 +1,166 @@
-import {useState,useEffect} from 'react';
-import {useGetCustomer,getGetCustomerQueryKey,type Quotation} from '@workspace/api-client-react';
-import {Button,useTranslation} from '@/lib/utils';
-import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
-import {Mail,Printer,Send} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useGetCustomer, getGetCustomerQueryKey, type Quotation } from '@workspace/api-client-react';
+import { Button, useTranslation } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Mail, Printer, Send, MessageCircle } from 'lucide-react';
 
-export function QuotationShare({org,quotation,busy,onMarkSent}:{org:string;quotation:Quotation;busy:boolean;onMarkSent:()=>Promise<void>}){
- const {t}=useTranslation();
- const [open,setOpen]=useState(false),[recipient,setRecipient]=useState(''),[edited,setEdited]=useState(false),[composed,setComposed]=useState(false);
- const customer=useGetCustomer(org,quotation.customerId,{query:{queryKey:getGetCustomerQueryKey(org,quotation.customerId),enabled:open&&!!org,staleTime:0}});
- useEffect(()=>{if(open&&!edited)setRecipient(customer.data?.primaryEmail||'');},[open,edited,customer.data?.primaryEmail]);
- const subject=`Quotation ${quotation.quotationNumber}`;
- const message=[`Hello ${quotation.customerName||'Customer'},`,'',`Please find quotation ${quotation.quotationNumber} below.`,
-  ...(quotation.items||[]).map(item=>`${item.description} | Qty: ${item.quantity} | Unit price: ${item.unitPrice} ${quotation.currency}`),
-  '',`Total: ${quotation.totalAmount} ${quotation.currency}`,'Please see the attached quotation PDF for full pricing and terms.'].join('\n');
- return <><Button variant="primary" className="gap-2" onClick={()=>{setEdited(false);setComposed(false);setOpen(true);}}><Send size={16}/>{t('Share quotation','مشاركة عرض السعر')}</Button>
-  <Dialog open={open} onOpenChange={value=>{if(!busy)setOpen(value);}}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>{t('Send quotation to customer','إرسال عرض السعر إلى العميل')}</DialogTitle><DialogDescription>{t('Open an email draft addressed to your customer. Attach the PDF and send it from your email app.','افتح مسودة بريد للعميل، وأرفق ملف PDF ثم أرسلها من تطبيق البريد.')}</DialogDescription></DialogHeader>
-   <form className="space-y-4" onSubmit={e=>{e.preventDefault();window.location.href=`mailto:${encodeURIComponent(recipient.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;setComposed(true);}}>
-    <label className="block space-y-2 text-sm font-medium"><span>{t('Customer email','بريد العميل')}</span><input autoFocus type="email" required maxLength={254} className="field w-full" value={recipient} onChange={e=>{setEdited(true);setRecipient(e.target.value);}} placeholder="customer@example.com"/></label>
-    {customer.isError&&<p role="alert" className="text-sm text-destructive">{t('Customer email could not be loaded. Enter the recipient email above.','تعذر تحميل البريد. أدخل بريد المستلم أعلاه.')}</p>}
-    <p className="text-xs text-muted-foreground">{t('Save the PDF first. Opening an email draft does not send it or change the quotation status.','احفظ PDF أولاً. فتح المسودة لا يرسل البريد ولا يغير حالة العرض.')}</p>
-    {composed&&<p role="status" className="rounded-lg bg-muted p-3 text-sm">{t('Your configured email app should open. After sending, mark the quotation as sent below.','سيفتح تطبيق البريد المهيأ. بعد الإرسال، حدّث حالة العرض أدناه.')}</p>}
-    <div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" className="gap-2" onClick={()=>{setOpen(false);setTimeout(()=>window.print(),200);}}><Printer size={15}/>{t('Print / Save PDF','طباعة / حفظ PDF')}</Button><Button type="submit" className="gap-2" disabled={busy}><Mail size={15}/>{t('Open email draft','فتح مسودة البريد')}</Button></div>
-   </form>
-   {quotation.status==='DRAFT'&&<div className="border-t border-border pt-4"><p className="mb-2 text-xs text-muted-foreground">{t('Already shared by email or another channel?','هل أرسلت العرض بالفعل بالبريد أو بطريقة أخرى؟')}</p><Button variant="secondary" disabled={busy} onClick={()=>void onMarkSent()}>{busy?t('Updating…','جارٍ التحديث…'):t('Mark as sent','تحديد كمرسل')}</Button></div>}
-  </DialogContent></Dialog>
- </>;
+export function QuotationShare({
+  org,
+  quotation,
+  busy,
+  onMarkSent,
+}: {
+  org: string;
+  quotation: Quotation;
+  busy: boolean;
+  onMarkSent: () => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [recipient, setRecipient] = useState('');
+  const [phone, setPhone] = useState('');
+  const [edited, setEdited] = useState(false);
+  const customer = useGetCustomer(org, quotation.customerId, {
+    query: { queryKey: getGetCustomerQueryKey(org, quotation.customerId), enabled: open && !!org, staleTime: 0 },
+  });
+
+  useEffect(() => {
+    if (open && !edited) {
+      setRecipient(customer.data?.primaryEmail || '');
+      setPhone(customer.data?.primaryPhone || '');
+    }
+  }, [open, edited, customer.data?.primaryEmail, customer.data?.primaryPhone]);
+
+  const subject = `Quotation ${quotation.quotationNumber}`;
+  const message = [
+    `Hello ${quotation.customerName || 'Customer'},`,
+    '',
+    `Please find quotation ${quotation.quotationNumber} below:`,
+    ...(quotation.items || []).map(
+      (item) => `• ${item.description} | Qty: ${item.quantity} | ${item.unitPrice} ${quotation.currency}`,
+    ),
+    '',
+    `Total: ${quotation.totalAmount} ${quotation.currency}`,
+    'Thank you for your business!',
+  ].join('\n');
+
+  const openGmail = () => {
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipient.trim())}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const openWhatsApp = () => {
+    const digits = phone.replace(/[^\d]/g, '');
+    const normalized = digits.startsWith('05') ? `966${digits.slice(1)}` : digits;
+    const url = normalized
+      ? `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`
+      : `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <>
+      <Button
+        variant="primary"
+        className="gap-2 cursor-pointer"
+        onClick={() => {
+          setEdited(false);
+          setOpen(true);
+        }}
+      >
+        <Send size={16} />
+        {t('Share quotation', 'مشاركة عرض السعر')}
+      </Button>
+
+      <Dialog open={open} onOpenChange={(value) => { if (!busy) setOpen(value); }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t('Share Quotation', 'مشاركة عرض السعر')}</DialogTitle>
+            <DialogDescription>
+              {t('Share directly via WhatsApp or Gmail, or save as PDF.', 'شارك عبر واتساب أو البريد الإلكتروني، أو احفظه بصيغة PDF.')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1.5 text-xs font-semibold text-foreground">
+                <span>{t('Customer Email', 'بريد العميل')}</span>
+                <input
+                  type="email"
+                  maxLength={254}
+                  className="field w-full h-9 text-xs"
+                  value={recipient}
+                  onChange={(e) => { setEdited(true); setRecipient(e.target.value); }}
+                  placeholder="customer@example.com"
+                />
+              </label>
+
+              <label className="block space-y-1.5 text-xs font-semibold text-foreground">
+                <span>{t('WhatsApp / Phone', 'رقم الواتساب')}</span>
+                <input
+                  type="text"
+                  maxLength={30}
+                  className="field w-full h-9 text-xs"
+                  value={phone}
+                  onChange={(e) => { setEdited(true); setPhone(e.target.value); }}
+                  placeholder="+966 5X XXX XXXX"
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                className="gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white cursor-pointer"
+                onClick={openWhatsApp}
+              >
+                <MessageCircle size={15} />
+                {t('Send via WhatsApp', 'إرسال عبر واتساب')}
+              </Button>
+
+              <Button
+                type="button"
+                variant="primary"
+                className="gap-2 cursor-pointer"
+                disabled={busy}
+                onClick={openGmail}
+              >
+                <Mail size={15} />
+                {t('Send via Gmail', 'إرسال عبر Gmail')}
+              </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                className="gap-2 cursor-pointer"
+                onClick={() => {
+                  setOpen(false);
+                  setTimeout(() => window.print(), 200);
+                }}
+              >
+                <Printer size={15} />
+                {t('Print / PDF', 'طباعة / PDF')}
+              </Button>
+            </div>
+          </div>
+
+          {quotation.status === 'DRAFT' && (
+            <div className="border-t border-border pt-4 flex items-center justify-between gap-3">
+              <p className="text-xs text-muted-foreground">
+                {t('Mark quotation as sent to customer?', 'تحديد عرض السعر كمرسل للعميل؟')}
+              </p>
+              <Button
+                variant="secondary"
+                disabled={busy}
+                className="cursor-pointer"
+                onClick={() => void onMarkSent()}
+              >
+                {busy ? t('Updating…', 'جارٍ التحديث…') : t('Mark as sent', 'تحديد كمرسل')}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }
