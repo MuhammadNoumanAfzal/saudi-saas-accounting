@@ -285,34 +285,34 @@ export function BankingPage() {
       <Sheet open={formOpen} onOpenChange={value=>{if(!saving)setFormOpen(value);}}><SheetContent className="w-full overflow-y-auto bg-card p-6 sm:max-w-md"><SheetHeader className="mb-6 border-b border-border pb-4"><SheetTitle>{form.id?'Edit bank / cash account':'New bank / cash account'}</SheetTitle><SheetDescription>Set the account name, ledger code and currency used for payments.</SheetDescription></SheetHeader>
         <form onSubmit={submitAccount} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <label className="block sm:col-span-1 text-xs font-bold text-muted-foreground uppercase">Code
-            <input value={form.accountCode} onChange={(event) => setForm({ ...form, accountCode: event.target.value })} disabled={Boolean(form.id)} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-mono disabled:opacity-60" placeholder="10201" />
+            <input value={form.accountCode} onChange={(event) => setForm({ ...form, accountCode: event.target.value })} disabled={Boolean(form.id)} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-semibold text-foreground placeholder:text-muted-foreground/60 disabled:opacity-60" placeholder="10201" />
           </label>
           <label className="block sm:col-span-2 text-xs font-bold text-muted-foreground uppercase">Name
-            <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3" placeholder="Riyadh Bank Current Account" />
+            <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-semibold text-foreground placeholder:text-muted-foreground/60" placeholder="Riyadh Bank Current Account" />
           </label>
           <label className="block text-xs font-bold text-muted-foreground uppercase">Type
-            <Select value={form.accountType} onValueChange={value=>setForm({...form,accountType:value as 'BANK'|'CASH'})}><SelectTrigger aria-label="Account type" className="mt-1 h-10 rounded-xl"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="BANK">Bank</SelectItem><SelectItem value="CASH">Cash</SelectItem></SelectContent></Select>
+            <Select value={form.accountType} onValueChange={value=>setForm({...form,accountType:value as 'BANK'|'CASH'})}><SelectTrigger aria-label="Account type" className="mt-1 h-10 rounded-xl text-foreground font-semibold"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="BANK">Bank</SelectItem><SelectItem value="CASH">Cash</SelectItem></SelectContent></Select>
           </label>
           <label className="block text-xs font-bold text-muted-foreground uppercase">Currency
-            <Select value={form.currency} onValueChange={currency=>setForm({...form,currency})}><SelectTrigger aria-label="Account currency" className="mt-1 h-10 rounded-xl"><SelectValue/></SelectTrigger><SelectContent>{['SAR','USD','EUR','GBP','AED'].map(currency=><SelectItem key={currency} value={currency}>{currency}</SelectItem>)}</SelectContent></Select>
+            <Select value={form.currency} onValueChange={currency=>setForm({...form,currency})}><SelectTrigger aria-label="Account currency" className="mt-1 h-10 rounded-xl text-foreground font-semibold"><SelectValue/></SelectTrigger><SelectContent>{['SAR','USD','EUR','GBP','AED'].map(currency=><SelectItem key={currency} value={currency}>{currency}</SelectItem>)}</SelectContent></Select>
           </label>
           <label className="block text-xs font-bold text-muted-foreground uppercase">Bank
-            <input value={form.bankName} onChange={(event) => setForm({ ...form, bankName: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3" />
+            <input value={form.bankName} onChange={(event) => setForm({ ...form, bankName: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-semibold text-foreground placeholder:text-muted-foreground/60" />
           </label>
           <div className="order-last flex justify-end gap-2 border-t border-border pt-4 sm:col-span-2">
             <Button type="submit" disabled={saving} className="h-10 px-4 rounded-xl cursor-pointer disabled:cursor-not-allowed">{saving ? 'Saving...' : 'Save'}</Button>
             <Button type="button" variant="secondary" disabled={saving} onClick={() => setFormOpen(false)} className="h-10 px-4 rounded-xl cursor-pointer">Cancel</Button>
           </div>
           <label className="block sm:col-span-2 text-xs font-bold text-muted-foreground uppercase">IBAN
-            <input value={form.iban} onChange={(event) => setForm({ ...form, iban: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-mono" />
+            <input value={form.iban} onChange={(event) => setForm({ ...form, iban: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-semibold text-foreground placeholder:text-muted-foreground/60" />
           </label>
           <label className="block sm:col-span-2 text-xs font-bold text-muted-foreground uppercase">Account Number
-            <input value={form.accountNumber} onChange={(event) => setForm({ ...form, accountNumber: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-mono" />
+            <input value={form.accountNumber} onChange={(event) => setForm({ ...form, accountNumber: event.target.value })} className="mt-1 w-full h-10 rounded-xl border border-border bg-background px-3 font-semibold text-foreground placeholder:text-muted-foreground/60" />
           </label>
         </form>
       </SheetContent></Sheet>
 
-      <div className={`grid grid-cols-1 md:grid-cols-2 ${accounts.length >= 3 ? 'lg:grid-cols-3' : ''} gap-4`}>
+      <div className={`grid grid-cols-1 md:grid-cols-2 ${accounts.length >= 3 ? 'lg:grid-cols-3' : ''} gap-4 ${accounts.length > 6 ? 'max-h-[300px] overflow-y-auto pr-1' : ''}`}>
         {accounts.map((account) => (
           <button key={account.id} type="button" onClick={() => selectAccount(account)} className={`text-left rounded-2xl border p-5 shadow-xs transition-all cursor-pointer hover:border-primary/50 ${selectedAccount?.id === account.id ? 'border-primary bg-primary/5 ring-1 ring-primary/20' : 'border-border/80 bg-card'}`}>
             <div className="flex items-center justify-between gap-3">
