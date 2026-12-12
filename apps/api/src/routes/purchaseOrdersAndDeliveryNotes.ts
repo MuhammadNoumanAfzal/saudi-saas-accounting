@@ -289,16 +289,16 @@ router.post("/organizations/:organizationId/purchase-orders/:id/convert-to-bill"
     );
 
     const { rows: billCountRows } = await pool.query(
-      `SELECT COUNT(*)::int AS cnt FROM bills WHERE organization_id = $1`,
+      `SELECT COUNT(*)::int AS cnt FROM purchase_bills WHERE organization_id = $1`,
       [orgId]
     );
     const billNumber = `BILL-${String((billCountRows[0]?.cnt || 0) + 1).padStart(5, "0")}`;
 
     const { rows: billRows } = await pool.query(
-      `INSERT INTO bills (
+      `INSERT INTO purchase_bills (
         organization_id, branch_id, bill_number, supplier_id, supplier_name,
-        bill_date, due_date, status, subtotal, tax_total, total_amount, paid_amount, balance_due, notes
-      ) VALUES ($1,$2,$3,$4,$5,NOW(),NOW() + INTERVAL '30 days','DRAFT',$6,$7,$8,0,$8,$9)
+        bill_date, due_date, currency, subtotal, discount_amount, tax_amount, total_amount, status, notes
+      ) VALUES ($1,$2,$3,$4,$5,NOW(),NOW() + INTERVAL '30 days','SAR',$6,0,$7,$8,'DRAFT',$9)
       RETURNING id, bill_number AS "billNumber"`,
       [
         orgId,
@@ -314,11 +314,13 @@ router.post("/organizations/:organizationId/purchase-orders/:id/convert-to-bill"
     );
     const bill = billRows[0];
 
-    for (const it of poItems) {
+    for (let idx = 0; idx < poItems.length; idx++) {
+      const it = poItems[idx];
       await pool.query(
-        `INSERT INTO bill_items (
-          bill_id, item_id, description, quantity, unit_price, tax_rate, tax_amount, total
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        `INSERT INTO purchase_bill_items (
+          bill_id, catalog_item_id, description, quantity, unit_price, discount_amount,
+          tax_category, tax_rate, tax_amount, line_total, sort_order
+        ) VALUES ($1,$2,$3,$4,$5,0,'STANDARD',$6,$7,$8,$9)`,
         [
           bill.id,
           it.item_id || null,
@@ -328,6 +330,7 @@ router.post("/organizations/:organizationId/purchase-orders/:id/convert-to-bill"
           it.tax_rate,
           it.tax_amount,
           it.line_total,
+          idx,
         ]
       );
     }
