@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
@@ -10,60 +10,60 @@ import { CustomSignInForm, CustomSignUpForm, CustomForgotPasswordForm } from './
 import { showAlert } from './lib/alerts';
 
 import { AppShell } from './components/layout/app-shell';
-import { Onboarding } from './pages/onboarding';
-import { FinanceOverview } from './pages/finance';
-import { NexusHome } from './pages/nexus-home';
-import { ModulesSettings } from './pages/settings/modules';
-import { PlatformAdminPage } from './pages/platform-admin';
-import { WorkspaceEntry } from './components/workspace-entry';
-import { OrganizationProfile } from './pages/settings/organization-profile';
-import { UsersSettings } from './pages/settings/users';
-import { AppearanceSettings } from './pages/settings/appearance';
-import { SecuritySettings } from './pages/settings/security';
-import { BranchesSettings } from './pages/settings/branches';
-import { ZatcaSettings } from './pages/settings/zatca';
-import { ZatcaBulkPage } from './pages/settings/zatca-bulk';
-import { LanguageSettings } from './pages/settings/language';
 import { PublicHome } from './pages/public-home';
-import { AboutPage } from './pages/about';
-import { ContactPage } from './pages/contact';
-import { PricingPage } from './pages/pricing';
-import { SecurityPage } from './pages/security';
-import { ZatcaGuidePage } from './pages/zatca-guide';
-import { QaTrackerPage } from './pages/qa-tracker';
-import NotFound from '@/pages/not-found';
 import { ErrorBoundary } from '@/components/error-boundary';
 
 import './index.css';
 
-import { Customers } from './pages/customers';
-import { CustomerDetail } from './pages/customer-detail';
-import { Suppliers } from './pages/suppliers';
-import { SupplierDetail } from './pages/supplier-detail';
-import { CatalogItems } from './pages/catalog-items';
-import { CatalogItemDetail } from './pages/catalog-item-detail';
-import { QuotationsPage } from './pages/quotations';
-import { QuotationDetailPage } from './pages/quotation-detail';
-import { InvoicesPage } from './pages/invoices';
-import { InvoiceDetailPage } from './pages/invoice-detail';
-import { BillsPage } from './pages/bills';
-import { BillDetailPage } from './pages/bill-detail';
-import { ExpensesPage } from './pages/expenses';
-import { ChartOfAccountsPage } from './pages/chart-of-accounts';
-import { JournalEntriesPage } from './pages/journal-entries';
-import { JournalEntryDetailPage } from './pages/journal-entry-detail';
-import { ApprovalsPage } from './pages/approvals';
-import { AccountingPeriodsPage } from './pages/accounting-periods';
-import { TrialBalancePage } from './pages/trial-balance-page';
-import { ReportsPage } from './pages/reports-page';
-import { ProfitLossPage } from './pages/profit-loss-page';
-import { BalanceSheetPage } from './pages/balance-sheet-page';
-import { VatReturnPage } from './pages/vat-return-page';
-import { AccountLedgerPage } from './pages/account-ledger-page';
-import { CustomerStatementPage } from './pages/customer-statement-page';
-import { SupplierStatementPage } from './pages/supplier-statement-page';
-import { BankingPage } from './pages/banking';
-import { RecurringInvoicesPage } from './pages/recurring-invoices';
+// Lazy-loaded route pages for optimal code-splitting & fast initial load
+const Onboarding = lazy(() => import('./pages/onboarding').then((m) => ({ default: m.Onboarding })));
+const FinanceOverview = lazy(() => import('./pages/finance').then((m) => ({ default: m.FinanceOverview })));
+const NexusHome = lazy(() => import('./pages/nexus-home').then((m) => ({ default: m.NexusHome })));
+const ModulesSettings = lazy(() => import('./pages/settings/modules').then((m) => ({ default: m.ModulesSettings })));
+const PlatformAdminPage = lazy(() => import('./pages/platform-admin').then((m) => ({ default: m.PlatformAdminPage })));
+const WorkspaceEntry = lazy(() => import('./components/workspace-entry').then((m) => ({ default: m.WorkspaceEntry })));
+const OrganizationProfile = lazy(() => import('./pages/settings/organization-profile').then((m) => ({ default: m.OrganizationProfile })));
+const UsersSettings = lazy(() => import('./pages/settings/users').then((m) => ({ default: m.UsersSettings })));
+const AppearanceSettings = lazy(() => import('./pages/settings/appearance').then((m) => ({ default: m.AppearanceSettings })));
+const SecuritySettings = lazy(() => import('./pages/settings/security').then((m) => ({ default: m.SecuritySettings })));
+const BranchesSettings = lazy(() => import('./pages/settings/branches').then((m) => ({ default: m.BranchesSettings })));
+const ZatcaSettings = lazy(() => import('./pages/settings/zatca').then((m) => ({ default: m.ZatcaSettings })));
+const ZatcaBulkPage = lazy(() => import('./pages/settings/zatca-bulk').then((m) => ({ default: m.ZatcaBulkPage })));
+const LanguageSettings = lazy(() => import('./pages/settings/language').then((m) => ({ default: m.LanguageSettings })));
+const AboutPage = lazy(() => import('./pages/about').then((m) => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('./pages/contact').then((m) => ({ default: m.ContactPage })));
+const SecurityPage = lazy(() => import('./pages/security').then((m) => ({ default: m.SecurityPage })));
+const ZatcaGuidePage = lazy(() => import('./pages/zatca-guide').then((m) => ({ default: m.ZatcaGuidePage })));
+const QaTrackerPage = lazy(() => import('./pages/qa-tracker').then((m) => ({ default: m.QaTrackerPage })));
+
+const Customers = lazy(() => import('./pages/customers').then((m) => ({ default: m.Customers })));
+const CustomerDetail = lazy(() => import('./pages/customer-detail').then((m) => ({ default: m.CustomerDetail })));
+const Suppliers = lazy(() => import('./pages/suppliers').then((m) => ({ default: m.Suppliers })));
+const SupplierDetail = lazy(() => import('./pages/supplier-detail').then((m) => ({ default: m.SupplierDetail })));
+const CatalogItems = lazy(() => import('./pages/catalog-items').then((m) => ({ default: m.CatalogItems })));
+const CatalogItemDetail = lazy(() => import('./pages/catalog-item-detail').then((m) => ({ default: m.CatalogItemDetail })));
+const QuotationsPage = lazy(() => import('./pages/quotations').then((m) => ({ default: m.QuotationsPage })));
+const QuotationDetailPage = lazy(() => import('./pages/quotation-detail').then((m) => ({ default: m.QuotationDetailPage })));
+const InvoicesPage = lazy(() => import('./pages/invoices').then((m) => ({ default: m.InvoicesPage })));
+const InvoiceDetailPage = lazy(() => import('./pages/invoice-detail').then((m) => ({ default: m.InvoiceDetailPage })));
+const BillsPage = lazy(() => import('./pages/bills').then((m) => ({ default: m.BillsPage })));
+const BillDetailPage = lazy(() => import('./pages/bill-detail').then((m) => ({ default: m.BillDetailPage })));
+const ExpensesPage = lazy(() => import('./pages/expenses').then((m) => ({ default: m.ExpensesPage })));
+const ChartOfAccountsPage = lazy(() => import('./pages/chart-of-accounts').then((m) => ({ default: m.ChartOfAccountsPage })));
+const JournalEntriesPage = lazy(() => import('./pages/journal-entries').then((m) => ({ default: m.JournalEntriesPage })));
+const JournalEntryDetailPage = lazy(() => import('./pages/journal-entry-detail').then((m) => ({ default: m.JournalEntryDetailPage })));
+const ApprovalsPage = lazy(() => import('./pages/approvals').then((m) => ({ default: m.ApprovalsPage })));
+const AccountingPeriodsPage = lazy(() => import('./pages/accounting-periods').then((m) => ({ default: m.AccountingPeriodsPage })));
+const TrialBalancePage = lazy(() => import('./pages/trial-balance-page').then((m) => ({ default: m.TrialBalancePage })));
+const ReportsPage = lazy(() => import('./pages/reports-page').then((m) => ({ default: m.ReportsPage })));
+const ProfitLossPage = lazy(() => import('./pages/profit-loss-page').then((m) => ({ default: m.ProfitLossPage })));
+const BalanceSheetPage = lazy(() => import('./pages/balance-sheet-page').then((m) => ({ default: m.BalanceSheetPage })));
+const VatReturnPage = lazy(() => import('./pages/vat-return-page').then((m) => ({ default: m.VatReturnPage })));
+const AccountLedgerPage = lazy(() => import('./pages/account-ledger-page').then((m) => ({ default: m.AccountLedgerPage })));
+const CustomerStatementPage = lazy(() => import('./pages/customer-statement-page').then((m) => ({ default: m.CustomerStatementPage })));
+const SupplierStatementPage = lazy(() => import('./pages/supplier-statement-page').then((m) => ({ default: m.SupplierStatementPage })));
+const BankingPage = lazy(() => import('./pages/banking').then((m) => ({ default: m.BankingPage })));
+const RecurringInvoicesPage = lazy(() => import('./pages/recurring-invoices').then((m) => ({ default: m.RecurringInvoicesPage })));
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -574,6 +574,7 @@ const clerkAppearance = {
 export default function App() {
   const routes = (
     <QueryClientProvider client={queryClient}>
+      <Suspense fallback={<PlatformLoader fullScreen />}>
       <Switch>
                 <Route path="/admin">
                   <SimpleAuthGuard><PlatformAdminPage /></SimpleAuthGuard>
@@ -891,6 +892,7 @@ export default function App() {
                   </AuthGuard>
                 </Route>
       </Switch>
+      </Suspense>
     </QueryClientProvider>
   );
 
