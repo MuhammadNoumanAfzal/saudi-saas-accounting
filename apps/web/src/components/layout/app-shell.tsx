@@ -29,8 +29,8 @@ const SHOW_TEAM_BRANCH_MODULES = false;
 function moduleForPath(href: string): string | null {
   if(href.startsWith('/finance/recurring-invoices'))return 'sales';
   if (href.startsWith('/accounting/banking')) return 'banking';
-  if (href.startsWith('/finance/customers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices')) return 'sales';
-  if (href.startsWith('/finance/suppliers') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses')) return 'purchases';
+  if (href.startsWith('/finance/customers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices') || href.startsWith('/finance/delivery-notes')) return 'sales';
+  if (href.startsWith('/finance/suppliers') || href.startsWith('/finance/purchase-orders') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses')) return 'purchases';
   if (href.startsWith('/finance/items')) return 'catalog';
   if (href.startsWith('/accounting')) return 'accounting';
   if (href.startsWith('/reports')) return 'reports';
@@ -218,7 +218,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { href: '/finance/customers', label: t('Customers', 'العملاء') },
         { href: '/finance/quotations', label: t('Quotations', 'عروض الأسعار') },
         { href: '/finance/invoices', label: t('Invoices', 'الفواتير') },
-        { href: '/finance/recurring-invoices', label: t('Recurring Invoices', 'Recurring Invoices') },
+        { href: '/finance/delivery-notes', label: t('Delivery Notes', 'سندات التسليم') },
+        { href: '/finance/recurring-invoices', label: t('Recurring Invoices', 'الفواتير الدورية') },
       ]
     },
     {
@@ -227,6 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       icon: ShoppingBag,
       children: [
         { href: '/finance/suppliers', label: t('Suppliers', 'الموردون') },
+        { href: '/finance/purchase-orders', label: t('Purchase Orders', 'أوامر الشراء') },
         { href: '/finance/bills', label: t('Purchase Bills', 'فواتير المشتريات') },
         { href: '/finance/expenses', label: t('Expenses', 'المصروفات') },
       ]

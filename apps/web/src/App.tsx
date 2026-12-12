@@ -64,6 +64,8 @@ const CustomerStatementPage = lazy(() => import('./pages/customer-statement-page
 const SupplierStatementPage = lazy(() => import('./pages/supplier-statement-page').then((m) => ({ default: m.SupplierStatementPage })));
 const BankingPage = lazy(() => import('./pages/banking').then((m) => ({ default: m.BankingPage })));
 const RecurringInvoicesPage = lazy(() => import('./pages/recurring-invoices').then((m) => ({ default: m.RecurringInvoicesPage })));
+const PurchaseOrdersPage = lazy(() => import('./pages/purchase-orders').then((m) => ({ default: m.PurchaseOrdersPage })));
+const DeliveryNotesPage = lazy(() => import('./pages/delivery-notes').then((m) => ({ default: m.DeliveryNotesPage })));
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -871,6 +873,22 @@ export default function App() {
                   <AuthGuard>
                     <ModuleGuard moduleKey="finance">
                       <AccountLedgerPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/finance/purchase-orders">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <PurchaseOrdersPage />
+                    </ModuleGuard>
+                  </AuthGuard>
+                </Route>
+
+                <Route path="/finance/delivery-notes">
+                  <AuthGuard>
+                    <ModuleGuard moduleKey="finance">
+                      <DeliveryNotesPage />
                     </ModuleGuard>
                   </AuthGuard>
                 </Route>
