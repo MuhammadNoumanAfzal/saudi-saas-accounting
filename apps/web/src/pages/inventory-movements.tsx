@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useGetCurrentSession, useListCatalogItems, customFetch } from '@workspace/api-client-react';
 import { useTranslation, cn } from '@/lib/utils';
@@ -7,7 +7,7 @@ import { getErrorMessage } from '@/lib/form-errors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Plus, RefreshCw, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, SlidersHorizontal } from 'lucide-react';
+import { Plus, RefreshCw, Search, Download, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, SlidersHorizontal } from 'lucide-react';
 
 const TYPE_BADGE: Record<string, string> = {
   IN: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -27,6 +27,8 @@ export function InventoryMovementsPage() {
   const [open, setOpen] = useState(() =>
     typeof window !== 'undefined' && window.location.search.includes('new=1')
   );
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('ALL');
   const [busy, setBusy] = useState(false);
   const [movementType, setMovementType] = useState<'IN' | 'OUT' | 'TRANSFER' | 'ADJUSTMENT'>('IN');
   const [warehouseId, setWarehouseId] = useState('');
@@ -53,6 +55,46 @@ export function InventoryMovementsPage() {
     enabled: !!orgId,
     queryFn: () => customFetch(`/api/organizations/${orgId}/inventory/movements`),
   });
+
+  const filteredMovements = useMemo(() => {
+    return movements.filter((m) => {
+      if (typeFilter !== 'ALL' && m.movementType !== typeFilter) return false;
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        return (
+          String(m.itemName || '').toLowerCase().includes(q) ||
+          String(m.warehouseName || '').toLowerCase().includes(q) ||
+          String(m.targetWarehouseName || '').toLowerCase().includes(q) ||
+          String(m.referenceNumber || '').toLowerCase().includes(q) ||
+          String(m.notes || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [movements, search, typeFilter]);
+
+  const handleExportCsv = () => {
+    if (!filteredMovements.length) return;
+    const headers = ['Date', 'Type', 'Item', 'Warehouse', 'Target Warehouse', 'Qty', 'Total Cost (SAR)', 'Reference'];
+    const rows = filteredMovements.map((m) => [
+      `"=""${new Date(m.createdAt).toISOString().split('T')[0]}"""`,
+      `"${m.movementType}"`,
+      `"${String(m.itemName || '').replace(/"/g, '""')}"`,
+      `"${String(m.warehouseName || '').replace(/"/g, '""')}"`,
+      `"${String(m.targetWarehouseName || '').replace(/"/g, '""')}"`,
+      `"${Number(m.quantity)}"`,
+      `"${Number(m.totalCost || 0).toFixed(2)}"`,
+      `"${String(m.referenceNumber || m.notes || '').replace(/"/g, '""')}"`,
+    ]);
+    const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `stock_movements_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,9 +136,12 @@ export function InventoryMovementsPage() {
         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
           {t('Stock Movements', 'حركات المخزون')}
         </h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 rounded-xl">
             <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-9 rounded-xl text-xs gap-1.5">
+            <Download className="w-3.5 h-3.5" /> {t('Export CSV', 'تصدير CSV')}
           </Button>
           <Button onClick={() => setOpen(true)} className="h-9 px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5">
             <Plus className="w-4 h-4" /> {t('Record Movement', 'تسجيل حركة')}
@@ -104,7 +149,29 @@ export function InventoryMovementsPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-3" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('Search by item, warehouse, or reference...', 'ابحث بالصنف أو المستودع أو المرجع...')}
+              className="ps-9 rounded-xl"
+            />
+          </div>
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            className="h-10 px-3 rounded-xl border border-border bg-background text-sm font-medium"
+          >
+            <option value="ALL">{t('All Types', 'جميع الأنواع')}</option>
+            <option value="IN">IN</option>
+            <option value="OUT">OUT</option>
+            <option value="TRANSFER">TRANSFER</option>
+            <option value="ADJUSTMENT">ADJUSTMENT</option>
+          </select>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -119,14 +186,14 @@ export function InventoryMovementsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {movements.length === 0 ? (
+              {filteredMovements.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-muted-foreground">
-                    {t('No stock movements recorded yet.', 'لا توجد حركات مخزون بعد.')}
+                    {t('No stock movements found.', 'لا توجد حركات مخزون مطابقة.')}
                   </td>
                 </tr>
               ) : (
-                movements.map((m) => (
+                filteredMovements.map((m) => (
                   <tr key={m.id} className="hover:bg-muted/30">
                     <td className="py-3 px-3 text-xs text-muted-foreground tabular-nums">
                       {new Date(m.createdAt).toLocaleString()}
