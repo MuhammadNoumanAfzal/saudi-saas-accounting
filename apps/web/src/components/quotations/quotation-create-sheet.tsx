@@ -452,16 +452,16 @@ export function QuotationCreateSheet({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-border/40">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-border/40 items-end">
                     <div>
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                      <label className="block mb-1 text-[10px] font-bold text-muted-foreground uppercase">
                         {t('Quantity', 'الكمية')} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="number"
                         step="0.0001"
                         min="0.0001"
-                        className={`w-full px-2.5 py-1.5 bg-background border ${errors[`item_${idx}_qty`] ? 'border-red-500 bg-red-500/5' : 'border-input'} rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20`}
+                        className={`h-9 w-full px-2.5 bg-background border ${errors[`item_${idx}_qty`] ? 'border-red-500 bg-red-500/5' : 'border-input'} rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20`}
                         value={item.quantity}
                         onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
                       />
@@ -469,14 +469,14 @@ export function QuotationCreateSheet({
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                      <label className="block mb-1 text-[10px] font-bold text-muted-foreground uppercase">
                         {t('Unit Price (SAR)', 'سعر الوحدة')} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="number"
                         step="0.01"
                         min="0"
-                        className={`w-full px-2.5 py-1.5 bg-background border ${errors[`item_${idx}_price`] ? 'border-red-500 bg-red-500/5' : 'border-input'} rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20`}
+                        className={`h-9 w-full px-2.5 bg-background border ${errors[`item_${idx}_price`] ? 'border-red-500 bg-red-500/5' : 'border-input'} rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20`}
                         value={item.unitPrice}
                         onChange={(e) => updateItemRow(idx, 'unitPrice', e.target.value)}
                       />
@@ -484,12 +484,12 @@ export function QuotationCreateSheet({
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+                      <label className="mb-1 text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
                         <Percent size={10} />
                         {t('VAT Category', 'فئة الضريبة')}
                       </label>
                       <select
-                        className="w-full px-2.5 py-1.5 bg-background border border-input rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        className="h-9 w-full px-2.5 bg-background border border-input rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
                         value={item.taxCategory}
                         onChange={(e) => updateItemRow(idx, 'taxCategory', e.target.value)}
                       >
@@ -501,7 +501,7 @@ export function QuotationCreateSheet({
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                      <label className="block mb-1 text-[10px] font-bold text-muted-foreground uppercase">
                         {t('Line Total (SAR)', 'الإجمالي (ر.س)')}
                       </label>
                       <div className="w-full px-2.5 py-1.5 bg-muted/50 border border-input/60 rounded-lg text-xs font-mono font-bold text-foreground flex items-center justify-end">

@@ -537,8 +537,8 @@ export function PartyCreateSheet({
 
               <div className="grid sm:grid-cols-2 gap-3.5 items-start">
                 {/* VAT Registration Block */}
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2 cursor-pointer select-none py-1">
+                <div className="space-y-1.5">
+                  <label className="h-6 flex items-center gap-2 cursor-pointer select-none">
                     <input 
                       type="checkbox" 
                       className="h-4 w-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer" 
@@ -585,8 +585,8 @@ export function PartyCreateSheet({
                 </div>
 
                 {/* Commercial Registration (CR) */}
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                <div className="space-y-1.5">
+                  <label className="h-6 text-xs font-semibold text-foreground flex items-center justify-between">
                     <span>{t('Commercial Registration (CR)', 'السجل التجاري')}</span>
                     <span className="text-[10px] text-muted-foreground font-normal">{t('10 digits', '10 أرقام')}</span>
                   </label>
