@@ -104,7 +104,11 @@ async function nextNumber(organizationId: string, role: string) {
 function parse(schema: any, body: any, res: any) {
   const result = schema.safeParse(body);
   if (!result.success) { res.status(400).json({ error: "Invalid input", details: result.error.issues }); return null; }
-  return result.data;
+  const out: any = { ...result.data };
+  for (const key of ["city", ...inlineAddressKeys]) {
+    if (body && body[key] !== undefined) out[key] = body[key];
+  }
+  return out;
 }
 async function create(req: any, res: any, role: string) {
   const body = parse(role === "customer" ? CreateCustomerBody : CreateSupplierBody, req.body, res);
