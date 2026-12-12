@@ -231,7 +231,7 @@ export function AboutPage() {
                 {/* Main Framed Team Image */}
                 <div className="group overflow-hidden rounded-[24px] border-[6px] border-white bg-white shadow-[0_26px_64px_-18px_rgba(11,19,32,0.22)] transition-all duration-300 hover:shadow-[0_32px_72px_-16px_rgba(2,124,69,0.24)] cursor-pointer">
                   <img
-                    src="/images/about-hero-team.jpg"
+                    src="/images/about-hero-team.webp"
                     alt={t('Saudi finance team collaborating in Riyadh office', 'فريق مالي سعودي يعمل في مكتب بالرياض')}
                     className="w-full h-auto object-cover select-none transition-transform duration-500 group-hover:scale-[1.03]"
                   />
@@ -246,7 +246,7 @@ export function AboutPage() {
                 >
                   <div className="animate-float-slow cursor-pointer transition-transform duration-300 hover:scale-105">
                     <img
-                      src="/images/about-badge-sar.png"
+                      src="/images/about-badge-sar.webp"
                       alt={t('SAR 125,000 growth metric', 'نمو 125,000 ريال سعودي')}
                       className="w-full h-auto select-none drop-shadow-[0_14px_26px_rgba(11,19,32,0.14)]"
                     />
@@ -262,7 +262,7 @@ export function AboutPage() {
                 >
                   <div className="animate-float-gentle cursor-pointer transition-transform duration-300 hover:scale-105">
                     <img
-                      src="/images/about-badge-zatca.png"
+                      src="/images/about-badge-zatca.webp"
                       alt={t('ZATCA Phase 2 Active badge', 'شارة تفعيل المرحلة الثانية لهيئة الزكاة')}
                       className="w-full h-auto select-none drop-shadow-[0_14px_26px_rgba(11,19,32,0.14)]"
                     />
@@ -390,7 +390,7 @@ export function AboutPage() {
             >
               <div className="group relative max-w-[540px] mx-auto overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_20px_48px_-18px_rgba(11,19,32,0.18)] transition-all duration-300 hover:shadow-[0_26px_56px_-18px_rgba(2,124,69,0.22)] cursor-pointer">
                 <img
-                  src="/images/about-riyadh-skyline.jpg"
+                  src="/images/about-riyadh-skyline.webp"
                   alt={t('Riyadh Kingdom Centre skyline — KB Daftar HQ', 'أفق مدينة الرياض وبرج المملكة — المقر الرئيسي لدفتر كي بي')}
                   className="w-full h-auto object-cover select-none transition-transform duration-500 group-hover:scale-[1.03]"
                 />

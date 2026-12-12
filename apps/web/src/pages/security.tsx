@@ -113,7 +113,7 @@ export function SecurityPage() {
       {/* 1. SECURITY HERO WITH PROVIDED WAVE/GRID BG + 3D SHIELD ILLUSTRATION */}
       <section
         className="relative -mt-[72px] pt-[72px] overflow-hidden bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/images/security-hero-bg.jpg')" }}
+        style={{ backgroundImage: "url('/images/security-hero-bg.webp')" }}
       >
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/55 via-transparent to-white/40" />
 
@@ -189,7 +189,7 @@ export function SecurityPage() {
               >
                 <div className="animate-float-slow cursor-pointer transition-transform duration-300 hover:scale-[1.03]">
                   <img
-                    src="/images/security-hero-illustration.png"
+                    src="/images/security-hero-illustration.webp"
                     alt={t('KB Daftar Saudi cloud security and encryption shield', 'درع الأمان السحابي والتشفير لمنصة دفتر كي بي')}
                     className="w-full h-auto select-none drop-shadow-[0_22px_36px_rgba(2,124,69,0.14)]"
                   />

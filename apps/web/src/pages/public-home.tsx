@@ -279,7 +279,7 @@ export function PublicHome() {
           {/* Right Column: Seamless Blended Hero Showcase Image */}
           <div className="relative flex items-center justify-center lg:justify-end -mr-2 lg:-mr-6">
             <img
-              src="/images/hero.png"
+              src="/images/hero.webp"
               alt={t('KB Daftar Saudi Enterprise Accounting Dashboard & ZATCA E-Invoice', 'لوحة تحكم KB Daftar والفوترة الإلكترونية السعودية')}
               className="w-full max-w-[740px] object-contain"
               style={{
@@ -445,13 +445,13 @@ export function PublicHome() {
               <div className="relative w-full max-w-[400px] mx-auto">
                 {/* Base invoices & calculator */}
                 <img
-                  src="/images/solution-base.png"
+                  src="/images/solution-base.webp"
                   alt={t('Complete Saudi Accounting Solution', 'حل محاسبي سعودي متكامل')}
                   className="relative z-10 w-full h-auto object-contain select-none"
                 />
                 {/* Sweeping green growth arrow emerging from behind the invoice into its original position on scroll */}
                 <motion.img
-                  src="/images/solution-arrow.png"
+                  src="/images/solution-arrow.webp"
                   alt=""
                   aria-hidden="true"
                   initial={{ opacity: 0, x: -75, y: 70, scale: 0.7 }}
@@ -462,7 +462,7 @@ export function PublicHome() {
                 />
                 {/* Gently floating 100% Compliant badge */}
                 <img
-                  src="/images/compliant-badge.png"
+                  src="/images/compliant-badge.webp"
                   alt={t('100% Compliant', 'متوافق 100%')}
                   className="animate-float-gentle pointer-events-none select-none absolute bottom-3 right-0 sm:right-2 z-30 w-[165px] sm:w-[190px] h-auto drop-shadow-[0_14px_26px_rgba(11,19,32,0.14)]"
                 />
@@ -481,7 +481,7 @@ export function PublicHome() {
               <div className="relative w-full max-w-[660px] mx-auto">
                 {/* Left background invoices emerging from behind center */}
                 <motion.img
-                  src="/images/invoice-stack-left.png"
+                  src="/images/invoice-stack-left.webp"
                   alt=""
                   aria-hidden="true"
                   initial={{ opacity: 0, x: 95, rotate: 6, scale: 0.92 }}
@@ -492,7 +492,7 @@ export function PublicHome() {
                 />
                 {/* Right background invoice emerging from behind center */}
                 <motion.img
-                  src="/images/invoice-stack-right.png"
+                  src="/images/invoice-stack-right.webp"
                   alt=""
                   aria-hidden="true"
                   initial={{ opacity: 0, x: -95, rotate: -6, scale: 0.92 }}
@@ -503,7 +503,7 @@ export function PublicHome() {
                 />
                 {/* Static center KB Daftar PAID invoice */}
                 <img
-                  src="/images/invoice-stack-center.png"
+                  src="/images/invoice-stack-center.webp"
                   alt={t('Customize and Send Invoices Easily', 'تخصيص وإرسال الفواتير بسهولة')}
                   className="relative z-20 w-full h-auto object-contain select-none drop-shadow-[0_18px_36px_rgba(11,19,32,0.12)]"
                 />
@@ -558,7 +558,7 @@ export function PublicHome() {
 
                 {/* Paper plane flying in exact lock-step with the dotted trail */}
                 <motion.img
-                  src="/images/share-plane-only.png"
+                  src="/images/share-plane-only.webp"
                   alt=""
                   aria-hidden="true"
                   style={{
@@ -586,7 +586,7 @@ export function PublicHome() {
                 <div className="relative z-10 flex flex-col items-center gap-3.5 ml-6">
                   <div className="animate-float-slow cursor-pointer transition-transform duration-300 hover:scale-105">
                     <img
-                      src="/images/share-email.png"
+                      src="/images/share-email.webp"
                       alt={t('Send via Email', 'إرسال عبر البريد الإلكتروني')}
                       className="w-[132px] h-auto select-none drop-shadow-[0_10px_20px_rgba(15,23,42,0.09)]"
                     />
@@ -596,7 +596,7 @@ export function PublicHome() {
                     style={{ animationDelay: '2.4s' }}
                   >
                     <img
-                      src="/images/share-whatsapp.png"
+                      src="/images/share-whatsapp.webp"
                       alt={t('Send via WhatsApp', 'إرسال عبر واتساب')}
                       className="w-[132px] h-auto select-none drop-shadow-[0_10px_20px_rgba(15,23,42,0.09)]"
                     />
@@ -670,7 +670,7 @@ export function PublicHome() {
             
             {/* Animated Glass-Mint Curved Arrow Connecting Left Copy to Right Platforms */}
             <motion.img
-              src="/images/migration-arrow.png"
+              src="/images/migration-arrow.webp"
               alt=""
               aria-hidden="true"
               initial={{ opacity: 0, x: -20, scale: 0.82 }}
@@ -920,7 +920,7 @@ export function PublicHome() {
               className="lg:col-span-7 flex items-center justify-center lg:justify-end lg:-mr-14"
             >
               <img
-                src="/images/security-ksa.jpg"
+                src="/images/security-ksa.webp"
                 alt={t('Saudi Data Sovereignty & Bank-Grade Cloud Security', 'أمان السحابة السعودية واستضافة البيانات')}
                 className="w-full lg:w-[112%] max-w-none object-contain select-none"
                 style={{
@@ -1046,7 +1046,7 @@ export function PublicHome() {
               <div className="relative flex items-center justify-center lg:col-span-6 py-1">
                 {/* Provided soft mint wave background glowing subtly behind the Profit & Loss card */}
                 <motion.img
-                  src="/images/report-bg-wave.png"
+                  src="/images/report-bg-wave.webp"
                   alt=""
                   aria-hidden="true"
                   initial={{ opacity: 0, scale: 0.94 }}
@@ -1067,7 +1067,7 @@ export function PublicHome() {
                     className="cursor-pointer transition-transform duration-300 hover:-translate-y-1"
                   >
                     <img
-                      src="/images/report-pnl-card.png"
+                      src="/images/report-pnl-card.webp"
                       alt={t('Profit & Loss automated financial report', 'تقرير الأرباح والخسائر المالي المؤتمت')}
                       className="w-full h-auto select-none drop-shadow-[0_20px_38px_rgba(0,0,0,0.36)]"
                     />
@@ -1083,7 +1083,7 @@ export function PublicHome() {
                   >
                     <div className="animate-float-slow cursor-pointer transition-transform duration-300 hover:scale-[1.04]">
                       <img
-                        src="/images/report-cashflow-card.png"
+                        src="/images/report-cashflow-card.webp"
                         alt={t('Cash Flow SAR 48,750 summary card', 'بطاقة ملخص التدفقات النقدية')}
                         className="w-full h-auto select-none drop-shadow-[0_20px_36px_rgba(0,0,0,0.35)]"
                       />
@@ -1112,7 +1112,7 @@ export function PublicHome() {
             >
               <div className="group relative overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_24px_56px_-18px_rgba(11,19,32,0.20)] transition-all duration-300 hover:shadow-[0_28px_64px_-18px_rgba(2,124,69,0.24)] cursor-pointer">
                 <img
-                  src="/images/team-collaboration.jpg"
+                  src="/images/team-collaboration.webp"
                   alt={t('Saudi business team collaborating on KB Daftar', 'فريق عمل سعودي يتعاون عبر منصة دفتر كي بي')}
                   className="w-full h-auto object-cover select-none transition-transform duration-500 group-hover:scale-[1.03]"
                 />
@@ -1337,7 +1337,7 @@ export function PublicHome() {
       <section
         id="features"
         className="relative overflow-hidden py-14 lg:py-20 border-b border-slate-200/60 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/images/features-bg.jpg')" }}
+        style={{ backgroundImage: "url('/images/features-bg.webp')" }}
       >
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           {/* Centered Header */}
@@ -1388,7 +1388,7 @@ export function PublicHome() {
                   'Generates Base64 TLV QR Codes, cryptographic signatures, XML formatting, and direct ZATCA FATOORA portal sync.',
                   'إنشاء رموز QR بمعيار Base64 TLV، التوقيع التشفيري، ملفات XML، والربط المباشر مع منصة فاتورة.'
                 ),
-                badgeSrc: '/images/feature-zatca-badge.png',
+                badgeSrc: '/images/feature-zatca-badge.webp',
                 badgeAlt: t('ZATCA Phase 1 & 2 FATOORA Ready QR badge', 'شارة جاهزية فاتورة الزكاة المرحلة 1 و 2'),
                 badgeSize: 'w-[116px] sm:w-[126px]',
                 footerLabel: t('FATOORA Ready', 'جاهز لمنصة فاتورة'),
@@ -1400,7 +1400,7 @@ export function PublicHome() {
                   'Complete Chart of Accounts, Journal Vouchers, Account Ledgers, Trial Balance, Profit & Loss, and Balance Sheet.',
                   'شجرة حسابات متكاملة، قيود اليومية، دفاتر الأستاذ، ميزان المراجعة، الأرباح والخسائر، والميزانية.'
                 ),
-                badgeSrc: '/images/feature-socpa-badge.png',
+                badgeSrc: '/images/feature-socpa-badge.webp',
                 badgeAlt: t('SOCPA GAAP & IFRS accounting ledger badge', 'شارة معايير المحاسبة السعودية SOCPA'),
                 badgeSize: 'w-[122px] sm:w-[132px]',
                 footerLabel: t('GAAP & IFRS Aligned', 'متوافق مع المعايير'),
@@ -1412,7 +1412,7 @@ export function PublicHome() {
                   'Manage multiple Saudi branches, CR numbers, commercial catalogs, VAT rates, customer and supplier directories.',
                   'إدارة فروع متعددة وسجلات تجارية، كتالوج الأصناف، نسب الضريبة، ودليل العملاء والموردين.'
                 ),
-                badgeSrc: '/images/feature-multicr-badge.png',
+                badgeSrc: '/images/feature-multicr-badge.webp',
                 badgeAlt: t('Multi-CR branch isolation badge', 'شارة تعدد الفروع والسجلات التجارية'),
                 badgeSize: 'w-[126px] sm:w-[136px]',
                 footerLabel: t('Branch Isolation', 'عزل كامل للفروع'),

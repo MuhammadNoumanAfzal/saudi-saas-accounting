@@ -68,7 +68,7 @@ export function CustomSignInForm() {
         <div className="text-center mb-4">
           <Link href="/" className="inline-block cursor-pointer" title="Back to Home Page">
             <img
-              src="/kb-daftar-logo-full.png"
+              src="/kb-daftar-logo-full.webp"
               alt="KB Daftar"
               className="mx-auto h-9 sm:h-10 w-auto object-contain mb-2.5 hover:scale-105 transition-transform"
             />
@@ -242,7 +242,7 @@ export function CustomSignUpForm() {
         <div className="text-center mb-2.5">
           <Link href="/" className="inline-block cursor-pointer" title="Back to Home Page">
             <img
-              src="/kb-daftar-logo-full.png"
+              src="/kb-daftar-logo-full.webp"
               alt="KB Daftar"
               className="mx-auto h-8 sm:h-9 w-auto object-contain mb-2 hover:scale-105 transition-transform"
             />
@@ -435,7 +435,7 @@ export function CustomForgotPasswordForm() {
         <div className="text-center mb-4">
           <Link href="/" className="inline-block cursor-pointer" title="Back to Home Page">
             <img
-              src="/kb-daftar-logo-full.png"
+              src="/kb-daftar-logo-full.webp"
               alt="KB Daftar"
               className="mx-auto h-9 sm:h-10 w-auto object-contain mb-2.5 hover:scale-105 transition-transform"
             />

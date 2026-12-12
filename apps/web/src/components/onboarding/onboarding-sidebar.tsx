@@ -36,7 +36,7 @@ export function OnboardingSidebar({ step, setStep, isRtl, t }: OnboardingSidebar
         {/* Logo & Platform Header - Links back to Workspace Home */}
         <Link href="/home" className="flex items-center gap-3.5 mb-10 group cursor-pointer hover:opacity-90 transition-opacity" title={t('Back to Workspace Home', 'العودة إلى مساحة العمل')}>
           <div className="w-11 h-11 rounded-2xl bg-white/95 border border-white/30 flex items-center justify-center p-1.5 shadow-lg group-hover:scale-105 transition-transform">
-            <img src={`${basePath}/kb-daftar-logo.png`} alt="KB Daftar" className="w-full h-full object-contain" />
+            <img src={`${basePath}/kb-daftar-logo.webp`} alt="KB Daftar" className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="font-extrabold tracking-tight text-xl uppercase text-white">NEXUS</div>

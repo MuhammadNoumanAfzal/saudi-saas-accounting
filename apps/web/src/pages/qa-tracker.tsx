@@ -445,7 +445,7 @@ export function QaTrackerPage() {
       <header className="sticky top-0 z-40 border-b border-[#dceae3] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <img src="/kb-daftar-logo.png" alt="KB Daftar" className="h-9 w-9 rounded-xl bg-white p-1 object-contain shadow-xs" />
+            <img src="/kb-daftar-logo.webp" alt="KB Daftar" className="h-9 w-9 rounded-xl bg-white p-1 object-contain shadow-xs" />
             <div>
               <h1 className="text-base font-extrabold leading-tight text-[#0b1320]">
                 KB Daftar — Live QA Testing Flow (Steps 1–{ORDERED_MODULES.length})

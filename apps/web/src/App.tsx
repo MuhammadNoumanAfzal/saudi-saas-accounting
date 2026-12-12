@@ -248,7 +248,7 @@ function AuthLayout({
   inlineTitle?: boolean;
 }) {
   const { t } = useTranslation();
-  const bgImage = variant === 'sign-in' ? `${basePath}/images/signin-bg.jpg` : `${basePath}/images/auth-bg.jpg`;
+  const bgImage = variant === 'sign-in' ? `${basePath}/images/signin-bg.webp` : `${basePath}/images/auth-bg.webp`;
 
   return (
     <div
@@ -276,7 +276,7 @@ function AuthLayout({
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/30 group-hover:scale-105 transition-transform">
                   <img
-                    src={`${basePath}/kb-daftar-logo.png`}
+                    src={`${basePath}/kb-daftar-logo.webp`}
                     className="h-full w-full object-contain"
                     alt="KB Daftar"
                   />
@@ -523,7 +523,7 @@ const clerkAppearance = {
   options: {
     logoPlacement: "inside" as const,
     logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/kb-daftar-logo.png`,
+    logoImageUrl: `${window.location.origin}${basePath}/kb-daftar-logo.webp`,
   },
   variables: {
     colorPrimary: "hsl(165 61% 28%)",

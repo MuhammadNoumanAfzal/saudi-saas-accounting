@@ -118,7 +118,7 @@ export function ContactPage() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/images/contact-hero-bg.jpg')" }}
+          style={{ backgroundImage: "url('/images/contact-hero-bg.webp')" }}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/82 via-[#f4fbf7]/76 to-white/94" />
 
@@ -216,7 +216,7 @@ export function ContactPage() {
               >
                 <div className="group relative overflow-hidden rounded-[20px] border-[4px] border-white bg-white shadow-[0_18px_42px_-16px_rgba(11,19,32,0.18)] ring-1 ring-slate-200/80 hover:shadow-[0_24px_52px_-16px_rgba(2,124,69,0.22)] transition-all duration-300 cursor-pointer">
                   <img
-                    src="/images/contact-support-agent.jpg"
+                    src="/images/contact-support-agent.webp"
                     alt={t('KB Daftar Saudi customer support specialist', 'أخصائي دعم العملاء في دفتر كي بي')}
                     className="w-full h-auto block select-none transition-transform duration-500 group-hover:scale-[1.03]"
                   />

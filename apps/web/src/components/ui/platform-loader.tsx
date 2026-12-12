@@ -44,7 +44,7 @@ export function PlatformLoader({
         <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 opacity-20 blur-xl animate-pulse" />
         <div className="relative w-18 h-18 rounded-2xl bg-white/95 dark:bg-[#071f19] p-2.5 flex items-center justify-center shadow-2xl border border-emerald-500/30">
           <img
-            src="/kb-daftar-logo.png"
+            src="/kb-daftar-logo.webp"
             alt="KB Daftar"
             className="w-full h-full object-contain"
           />

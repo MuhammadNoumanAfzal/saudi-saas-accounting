@@ -24,7 +24,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
       {dark ? (
         <div className="inline-flex items-center gap-2.5 transition-transform duration-300 group-hover:scale-[1.02]">
           <img
-            src={`${basePath}/kb-daftar-logo.png`}
+            src={`${basePath}/kb-daftar-logo.webp`}
             className="h-9 w-9 object-contain"
             alt="KB Daftar"
             data-testid="img-brand-logo"
@@ -40,7 +40,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
         </div>
       ) : (
         <img
-          src={`${basePath}/kb-daftar-logo-full.png`}
+          src={`${basePath}/kb-daftar-logo-full.webp`}
           className="h-9 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           alt="KB Daftar — Saudi Accounting Cloud"
           data-testid="img-brand-logo"
