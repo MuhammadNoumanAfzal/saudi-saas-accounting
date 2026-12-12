@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useTranslation, setGlobalLanguage } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
+import { AiChatbot } from './ai-chatbot';
 import { queryClient } from '@/lib/queryClient';
 import { prefetchSalesModule } from '@/lib/sales-prefetch';
 import { prefetchPurchasesModule } from '@/lib/purchases-prefetch';
@@ -1099,6 +1100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
+      <AiChatbot />
     </div>
   );
 }
