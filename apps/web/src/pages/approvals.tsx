@@ -548,9 +548,7 @@ export function ApprovalsWorkspace({
                   <h2 className="font-bold text-foreground text-sm">
                     {t('Active Governance Policies', 'سياسات الحوكمة النشطة')}
                   </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {t('Thresholds and approver rosters enforcing dual authorization.', 'السقوف المالية وقوائم المعتمدين لتطبيق الرقابة الثنائية.')}
-                  </p>
+
                 </div>
               </div>
             </div>
@@ -645,9 +643,7 @@ export function ApprovalsWorkspace({
                     <h2 className="font-bold text-foreground text-sm">
                       {t('Configure Approval Policy', 'تكوين سياسة الاعتماد')}
                     </h2>
-                    <p className="text-xs text-muted-foreground">
-                      {t('Define the approval threshold and designate verified authorized users.', 'حدد السقف المالي وعيّن المستخدمين المخولين بالاعتماد.')}
-                    </p>
+
                   </div>
                 </div>
               </div>
@@ -731,9 +727,7 @@ export function ApprovalsWorkspace({
                     <legend className="text-xs font-bold uppercase tracking-wider text-foreground">
                       {t('Authorized Approver Roster', 'قائمة المعتمدين المصرح لهم')} ({ids.length})
                     </legend>
-                    <span className="text-[11px] text-muted-foreground">
-                      {t('Select between 1 to 20 authorized reviewers', 'اختر من 1 إلى 20 معتمداً مصرحاً')}
-                    </span>
+
                   </div>
 
                   {approvers.isError ? (
