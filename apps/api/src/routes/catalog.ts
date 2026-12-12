@@ -136,7 +136,13 @@ router.get("/organizations/:organizationId/catalog/search", requireCatalogPermis
   return res.json(items);
 });
 const csvHeader = "type,name,nameAr,unitId,salesPrice,purchasePrice,taxCategory,taxRate,sku,barcode,trackInventory";
-router.get("/organizations/:organizationId/catalog/import/template", requireCatalogPermission("products.export"), (_req, res) => res.type("text/csv").send(`${csvHeader}\n`));
+const csvSampleRows = [
+  'PRODUCT,"Thermal Receipt Printer","طابعة فواتير حرارية",,450.00,300.00,STANDARD,15,SKU-1001,"=""6281000001001""",true',
+  'SERVICE,"Annual Accounting Retainer","باقة محاسبة سنوية",,2500.00,0.00,STANDARD,15,SRV-2001,,false',
+].join("\n");
+router.get("/organizations/:organizationId/catalog/import/template", requireCatalogPermission("products.export"), (_req, res) =>
+  res.type("text/csv; charset=utf-8").send(`\uFEFF${csvHeader}\n${csvSampleRows}\n`)
+);
 router.post("/organizations/:organizationId/catalog/import/preview", requireCatalogPermission("products.import"), async (req, res) => {
   const body = parse(PreviewCatalogImportBody, req.body, res); if (!body) return;
   const rows = Array.isArray(body.rows) ? body.rows : parseCsvRows(String(body.csv || ""));

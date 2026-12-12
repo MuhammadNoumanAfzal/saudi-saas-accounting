@@ -83,13 +83,14 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
 
   const handleExportCSV = () => {
     if (!invoices.length) return;
+    const fmtDate = (d?: string | null) => (d ? new Date(d).toISOString().split('T')[0] : '');
     const headers = ['Invoice #', 'Type', 'Customer', 'Issue Date', 'Due Date', 'Total (SAR)', 'Status'];
     const rows = invoices.map(i => [
       `"${i.invoiceNumber}"`,
       `"${i.invoiceType}"`,
-      `"${i.customerName || ''}"`,
-      `"${new Date(i.issueDate).toLocaleDateString()}"`,
-      `"${i.dueDate ? new Date(i.dueDate).toLocaleDateString() : ''}"`,
+      `"${(i.customerName || '').replace(/"/g, '""')}"`,
+      `"=""${fmtDate(i.issueDate)}"""`,
+      i.dueDate ? `"=""${fmtDate(i.dueDate)}"""` : '""',
       `"${Number(i.totalAmount).toFixed(2)}"`,
       `"${i.status}"`
     ]);
@@ -102,23 +103,8 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showAlert.toast(t('Sales Invoices Exported to CSV!', 'تم تصدير فواتير المبيعات إلى CSV!'), 'success');
-  };
-
-  const handleExportExcel = () => {
-    if (!invoices.length) return;
-    const tableRows = invoices.map(i => 
-      `<tr><td>${i.invoiceNumber}</td><td>${i.invoiceType}</td><td>${i.customerName || ''}</td><td>${new Date(i.issueDate).toLocaleDateString()}</td><td>${i.dueDate ? new Date(i.dueDate).toLocaleDateString() : ''}</td><td>${i.totalAmount}</td><td>${i.status}</td></tr>`
-    ).join('');
-    const xlsContent = `<html><head><meta charset="utf-8"/></head><body><table><thead><tr><th>Invoice #</th><th>Type</th><th>Customer</th><th>Issue Date</th><th>Due Date</th><th>Total (SAR)</th><th>Status</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
-    const blob = new Blob(['\uFEFF' + xlsContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `sales_invoices_${new Date().toISOString().split('T')[0]}.xls`;
-    a.click();
     URL.revokeObjectURL(url);
-    showAlert.toast(t('Sales Invoices Exported to Excel!', 'تم تصدير فواتير المبيعات إلى الإكسل!'), 'success');
+    showAlert.toast(t('Sales Invoices Exported to CSV!', 'تم تصدير فواتير المبيعات إلى CSV!'), 'success');
   };
 
   const handleDeleteInvoice = async (id: string, number: string) => {
@@ -187,18 +173,7 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
             className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5 text-muted-foreground" />
-            <span>CSV</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={handleExportExcel}
-            variant="outline"
-            size="sm"
-            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Excel</span>
+            <span>{t('Export CSV', 'تصدير CSV')}</span>
           </Button>
 
           <Button
