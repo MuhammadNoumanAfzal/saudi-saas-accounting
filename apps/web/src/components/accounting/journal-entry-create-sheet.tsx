@@ -313,7 +313,7 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
                         <option value="">{isRtl ? '-- اختر الحساب --' : '-- Select Account --'}</option>
                         {accounts.map((a) => (
                           <option key={a.id} value={a.id}>
-                            [{a.code}] {a.nameArabic} - {a.nameEnglish} ({a.type})
+                            {a.code} — {isRtl ? (a.nameArabic || a.nameEnglish) : a.nameEnglish}
                           </option>
                         ))}
                       </select>
