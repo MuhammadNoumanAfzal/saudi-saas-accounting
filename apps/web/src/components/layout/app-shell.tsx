@@ -256,6 +256,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { href: '/accounting/periods', label: t('Accounting Periods', 'Accounting Periods') },
         { href: '/accounting/journal-entries', label: t('Journal Entries', 'القيود اليومية') },
         { href: '/accounting/trial-balance', label: t('Trial Balance', 'ميزان المراجعة') },
+        { href: '/accounting/cost-centers', label: t('Cost Centers', 'مراكز التكلفة') },
       ]
     },
     {
@@ -269,6 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { href: '/reports/account-ledger', label: t('Account Ledger', 'كشف حساب') },
         { href: '/reports/customer-statement', label: t('Customer Statement', 'كشف العميل') },
         { href: '/reports/supplier-statement', label: t('Supplier Statement', 'كشف المورد') },
+        { href: '/reports/project-profitability', label: t('Project Profitability', 'ربحية المشاريع') },
       ]
     },
   ];
