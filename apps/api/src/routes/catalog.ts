@@ -159,11 +159,20 @@ router.post("/organizations/:organizationId/catalog/import/confirm", requireCata
   const rows = Array.isArray(body.rows) ? body.rows : parseCsvRows(String(body.csv || ""));
   const imported: unknown[] = [];
   for (const row of rows) {
+    const unitId = row.unitId ? String(row.unitId).trim() : null;
     if (!["PRODUCT", "SERVICE"].includes(row.type) || !validTax(row.taxCategory, row.taxRate)) return res.status(400).json({ error: "Import contains invalid rows" });
-    if (!(await validUnit(org(req), row.unitId))) return res.status(400).json({ error: "Unit not found" });
+    if (unitId && !(await validUnit(org(req), unitId))) return res.status(400).json({ error: "Unit not found" });
+    const isTracked = row.trackInventory === true || String(row.trackInventory || "").toLowerCase() === "true";
     const [item] = await db.insert(catalogItemsTable).values({
-      ...row, organizationId: org(req), code: await nextCode(org(req)),
-      trackInventory: row.type === "SERVICE" ? false : row.trackInventory === true || row.trackInventory === "true",
+      ...row,
+      organizationId: org(req),
+      code: await nextCode(org(req)),
+      unitId,
+      nameAr: row.nameAr || null,
+      purchasePrice: row.purchasePrice !== "" && row.purchasePrice != null ? row.purchasePrice : null,
+      sku: row.sku || null,
+      barcode: row.barcode || null,
+      trackInventory: row.type === "SERVICE" ? false : isTracked,
       updatedAt: now(),
     }).returning();
     imported.push(item); await audit(req, "imported", item.id, null, item);

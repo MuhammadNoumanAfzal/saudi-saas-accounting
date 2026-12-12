@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useTranslation, Button } from '@/lib/utils';
+import { showAlert } from '@/lib/alerts';
+import { getErrorMessage } from '@/lib/form-errors';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { 
   usePreviewCatalogImport,
@@ -92,6 +94,13 @@ export function CatalogImportSheet({
         setStep('result');
         queryClient.invalidateQueries({ queryKey: getListCatalogItemsQueryKey(orgId) });
         queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey(orgId) });
+        showAlert.success(
+          t('Items Imported!', 'تم استيراد الأصناف!'),
+          t(`Successfully imported ${data.imported || previewData.rows.length} items.`, `تم استيراد ${data.imported || previewData.rows.length} أصناف بنجاح.`)
+        );
+      },
+      onError: (err: any) => {
+        showAlert.error(t('Import Failed', 'فشل الاستيراد'), getErrorMessage(err, t('Could not import catalog items.', 'تعذر استيراد الأصناف.')));
       }
     });
   };

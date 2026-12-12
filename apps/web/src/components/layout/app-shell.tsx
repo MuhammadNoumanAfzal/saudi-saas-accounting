@@ -585,8 +585,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 relative print:block print:w-full print:p-0">
-        <header className="h-14 border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-10 px-4 md:px-5 flex items-center justify-between gap-4 print:hidden">
-          <div className="flex items-center gap-2">
+        <header className="h-14 border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-10 px-2.5 sm:px-4 md:px-5 flex items-center justify-between gap-2 sm:gap-4 print:hidden">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
             <button
               className="md:hidden p-2 -ms-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
               onClick={() => setMobileOpen(true)}
@@ -608,13 +608,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setOverlay('org')}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg hover:bg-muted/60 transition-all border border-transparent hover:border-border/60 text-start group cursor-pointer"
+                className="flex items-center gap-2 px-1.5 sm:px-3 py-1.5 rounded-lg hover:bg-muted/60 transition-all border border-transparent hover:border-border/60 text-start group cursor-pointer min-w-0"
                 title={t('Switch organization', 'تبديل المنشأة')}
               >
                 <div className="h-6 w-6 rounded-md bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 ring-1 ring-primary/20 group-hover:bg-primary/20 transition-colors">
                   {org.legalNameEnglish.charAt(0)}
                 </div>
-                <span className="max-w-[200px] truncate text-sm font-semibold text-foreground">
+                <span className="max-w-[110px] sm:max-w-[200px] truncate text-xs sm:text-sm font-semibold text-foreground">
                   {isRtl ? (org.legalNameArabic || org.legalNameEnglish) : org.legalNameEnglish}
                 </span>
                 <ChevronDown size={14} className="text-muted-foreground/60 group-hover:text-foreground shrink-0 transition-colors" />
@@ -635,13 +635,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               onClick={() => setOverlay('search')}
-              className="flex items-center gap-2.5 h-9 px-3 text-xs text-muted-foreground bg-muted/40 hover:bg-muted/70 rounded-lg border border-border/40 hover:border-border transition-all w-36 sm:w-52 md:w-60"
+              className="flex items-center justify-center sm:justify-start gap-2.5 h-8.5 w-8.5 sm:h-9 sm:w-52 md:w-60 sm:px-3 text-xs text-muted-foreground bg-muted/40 hover:bg-muted/70 rounded-lg border border-border/40 hover:border-border transition-all"
+              title={t('Search...', 'بحث...')}
             >
               <Search size={14} className="shrink-0 opacity-70" />
-              <span className="truncate flex-1 text-start">{t('Search...', 'بحث...')}</span>
+              <span className="hidden sm:inline truncate flex-1 text-start">{t('Search...', 'بحث...')}</span>
               <kbd className="hidden sm:inline-flex pointer-events-none h-4.5 items-center gap-0.5 rounded border border-border/60 bg-background/80 px-1 font-mono text-[9.5px] font-medium text-muted-foreground">
                 <span className="text-[10px]">⌘</span>K
               </kbd>
