@@ -4,7 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import {
   useGetCurrentSession,
   useGetSuppliers,
+  getGetSuppliersQueryKey,
   useListCatalogItems,
+  getListCatalogItemsQueryKey,
   customFetch,
 } from '@workspace/api-client-react';
 import { useTranslation, formatCurrency, cn } from '@/lib/utils';
@@ -12,6 +14,7 @@ import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ResponsiveDatePicker } from '@/components/ui/responsive-date-picker';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -83,14 +86,14 @@ export function PurchaseOrdersPage() {
   });
 
   const { data: suppliersData } = useGetSuppliers(orgId, undefined, {
-    query: { enabled: !!orgId },
+    query: { enabled: !!orgId, queryKey: getGetSuppliersQueryKey(orgId) },
   });
   const suppliers: any[] = Array.isArray(suppliersData)
     ? suppliersData
     : (suppliersData as any)?.items || (suppliersData as any)?.data || [];
 
   const { data: catalogData } = useListCatalogItems(orgId, undefined, {
-    query: { enabled: !!orgId },
+    query: { enabled: !!orgId, queryKey: getListCatalogItemsQueryKey(orgId) },
   });
   const catalogItems: any[] = Array.isArray(catalogData)
     ? catalogData
@@ -309,20 +312,20 @@ export function PurchaseOrdersPage() {
         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
           {t('Purchase Orders', 'أوامر الشراء')}
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 rounded-xl text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 w-9 sm:w-auto px-0 sm:px-3 rounded-xl text-xs shrink-0 cursor-pointer">
             <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
           </Button>
-          <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-9 rounded-xl text-xs gap-1.5">
-            <Download className="w-3.5 h-3.5" />
-            {t('Export CSV', 'تصدير CSV')}
+          <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap cursor-pointer">
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('Export CSV', 'تصدير CSV')}</span>
           </Button>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="h-9 px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5"
+            className="h-9 px-2.5 sm:px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-[11px] sm:text-xs font-bold gap-1 sm:gap-1.5 flex-1 sm:flex-initial justify-center whitespace-nowrap cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
-            {t('New Purchase Order', 'أمر شراء جديد')}
+            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">{t('New Purchase Order', 'أمر شراء جديد')}</span>
           </Button>
         </div>
       </div>
@@ -377,9 +380,9 @@ export function PurchaseOrdersPage() {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[660px] text-sm">
             <thead>
-              <tr className="border-b border-border text-xs text-muted-foreground uppercase">
+              <tr className="border-b border-border text-xs text-muted-foreground uppercase whitespace-nowrap">
                 <th className="py-3 px-3 text-start">{t('PO #', 'رقم الأمر')}</th>
                 <th className="py-3 px-3 text-start">{t('Supplier', 'المورد')}</th>
                 <th className="py-3 px-3 text-start">{t('Issue Date', 'تاريخ الإصدار')}</th>
@@ -398,15 +401,15 @@ export function PurchaseOrdersPage() {
               ) : (
                 filtered.map((po) => (
                   <tr key={po.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-3 font-bold text-[#027C45] font-mono">{po.poNumber}</td>
-                    <td className="py-3 px-3 font-medium">{po.supplierName}</td>
-                    <td className="py-3 px-3 text-muted-foreground tabular-nums">
+                    <td className="py-3 px-3 font-bold text-[#027C45] font-mono whitespace-nowrap">{po.poNumber}</td>
+                    <td className="py-3 px-3 font-medium whitespace-nowrap">{po.supplierName}</td>
+                    <td className="py-3 px-3 text-muted-foreground tabular-nums whitespace-nowrap">
                       {po.issueDate ? new Date(po.issueDate).toLocaleDateString() : '-'}
                     </td>
-                    <td className="py-3 px-3 text-end font-bold tabular-nums">
+                    <td className="py-3 px-3 text-end font-bold tabular-nums whitespace-nowrap">
                       {formatCurrency(Number(po.totalAmount || 0), 'SAR', isRtl ? 'ar-SA' : 'en-US')}
                     </td>
-                    <td className="py-3 px-3 text-center">
+                    <td className="py-3 px-3 text-center whitespace-nowrap">
                       <span className={cn('px-2.5 py-0.5 rounded-full text-[11px] font-bold border', STATUS_BADGE[po.status] || STATUS_BADGE.DRAFT)}>
                         {po.status}
                       </span>
@@ -466,11 +469,23 @@ export function PurchaseOrdersPage() {
               </div>
               <div>
                 <label className="text-xs font-bold text-foreground mb-1 block">{t('Issue Date', 'تاريخ الإصدار')}</label>
-                <Input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} className="rounded-xl" />
+                <ResponsiveDatePicker
+                  value={issueDate}
+                  onChange={setIssueDate}
+                  todayLabel={t('Today', 'اليوم')}
+                />
               </div>
               <div>
                 <label className="text-xs font-bold text-foreground mb-1 block">{t('Expected Delivery', 'تاريخ التسليم المتوقع')}</label>
-                <Input type="date" value={expectedDeliveryDate} onChange={(e) => setExpectedDeliveryDate(e.target.value)} className="rounded-xl" />
+                <ResponsiveDatePicker
+                  value={expectedDeliveryDate}
+                  onChange={setExpectedDeliveryDate}
+                  min={issueDate || undefined}
+                  allowClear
+                  placeholder={t('Select date (optional)', 'اختر التاريخ (اختياري)')}
+                  todayLabel={t('Today', 'اليوم')}
+                  clearLabel={t('Clear', 'مسح')}
+                />
               </div>
             </div>
 

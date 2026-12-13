@@ -78,16 +78,16 @@ export function AppearanceSettings() {
 
       <div className="space-y-6">
         {/* Theme Selection */}
-        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-border pb-4">
-            <h2 className="text-sm font-extrabold text-foreground flex items-center gap-2">
-              <Paintbrush size={16} className="text-primary" />
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs p-4 sm:p-6 space-y-4 sm:space-y-5">
+          <div className="flex items-center justify-between border-b border-border pb-3 sm:pb-4">
+            <h2 className="text-xs sm:text-sm font-extrabold text-foreground flex items-center gap-2">
+              <Paintbrush size={16} className="text-primary shrink-0" />
               <span>{t('Theme Mode', 'وضع السمة')}</span>
             </h2>
-            <span className="text-xs text-muted-foreground">{t('Active:', 'النشط:')} <strong className="text-primary capitalize font-mono">{currentTheme}</strong></span>
+            <span className="text-[11px] sm:text-xs text-muted-foreground">{t('Active:', 'النشط:')} <strong className="text-primary capitalize font-mono">{currentTheme}</strong></span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
             {[
               { 
                 id: 'light', 
@@ -123,16 +123,18 @@ export function AppearanceSettings() {
                 <button
                   key={theme.id}
                   onClick={() => setAppearance(theme.id as any)}
-                  className={`group relative flex flex-col p-5 rounded-2xl border-2 text-start transition-all overflow-hidden cursor-pointer ${
+                  className={`group relative flex flex-col p-3 sm:p-5 rounded-2xl border-2 text-start transition-all overflow-hidden cursor-pointer min-w-0 ${
+                    theme.id === 'system' ? 'col-span-2 md:col-span-1' : ''
+                  } ${
                     active 
                       ? 'border-primary bg-primary/5 shadow-xs ring-2 ring-primary/20' 
                       : 'border-border bg-card hover:border-primary/40 hover:bg-muted/30'
                   }`}
                 >
                   {/* Miniature Visual App Preview Mockup */}
-                  <div className="w-full h-24 rounded-xl border border-border/60 overflow-hidden mb-4 shadow-xs flex flex-col pointer-events-none">
-                    <div className={`h-6 w-full ${theme.headerColor} flex items-center px-2 justify-between`}>
-                      <div className="h-2 w-12 rounded bg-primary/30" />
+                  <div className="w-full h-20 sm:h-24 rounded-xl border border-border/60 overflow-hidden mb-2.5 sm:mb-4 shadow-xs flex flex-col pointer-events-none">
+                    <div className={`h-5 sm:h-6 w-full ${theme.headerColor} flex items-center px-2 justify-between`}>
+                      <div className="h-2 w-10 sm:w-12 rounded bg-primary/30" />
                       <div className="h-2 w-2 rounded-full bg-accent" />
                     </div>
                     <div className="flex-1 flex min-h-0">
@@ -141,26 +143,26 @@ export function AppearanceSettings() {
                         <div className="h-2 w-3/4 rounded bg-white/20" />
                         <div className="h-2 w-1/2 rounded bg-white/20" />
                       </div>
-                      <div className="flex-1 p-2 space-y-1.5 bg-background">
-                        <div className={`h-3 w-full rounded ${theme.cardColor}`} />
+                      <div className="flex-1 p-1.5 sm:p-2 space-y-1.5 bg-background">
+                        <div className={`h-2.5 sm:h-3 w-full rounded ${theme.cardColor}`} />
                         <div className="h-2 w-4/5 rounded bg-muted" />
                         <div className="h-2 w-2/3 rounded bg-muted/60" />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 mb-1">
-                    <Icon size={18} className={active ? 'text-primary' : 'text-muted-foreground'} />
-                    <span className="text-sm font-black text-foreground">{theme.label}</span>
+                  <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+                    <Icon size={16} className={`shrink-0 sm:w-[18px] sm:h-[18px] ${active ? 'text-primary' : 'text-muted-foreground'}`} />
+                    <span className="text-xs sm:text-sm font-black text-foreground leading-snug">{theme.label}</span>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed font-medium">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed font-medium">
                     {theme.desc}
                   </p>
 
                   {active && (
-                    <div className="absolute top-3 end-3 p-1 rounded-full bg-primary text-primary-foreground">
-                      <CheckCircle2 size={16} />
+                    <div className="absolute top-2.5 end-2.5 sm:top-3 sm:end-3 p-0.5 sm:p-1 rounded-full bg-primary text-primary-foreground">
+                      <CheckCircle2 size={14} className="sm:w-4 sm:h-4" />
                     </div>
                   )}
                 </button>

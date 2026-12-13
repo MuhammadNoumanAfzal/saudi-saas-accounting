@@ -37,11 +37,11 @@ export function SecuritySettings() {
         </h1>
       </div>
 
-      {/* 3 Clean Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+      {/* 3 Clean Summary Cards — 2-in-a-row on Mobile, 3-col on Desktop */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="col-span-2 sm:col-span-1 rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
           <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            <Mail className="w-3.5 h-3.5 text-primary" />
+            <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
             <span>{t('Account Email', 'البريد الإلكتروني')}</span>
           </div>
           <div className="mt-1.5 text-sm font-bold text-foreground truncate">
@@ -49,29 +49,29 @@ export function SecuritySettings() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>{t('Authentication', 'نظام المصادقة')}</span>
+        <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span className="truncate">{t('Authentication', 'نظام المصادقة')}</span>
           </div>
-          <div className="mt-1.5 text-sm font-bold text-foreground">
+          <div className="mt-1.5 text-xs sm:text-sm font-bold text-foreground leading-snug">
             KB Daftar (PostgreSQL)
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            <Lock className="w-3.5 h-3.5 text-primary" />
-            <span>{t('Session Protection', 'حماية الجلسة')}</span>
+        <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <Lock className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span className="truncate">{t('Session Protection', 'حماية الجلسة')}</span>
           </div>
-          <div className="mt-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="mt-1.5 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 leading-snug">
             HttpOnly + SHA-256
           </div>
         </div>
       </div>
 
       {/* Active Session Card */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-primary" />

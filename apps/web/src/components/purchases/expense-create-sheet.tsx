@@ -20,6 +20,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
+import { ResponsiveDatePicker } from '@/components/ui/responsive-date-picker';
 
 interface ExpenseCreateSheetProps {
   open: boolean;
@@ -414,11 +415,11 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
                 {/* Date */}
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-foreground">{t('Expense Date', 'تاريخ المصروف')}</label>
-                  <input
-                    type="date"
+                  <ResponsiveDatePicker
                     value={expenseDate}
-                    onChange={(e) => setExpenseDate(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
+                    onChange={setExpenseDate}
+                    todayLabel={t('Today', 'اليوم')}
+                    className="h-9 rounded-lg text-xs"
                   />
                 </div>
 

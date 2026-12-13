@@ -16,7 +16,7 @@ export function PurchasesKpiSummaryCards({ cards }: PurchasesKpiSummaryCardsProp
   const { isRtl } = useTranslation();
 
   return (
-    <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-2.5 sm:gap-4 grid-cols-2 lg:grid-cols-4">
       {cards.map((card, idx) => (
         <div key={idx} className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs transition-all hover:border-indigo-500/30">
           <span className={`text-xs font-medium block mb-1 ${card.colorClass || 'text-slate-500 dark:text-slate-400'}`}>

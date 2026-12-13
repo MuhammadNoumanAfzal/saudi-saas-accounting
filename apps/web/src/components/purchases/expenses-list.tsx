@@ -123,7 +123,7 @@ export function ExpensesList() {
         </div>
 
         {/* Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 shrink-0">
+        <div className="flex items-center gap-2 py-0.5 sm:shrink-0">
           <Button
             type="button"
             onClick={() => refetch()}
@@ -139,10 +139,10 @@ export function ExpensesList() {
           <Button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer flex-1 sm:flex-initial justify-center shrink-0 flex items-center gap-1.5"
           >
-            <Plus className="w-4 h-4" />
-            <span>{t('Record Expense', 'تسجيل مصروف جديد')}</span>
+            <Plus className="w-4 h-4 shrink-0" />
+            <span className="truncate">{t('Record Expense', 'تسجيل مصروف جديد')}</span>
           </Button>
         </div>
       </div>

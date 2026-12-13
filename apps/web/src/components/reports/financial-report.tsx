@@ -2,7 +2,6 @@ import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { customFetch, useGetCurrentSession } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
-import { Calendar as CalendarPicker } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   RefreshCw, 
@@ -11,6 +10,8 @@ import {
   FileText, 
   ChevronLeft, 
   ChevronRight, 
+  ChevronDown,
+  Check,
   Scale, 
   TrendingUp, 
   TrendingDown, 
@@ -137,6 +138,9 @@ function formatDisplayDate(iso: string): string {
   return `${m}/${d}/${y}`;
 }
 
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS_SHORT = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
 function ReportDateField({
   value,
   onChange,
@@ -151,9 +155,60 @@ function ReportDateField({
   todayLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const selected = parseIsoDate(value);
+  const selected = parseIsoDate(value) ?? new Date();
+  const [viewYear, setViewYear] = useState(selected.getFullYear());
+  const [viewMonth, setViewMonth] = useState(selected.getMonth());
+
+  useEffect(() => {
+    if (open) {
+      const d = parseIsoDate(value) ?? new Date();
+      setViewYear(d.getFullYear());
+      setViewMonth(d.getMonth());
+    }
+  }, [open, value]);
+
   const minDate = min ? parseIsoDate(min) : undefined;
   const maxDate = max ? parseIsoDate(max) : undefined;
+  const todayIso = today();
+
+  const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
+
+  const cells: { date: Date; iso: string; outside: boolean }[] = [];
+  for (let i = firstDayOfMonth - 1; i >= 0; i--) {
+    const d = new Date(viewYear, viewMonth - 1, daysInPrevMonth - i);
+    cells.push({ date: d, iso: formatIsoDate(d), outside: true });
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = new Date(viewYear, viewMonth, day);
+    cells.push({ date: d, iso: formatIsoDate(d), outside: false });
+  }
+  while (cells.length % 7 !== 0) {
+    const nextDay = cells.length - firstDayOfMonth - daysInMonth + 1;
+    const d = new Date(viewYear, viewMonth + 1, nextDay);
+    cells.push({ date: d, iso: formatIsoDate(d), outside: true });
+  }
+
+  const goPrevMonth = () => {
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear((y) => Math.max(2020, y - 1));
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+  };
+
+  const goNextMonth = () => {
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear((y) => Math.min(2035, y + 1));
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+  };
+
+  const years = Array.from({ length: 16 }, (_, i) => 2020 + i);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -170,66 +225,111 @@ function ReportDateField({
         align="center"
         sideOffset={8}
         collisionPadding={12}
-        className="w-[308px] sm:w-[324px] max-w-[calc(100vw-1.5rem)] p-0 rounded-2xl border border-border bg-card shadow-[0_20px_50px_-14px_rgba(11,19,32,0.25)] overflow-hidden"
+        className="w-[310px] sm:w-[324px] max-w-[calc(100vw-1.5rem)] p-0 rounded-2xl border border-border bg-card shadow-[0_20px_50px_-14px_rgba(11,19,32,0.28)] overflow-hidden"
       >
-        <div className="p-3.5 sm:p-4">
-          <CalendarPicker
-            mode="single"
-            selected={selected}
-            defaultMonth={selected}
-            captionLayout="dropdown"
-            startMonth={new Date(2020, 0)}
-            endMonth={new Date(2035, 11)}
-            disabled={(date) => {
-              if (minDate && date < minDate) return true;
-              if (maxDate && date > maxDate) return true;
-              return false;
-            }}
-            onSelect={(date) => {
-              if (date) {
-                onChange(formatIsoDate(date));
-                setOpen(false);
-              }
-            }}
-            className="w-full p-0 bg-transparent"
-            classNames={{
-              root: 'w-full',
-              months: 'relative flex flex-col w-full',
-              month: 'flex w-full flex-col gap-3',
-              nav: 'absolute inset-x-0 top-0.5 flex w-full items-center justify-between z-10 pointer-events-none',
-              button_previous:
-                'pointer-events-auto h-8 w-8 rounded-xl border border-border bg-background hover:bg-emerald-50 hover:text-[#027C45] hover:border-[#027C45]/30 flex items-center justify-center transition-colors cursor-pointer',
-              button_next:
-                'pointer-events-auto h-8 w-8 rounded-xl border border-border bg-background hover:bg-emerald-50 hover:text-[#027C45] hover:border-[#027C45]/30 flex items-center justify-center transition-colors cursor-pointer',
-              month_caption: 'flex h-9 w-full items-center justify-center px-10',
-              dropdowns: 'flex items-center justify-center gap-2 text-sm font-bold',
-              dropdown_root:
-                'relative rounded-xl border border-border bg-muted/40 hover:border-[#027C45]/40 transition-colors',
-              caption_label:
-                'select-none font-bold text-foreground flex h-8 items-center gap-1.5 px-2.5 text-[13.5px]',
-              table: 'w-full border-collapse',
-              weekdays: 'grid grid-cols-7 gap-1 mb-1.5 border-b border-border/60 pb-1.5',
-              weekday:
-                'text-center text-[11.5px] font-bold text-muted-foreground uppercase tracking-wide select-none',
-              week: 'grid grid-cols-7 gap-1 mt-1',
-              day: 'flex items-center justify-center p-0 text-center',
-              day_button:
-                'h-9 w-9 rounded-xl text-[13.5px] font-semibold flex items-center justify-center transition-all hover:bg-emerald-50 hover:text-[#027C45] cursor-pointer data-[selected-single=true]:bg-[#027C45] data-[selected-single=true]:text-white data-[selected-single=true]:font-bold data-[selected-single=true]:shadow-[0_4px_12px_-2px_rgba(2,124,69,0.5)]',
-              today: 'rounded-xl bg-emerald-50/90 text-[#027C45] font-bold',
-              outside: 'text-muted-foreground/45',
-            }}
-          />
+        {/* Header: Prev / Month & Year Selectors / Next */}
+        <div className="flex items-center justify-between gap-2 px-3.5 pt-3.5 pb-2.5 border-b border-border/60 bg-muted/20">
+          <button
+            type="button"
+            onClick={goPrevMonth}
+            aria-label="Previous month"
+            className="h-8 w-8 shrink-0 rounded-xl border border-border bg-background hover:bg-emerald-50 hover:text-[#027C45] hover:border-[#027C45]/40 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ChevronLeft size={16} />
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <select
+              value={viewMonth}
+              onChange={(e) => setViewMonth(Number(e.target.value))}
+              className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-bold text-foreground focus:border-[#027C45] focus:outline-none cursor-pointer"
+            >
+              {MONTHS_SHORT.map((m, idx) => (
+                <option key={m} value={idx}>
+                  {m}
+                </option>
+              ))}
+            </select>
+            <select
+              value={viewYear}
+              onChange={(e) => setViewYear(Number(e.target.value))}
+              className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-bold text-foreground focus:border-[#027C45] focus:outline-none cursor-pointer"
+            >
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={goNextMonth}
+            aria-label="Next month"
+            className="h-8 w-8 shrink-0 rounded-xl border border-border bg-background hover:bg-emerald-50 hover:text-[#027C45] hover:border-[#027C45]/40 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ChevronRight size={16} />
+          </button>
         </div>
-        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 bg-muted/25">
-          <span className="text-[11.5px] font-semibold text-muted-foreground tabular-nums">
+
+        {/* Days Grid */}
+        <div className="p-3">
+          <div className="grid grid-cols-7 gap-1 mb-1.5">
+            {WEEKDAYS_SHORT.map((wd) => (
+              <div
+                key={wd}
+                className="text-center text-[11px] font-extrabold text-muted-foreground uppercase py-1 select-none"
+              >
+                {wd}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {cells.map((cell) => {
+              const isSelected = cell.iso === value;
+              const isToday = cell.iso === todayIso;
+              const isDisabled =
+                (minDate && cell.date < minDate) || (maxDate && cell.date > maxDate);
+
+              return (
+                <button
+                  key={cell.iso}
+                  type="button"
+                  disabled={Boolean(isDisabled)}
+                  onClick={() => {
+                    onChange(cell.iso);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    'h-9 w-full rounded-xl text-[13.5px] font-semibold tabular-nums flex items-center justify-center transition-all select-none',
+                    isDisabled
+                      ? 'opacity-30 cursor-not-allowed'
+                      : 'cursor-pointer hover:bg-emerald-50 hover:text-[#027C45]',
+                    cell.outside && !isSelected && 'text-muted-foreground/45 font-normal',
+                    isToday && !isSelected && 'ring-1 ring-[#027C45]/50 bg-emerald-50/70 text-[#027C45] font-bold',
+                    isSelected &&
+                      'bg-[#027C45] text-white font-extrabold shadow-[0_4px_12px_-2px_rgba(2,124,69,0.55)] hover:bg-[#02693a] hover:text-white'
+                  )}
+                >
+                  {cell.date.getDate()}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between border-t border-border px-3.5 py-2.5 bg-muted/20">
+          <span className="text-xs font-bold text-foreground tabular-nums">
             {formatDisplayDate(value)}
           </span>
           <button
             type="button"
             onClick={() => {
-              const tIso = today();
-              if ((!min || tIso >= min) && (!max || tIso <= max)) {
-                onChange(tIso);
+              if ((!min || todayIso >= min) && (!max || todayIso <= max)) {
+                onChange(todayIso);
               }
               setOpen(false);
             }}
@@ -264,6 +364,7 @@ export function FinancialReport({ kind }: { kind: Kind }) {
   const [page, setPage] = useState(1);
   const [account, setAccount] = useState('');
   const [accountPage, setAccountPage] = useState(1);
+  const [accountPickerOpen, setAccountPickerOpen] = useState(false);
   const [exporting, setExporting] = useState('');
 
   useEffect(() => {
@@ -479,22 +580,22 @@ export function FinancialReport({ kind }: { kind: Kind }) {
           </div>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 py-0.5 sm:shrink-0">
+        {/* Action Controls — Single Row on Mobile, Unchanged on Desktop */}
+        <div className="grid grid-cols-4 sm:flex sm:flex-nowrap items-center gap-1.5 sm:gap-2 py-0.5 sm:shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-8.5 px-2.5 sm:px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8 sm:h-8.5 px-1.5 sm:px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-[11px] sm:text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1 sm:gap-1.5"
             title={t('Refresh Report', 'تحديث التقرير')}
             disabled={query.isFetching || !org}
             onClick={() => void query.refetch()}
           >
             <RefreshCw
-              size={13}
-              className={cn(query.isFetching && 'animate-spin', 'text-muted-foreground')}
+              size={12}
+              className={cn(query.isFetching && 'animate-spin', 'text-muted-foreground shrink-0')}
             />
-            <span>{t('Refresh', 'تحديث')}</span>
+            <span className="truncate">{t('Refresh', 'تحديث')}</span>
           </Button>
 
           {(['csv', 'xlsx', 'pdf'] as const)
@@ -505,7 +606,7 @@ export function FinancialReport({ kind }: { kind: Kind }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8.5 px-2.5 sm:px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+                className="h-8 sm:h-8.5 px-1.5 sm:px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-[11px] sm:text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1 sm:gap-1.5"
                 disabled={!report || query.isFetching || !!exporting}
                 onClick={() => void download(format)}
               >
@@ -605,65 +706,140 @@ export function FinancialReport({ kind }: { kind: Kind }) {
       </div>
 
       {/* Account Ledger Account Selector Card */}
-      {kind === 'account-ledger' && (
-        <div className="p-4 px-5 rounded-2xl bg-card border border-border shadow-xs flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
-          <div className="min-w-0 flex-1 space-y-1">
+      {kind === 'account-ledger' && (() => {
+        const matchedAccount = accounts.data?.items.find((a) => a.accountId === accountId);
+        const selectedAccountLabel = matchedAccount
+          ? `${matchedAccount.code} - ${isRtl ? matchedAccount.nameArabic : matchedAccount.nameEnglish}`
+          : account
+            ? String(report?.accountNameEn || account)
+            : t('Select account', 'اختر الحساب');
+
+        return (
+          <div className="p-3.5 sm:p-4 sm:px-5 rounded-2xl bg-card border border-border shadow-xs space-y-1.5">
             <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
               <BookOpen size={12} />
               <span>{t('Select Ledger Account', 'اختر حساب الأستاذ')}</span>
             </label>
-            <select
-              className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold cursor-pointer focus:ring-2 focus:ring-primary/20 outline-none"
-              value={accountId}
-              onChange={(e) => {
-                setAccount(e.target.value);
-                setPage(1);
-              }}
-            >
-              {!accountId && <option value="">{t('Select account', 'اختر الحساب')}</option>}
-              {account &&
-                !accounts.data?.items.some((a) => a.accountId === account) && (
-                  <option value={account}>
-                    {String(report?.accountNameEn || account)}
-                  </option>
-                )}
-              {accounts.data?.items.map((a) => (
-                <option key={a.accountId} value={a.accountId}>
-                  {a.code} - {isRtl ? a.nameArabic : a.nameEnglish}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <Popover open={accountPickerOpen} onOpenChange={setAccountPickerOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={t('Select Ledger Account', 'اختر حساب الأستاذ')}
+                      className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground cursor-pointer hover:border-[#027C45]/50 focus:ring-2 focus:ring-primary/20 outline-none flex items-center justify-between gap-2 transition-colors"
+                    >
+                      <span className="truncate text-start">{selectedAccountLabel}</span>
+                      <ChevronDown
+                        size={14}
+                        className={cn(
+                          'text-muted-foreground shrink-0 transition-transform duration-150',
+                          accountPickerOpen && 'rotate-180',
+                        )}
+                      />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    sideOffset={6}
+                    collisionPadding={12}
+                    className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] p-1.5 rounded-xl border border-border bg-card shadow-xl max-h-64 overflow-y-auto z-50"
+                  >
+                    <div className="space-y-0.5">
+                      {account &&
+                        !accounts.data?.items.some((a) => a.accountId === account) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAccount(account);
+                              setPage(1);
+                              setAccountPickerOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-medium transition-colors cursor-pointer',
+                              accountId === account
+                                ? 'bg-[#027C45]/10 text-[#027C45] font-semibold'
+                                : 'text-foreground hover:bg-muted',
+                            )}
+                          >
+                            <span className="truncate">
+                              {String(report?.accountNameEn || account)}
+                            </span>
+                            {accountId === account && (
+                              <Check size={14} className="shrink-0 text-[#027C45]" />
+                            )}
+                          </button>
+                        )}
+                      {accounts.data?.items.map((a) => {
+                        const isSelected = a.accountId === accountId;
+                        return (
+                          <button
+                            key={a.accountId}
+                            type="button"
+                            onClick={() => {
+                              setAccount(a.accountId);
+                              setPage(1);
+                              setAccountPickerOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-medium transition-colors cursor-pointer',
+                              isSelected
+                                ? 'bg-[#027C45]/10 text-[#027C45] font-semibold'
+                                : 'text-foreground hover:bg-muted',
+                            )}
+                          >
+                            <span className="truncate">
+                              <span className="font-mono font-bold">{a.code}</span>
+                              {' - '}
+                              {isRtl ? a.nameArabic : a.nameEnglish}
+                            </span>
+                            {isSelected && (
+                              <Check size={14} className="shrink-0 text-[#027C45]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                      {!accounts.data?.items.length && !account && (
+                        <div className="px-2.5 py-3 text-center text-xs text-muted-foreground">
+                          {t('No accounts available', 'لا توجد حسابات متاحة')}
+                        </div>
+                      )}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 w-9 p-0 rounded-xl cursor-pointer"
+                  aria-label="Previous account page"
+                  title="Previous account page"
+                  disabled={accountPage === 1 || accounts.isFetching}
+                  onClick={() => setAccountPage((p) => p - 1)}
+                >
+                  <ChevronLeft size={16} />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 w-9 p-0 rounded-xl cursor-pointer"
+                  aria-label="Next account page"
+                  title="Next account page"
+                  disabled={
+                    accountPage * 25 >= (accounts.data?.total || 0) || accounts.isFetching
+                  }
+                  onClick={() => setAccountPage((p) => p + 1)}
+                >
+                  <ChevronRight size={16} />
+                </Button>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-9 w-9 p-0 rounded-xl cursor-pointer"
-              aria-label="Previous account page"
-              title="Previous account page"
-              disabled={accountPage === 1 || accounts.isFetching}
-              onClick={() => setAccountPage((p) => p - 1)}
-            >
-              <ChevronLeft size={16} />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-9 w-9 p-0 rounded-xl cursor-pointer"
-              aria-label="Next account page"
-              title="Next account page"
-              disabled={
-                accountPage * 25 >= (accounts.data?.total || 0) || accounts.isFetching
-              }
-              onClick={() => setAccountPage((p) => p + 1)}
-            >
-              <ChevronRight size={16} />
-            </Button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {accounts.isError && kind === 'account-ledger' && (
         <div
@@ -734,21 +910,21 @@ export function FinancialReport({ kind }: { kind: Kind }) {
                 <div
                   key={key}
                   className={cn(
-                    'p-3.5 sm:p-4 rounded-xl bg-card border border-border hover:border-primary/40 shadow-xs transition-all select-none hover:shadow-sm min-w-0',
+                    'p-4 rounded-xl bg-card border border-border hover:border-primary/40 shadow-xs transition-all select-none hover:shadow-sm min-w-0',
                     isOddLast && 'col-span-2 lg:col-span-1'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-muted-foreground truncate">
+                    <span className="text-[13px] sm:text-[11px] font-bold sm:font-semibold text-muted-foreground truncate">
                       {label(key)} {visual.labelExtra}
                     </span>
-                    <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center shrink-0', visual.iconClass)}>
-                      <VisualIcon className="w-3.5 h-3.5" />
+                    <div className={cn('w-8 h-8 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0', visual.iconClass)}>
+                      <VisualIcon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     </div>
                   </div>
-                  <div className={cn('text-lg sm:text-xl font-extrabold mt-2 tabular-nums break-words leading-tight', visual.valClass)}>
+                  <div className={cn('text-xl font-extrabold mt-2.5 sm:mt-2 tabular-nums break-words leading-tight', visual.valClass)}>
                     {exactReportAmount(report[key])}
-                    <span className="text-[11px] font-sans font-semibold text-muted-foreground ml-1.5">
+                    <span className="text-xs sm:text-[11px] font-sans font-semibold text-muted-foreground ml-1.5">
                       {report.currency}
                     </span>
                   </div>

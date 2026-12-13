@@ -11,7 +11,7 @@ export function ExpenseKpiCards({ totalCount, totalSpent, totalVat }: ExpenseKpi
   const { t } = useTranslation();
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3">
       {/* Card 1: Total Expense Records */}
       <div 
         className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs hover:border-primary/50 transition-all cursor-pointer select-none hover:shadow-md active:scale-[0.99]"
@@ -44,7 +44,7 @@ export function ExpenseKpiCards({ totalCount, totalSpent, totalVat }: ExpenseKpi
 
       {/* Card 3: Input VAT Recoverable */}
       <div 
-        className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs hover:border-emerald-500/50 transition-all cursor-pointer select-none hover:shadow-md active:scale-[0.99]"
+        className="col-span-2 sm:col-span-1 p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs hover:border-emerald-500/50 transition-all cursor-pointer select-none hover:shadow-md active:scale-[0.99]"
         title={t('Input VAT Recoverable', 'ضريبة المدخلات المستردة')}
       >
         <div className="flex items-center justify-between">

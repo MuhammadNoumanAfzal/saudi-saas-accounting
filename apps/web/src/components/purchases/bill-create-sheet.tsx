@@ -14,6 +14,7 @@ import {
 } from '@workspace/api-client-react';
 import { X, Plus, Trash2, Building2, Calendar, FileText, DollarSign, Calculator } from 'lucide-react';
 import { BillLineItemsTable } from './bill-line-items-table';
+import { ResponsiveDatePicker } from '@/components/ui/responsive-date-picker';
 import {
   Sheet,
   SheetContent,
@@ -312,11 +313,11 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {isRtl ? 'تاريخ الفاتورة' : 'Bill Date'}
               </label>
-              <input
-                type="date"
+              <ResponsiveDatePicker
                 value={issueDate}
-                onChange={(e) => setIssueDate(e.target.value)}
-                className="w-full py-2 px-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-900 dark:text-slate-100"
+                onChange={setIssueDate}
+                todayLabel={isRtl ? 'اليوم' : 'Today'}
+                className="h-9.5 rounded-lg bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
               />
             </div>
 
@@ -324,11 +325,12 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {isRtl ? 'تاريخ الاستحقاق' : 'Due Date'}
               </label>
-              <input
-                type="date"
+              <ResponsiveDatePicker
                 value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full py-2 px-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-900 dark:text-slate-100"
+                onChange={setDueDate}
+                min={issueDate || undefined}
+                todayLabel={isRtl ? 'اليوم' : 'Today'}
+                className="h-9.5 rounded-lg bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
               />
             </div>
           </div>

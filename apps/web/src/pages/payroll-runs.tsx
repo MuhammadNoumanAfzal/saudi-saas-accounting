@@ -112,21 +112,21 @@ export function PayrollRunsPage() {
         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
           {t('Payroll Runs (GOSI & WPS)', 'مسيرات الرواتب والتأمينات')}
         </h1>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 rounded-xl">
+        <div className="flex flex-nowrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 w-9 sm:w-auto px-0 sm:px-3 rounded-xl shrink-0 cursor-pointer">
             <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
           </Button>
-          <Button onClick={handleGenerate} disabled={busy} className="h-9 px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5">
-            <Plus className="w-4 h-4" /> {t('Generate Monthly Payroll', 'إنشاء مسير شهري')}
+          <Button onClick={handleGenerate} disabled={busy} className="h-9 flex-1 sm:flex-none px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5 whitespace-nowrap cursor-pointer">
+            <Plus className="w-4 h-4 shrink-0" /> {t('Generate Monthly Payroll', 'إنشاء مسير شهري')}
           </Button>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+      <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs">
+        <div className="-mx-3.5 px-3.5 sm:mx-0 sm:px-0 overflow-x-auto">
+          <table className="w-full min-w-[680px] text-sm">
             <thead>
-              <tr className="border-b border-border text-xs text-muted-foreground uppercase">
+              <tr className="border-b border-border text-xs text-muted-foreground uppercase whitespace-nowrap">
                 <th className="py-3 px-3 text-start">{t('Run #', 'رقم المسير')}</th>
                 <th className="py-3 px-3 text-center">{t('Employees', 'الموظفون')}</th>
                 <th className="py-3 px-3 text-end">{t('Gross', 'الإجمالي')}</th>
@@ -145,7 +145,7 @@ export function PayrollRunsPage() {
                 </tr>
               ) : (
                 runs.map((r) => (
-                  <tr key={r.id} className="hover:bg-muted/30">
+                  <tr key={r.id} className="hover:bg-muted/30 whitespace-nowrap">
                     <td className="py-3 px-3 font-mono font-bold text-[#027C45]">{r.runNumber}</td>
                     <td className="py-3 px-3 text-center font-bold">{r.employeeCount}</td>
                     <td className="py-3 px-3 text-end tabular-nums">{formatCurrency(Number(r.totalGross), 'SAR', isRtl ? 'ar-SA' : 'en-US')}</td>
@@ -162,11 +162,11 @@ export function PayrollRunsPage() {
                     </td>
                     <td className="py-3 px-3">
                       <div className="flex items-center justify-end gap-1.5">
-                        <Button variant="ghost" size="sm" onClick={() => setSelectedRunId(r.id)} className="h-8 w-8 p-0">
+                        <Button variant="ghost" size="sm" onClick={() => setSelectedRunId(r.id)} className="h-8 w-8 p-0 cursor-pointer">
                           <Eye className="w-4 h-4" />
                         </Button>
                         {r.status !== 'PAID' && (
-                          <Button variant="outline" size="sm" onClick={() => handlePost(r)} className="h-8 px-2.5 text-xs font-semibold text-[#027C45] border-[#027C45]/30 gap-1">
+                          <Button variant="outline" size="sm" onClick={() => handlePost(r)} className="h-8 px-2.5 text-xs font-semibold text-[#027C45] border-[#027C45]/30 gap-1 cursor-pointer">
                             <CheckCircle2 className="w-3.5 h-3.5" /> {t('Post', 'ترحيل')}
                           </Button>
                         )}
@@ -182,44 +182,44 @@ export function PayrollRunsPage() {
 
       {/* Payroll Run Detail & WPS Export Dialog */}
       <Dialog open={!!selectedRunId} onOpenChange={(o) => !o && setSelectedRunId(null)}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 rounded-2xl">
           {runDetail && (
             <div className="space-y-4">
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <Banknote className="w-5 h-5 text-[#027C45]" />
-                  {runDetail.runNumber} ({runDetail.status})
+                <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <Banknote className="w-5 h-5 text-[#027C45] shrink-0" />
+                  <span className="truncate">{runDetail.runNumber} ({runDetail.status})</span>
                 </DialogTitle>
               </DialogHeader>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => handleExportWps(runDetail)} className="rounded-xl text-xs gap-1.5">
-                  <Download className="w-3.5 h-3.5" /> {t('Download WPS CSV', 'تحميل ملف WPS')}
+                <Button variant="outline" size="sm" onClick={() => handleExportWps(runDetail)} className="flex-1 sm:flex-none rounded-xl text-xs gap-1.5 whitespace-nowrap cursor-pointer">
+                  <Download className="w-3.5 h-3.5 shrink-0" /> {t('Download WPS CSV', 'تحميل ملف WPS')}
                 </Button>
                 {runDetail.status !== 'PAID' && (
-                  <Button size="sm" onClick={() => handlePost(runDetail)} className="rounded-xl text-xs gap-1.5 bg-[#027C45] hover:bg-[#026437] text-white font-bold">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> {t('Post to Accounting & Mark Paid', 'ترحيل للمحاسبة')}
+                  <Button size="sm" onClick={() => handlePost(runDetail)} className="flex-1 sm:flex-none rounded-xl text-xs gap-1.5 bg-[#027C45] hover:bg-[#026437] text-white font-bold whitespace-nowrap cursor-pointer">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {t('Post to Accounting & Mark Paid', 'ترحيل للمحاسبة')}
                   </Button>
                 )}
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+              <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+                <table className="w-full min-w-[560px] text-xs">
                   <thead>
-                    <tr className="border-b border-border text-muted-foreground uppercase">
-                      <th className="py-2 text-start">{t('Employee', 'الموظف')}</th>
-                      <th className="py-2 text-end">{t('Gross', 'الإجمالي')}</th>
-                      <th className="py-2 text-end">{t('GOSI Emp', 'حصة الموظف')}</th>
-                      <th className="py-2 text-end">{t('GOSI Er', 'حصة الشركة')}</th>
-                      <th className="py-2 text-end">{t('Net Pay', 'الصافي')}</th>
+                    <tr className="border-b border-border text-muted-foreground uppercase whitespace-nowrap">
+                      <th className="py-2 px-2 text-start">{t('Employee', 'الموظف')}</th>
+                      <th className="py-2 px-2 text-end">{t('Gross', 'الإجمالي')}</th>
+                      <th className="py-2 px-2 text-end">{t('GOSI Emp', 'حصة الموظف')}</th>
+                      <th className="py-2 px-2 text-end">{t('GOSI Er', 'حصة الشركة')}</th>
+                      <th className="py-2 px-2 text-end">{t('Net Pay', 'الصافي')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">
                     {(runDetail.items || []).map((it: any) => (
-                      <tr key={it.id}>
-                        <td className="py-2 font-semibold">{it.employeeName} <span className="text-muted-foreground font-mono">({it.employeeCode})</span></td>
-                        <td className="py-2 text-end tabular-nums">SAR {Number(it.grossSalary).toFixed(2)}</td>
-                        <td className="py-2 text-end text-rose-600 tabular-nums">-SAR {Number(it.gosiEmployee).toFixed(2)}</td>
-                        <td className="py-2 text-end text-amber-700 tabular-nums">SAR {Number(it.gosiEmployer).toFixed(2)}</td>
-                        <td className="py-2 text-end font-black text-[#027C45] tabular-nums">SAR {Number(it.netSalary).toFixed(2)}</td>
+                      <tr key={it.id} className="whitespace-nowrap">
+                        <td className="py-2 px-2 font-semibold">{it.employeeName} <span className="text-muted-foreground font-mono">({it.employeeCode})</span></td>
+                        <td className="py-2 px-2 text-end tabular-nums">SAR {Number(it.grossSalary).toFixed(2)}</td>
+                        <td className="py-2 px-2 text-end text-rose-600 tabular-nums">-SAR {Number(it.gosiEmployee).toFixed(2)}</td>
+                        <td className="py-2 px-2 text-end text-amber-700 tabular-nums">SAR {Number(it.gosiEmployer).toFixed(2)}</td>
+                        <td className="py-2 px-2 text-end font-black text-[#027C45] tabular-nums">SAR {Number(it.netSalary).toFixed(2)}</td>
                       </tr>
                     ))}
                   </tbody>

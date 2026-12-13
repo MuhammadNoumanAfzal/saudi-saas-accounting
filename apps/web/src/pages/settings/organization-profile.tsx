@@ -8,6 +8,7 @@ import {
 } from '@workspace/api-client-react';
 import { useTranslation, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { queryClient } from '@/lib/queryClient';
 import { 
   Building2, 
@@ -18,6 +19,7 @@ import {
   Printer, 
   Landmark, 
   Check, 
+  ChevronDown,
   ArrowLeft, 
   ArrowRight, 
   Upload, 
@@ -71,6 +73,8 @@ export function OrganizationProfile() {
   
   // Multi-step form step state (0 to 3)
   const [activeStep, setActiveStep] = useState(0);
+  const [fiscalOpen, setFiscalOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
 
   useEffect(() => {
     if (activeOrg) {
@@ -353,7 +357,7 @@ export function OrganizationProfile() {
       </div>
 
       {/* 3. Multi-Form Stepper & Progress Bar Card */}
-      <div className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-5">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-4 sm:space-y-5">
         {/* Progress Bar Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
@@ -368,11 +372,11 @@ export function OrganizationProfile() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="text-[11px] font-bold text-muted-foreground font-mono">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <span className="text-[11px] font-bold text-muted-foreground font-mono shrink-0">
               {completeness}% {t('Completed', 'مكتمل')}
             </span>
-            <div className="w-28 bg-muted rounded-full h-2 overflow-hidden border border-border/40">
+            <div className="flex-1 sm:flex-none sm:w-28 bg-muted rounded-full h-2 overflow-hidden border border-border/40">
               <div 
                 className="bg-primary h-2 rounded-full transition-all duration-500 ease-out" 
                 style={{ width: `${completeness}%` }} 
@@ -382,7 +386,7 @@ export function OrganizationProfile() {
         </div>
 
         {/* Stepper Steps Interactive Navigation */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-2.5 pt-1 sm:pt-2">
           {steps.map((st, idx) => {
             const Icon = st.icon;
             const isActive = activeStep === idx;
@@ -394,7 +398,7 @@ export function OrganizationProfile() {
                 type="button"
                 onClick={() => setActiveStep(idx)}
                 className={cn(
-                  'flex items-center gap-3 p-3 rounded-xl border text-left rtl:text-right transition-all cursor-pointer select-none relative overflow-hidden',
+                  'flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl border text-left rtl:text-right transition-all cursor-pointer select-none relative overflow-hidden',
                   isActive
                     ? 'bg-primary/10 border-primary shadow-xs ring-1 ring-primary/30'
                     : 'bg-background hover:bg-muted/40 border-border text-muted-foreground'
@@ -402,7 +406,7 @@ export function OrganizationProfile() {
               >
                 <div
                   className={cn(
-                    'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold transition-colors',
+                    'w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold transition-colors',
                     isActive
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : isDone
@@ -414,7 +418,7 @@ export function OrganizationProfile() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       {t(`Step ${idx + 1}`, `خطوة ${idx + 1}`)}
                     </span>
@@ -424,7 +428,7 @@ export function OrganizationProfile() {
                   </div>
                   <p
                     className={cn(
-                      'text-xs font-bold truncate mt-0.5',
+                      'text-[11px] sm:text-xs font-bold truncate mt-0.5',
                       isActive ? 'text-primary' : 'text-foreground'
                     )}
                   >
@@ -519,7 +523,7 @@ export function OrganizationProfile() {
             </div>
 
             {/* Registration Fields Card */}
-            <div className="p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5">
+            <div className="p-4 sm:p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5">
               <div className="flex items-center gap-2.5 border-b border-border/80 pb-3.5">
                 <div className="p-2 bg-primary/10 rounded-xl text-primary">
                   <Building2 size={16} />
@@ -609,7 +613,7 @@ export function OrganizationProfile() {
                 </label>
 
                 <label className="block">
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-1.5">
                     <span className="text-xs font-bold text-foreground">
                       {t('VAT Number (ZATCA)', 'الرقم الضريبي (هيئة الزكاة والضريبة)')}
                     </span>
@@ -633,7 +637,7 @@ export function OrganizationProfile() {
 
         {/* STEP 2: NATIONAL ADDRESS & LOCATION */}
         {activeStep === 1 && (
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5 fade-up">
+          <div className="p-4 sm:p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5 fade-up">
             <div className="flex items-center gap-2.5 border-b border-border/80 pb-3.5">
               <div className="p-2 bg-primary/10 rounded-xl text-primary">
                 <MapPin size={16} />
@@ -744,7 +748,7 @@ export function OrganizationProfile() {
 
         {/* STEP 3: CONTACT & DIGITAL COMMUNICATION */}
         {activeStep === 2 && (
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5 fade-up">
+          <div className="p-4 sm:p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5 fade-up">
             <div className="flex items-center gap-2.5 border-b border-border/80 pb-3.5">
               <div className="p-2 bg-primary/10 rounded-xl text-primary">
                 <Globe2 size={16} />
@@ -802,7 +806,7 @@ export function OrganizationProfile() {
 
         {/* STEP 4: FINANCIAL & TAX ACCOUNTING PARAMETERS */}
         {activeStep === 3 && (
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5 fade-up">
+          <div className="p-4 sm:p-6 rounded-2xl bg-card border border-border shadow-xs space-y-5 fade-up">
             <div className="flex items-center gap-2.5 border-b border-border/80 pb-3.5">
               <div className="p-2 bg-primary/10 rounded-xl text-primary">
                 <Landmark size={16} />
@@ -815,52 +819,129 @@ export function OrganizationProfile() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="block">
+              <div className="block">
                 <span className="mb-1.5 block text-xs font-bold text-foreground">
                   {t('Fiscal Year Start', 'بداية السنة المالية')}
                 </span>
-                <select 
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs" 
-                  value={form.fiscalYearStart || '01-01'} 
-                  onChange={e => set('fiscalYearStart', e.target.value)}
-                >
-                  {form.fiscalYearStart && !FISCAL_YEAR_STARTS.includes(form.fiscalYearStart) &&
-                    <option value={form.fiscalYearStart} disabled>{form.fiscalYearStart}</option>}
-                  {FISCAL_YEAR_STARTS.map((value, month) => (
-                    <option key={value} value={value}>
-                      {t(
-                        new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
-                        new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
-                      )}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <Popover open={fiscalOpen} onOpenChange={setFiscalOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      disabled={!canEdit || update.isPending}
+                      className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer hover:border-[#027C45]/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs flex items-center justify-between gap-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <span className="truncate text-start">
+                        {(() => {
+                          const currentVal = form.fiscalYearStart || '01-01';
+                          const idx = FISCAL_YEAR_STARTS.indexOf(currentVal);
+                          if (idx === -1) return currentVal;
+                          return t(
+                            new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, idx, 1))),
+                            new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, idx, 1))),
+                          );
+                        })()}
+                      </span>
+                      <ChevronDown className={cn('w-4 h-4 text-muted-foreground shrink-0 transition-transform', fiscalOpen && 'rotate-180')} />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    sideOffset={6}
+                    collisionPadding={12}
+                    className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] p-1.5 rounded-xl border border-border bg-card shadow-xl max-h-60 overflow-y-auto z-50"
+                  >
+                    <div className="space-y-0.5">
+                      {FISCAL_YEAR_STARTS.map((value, month) => {
+                        const isSelected = (form.fiscalYearStart || '01-01') === value;
+                        const label = t(
+                          new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
+                          new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, month, 1))),
+                        );
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => {
+                              set('fiscalYearStart', value);
+                              setFiscalOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-medium transition-colors cursor-pointer',
+                              isSelected ? 'bg-[#027C45]/10 text-[#027C45] font-semibold' : 'text-foreground hover:bg-muted',
+                            )}
+                          >
+                            <span className="truncate">{label}</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[#027C45]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
 
-              <label className="block">
+              <div className="block">
                 <span className="mb-1.5 block text-xs font-bold text-foreground">
                   {t('Default System Language', 'لغة النظام المفضلة')}
                 </span>
-                <select 
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs" 
-                  value={form.defaultLanguage || 'en'} 
-                  onChange={e => set('defaultLanguage', e.target.value)}
-                >
-                  <option value="en">English (الإنجليزية)</option>
-                  <option value="ar">العربية (Arabic)</option>
-                </select>
-              </label>
+                <Popover open={langOpen} onOpenChange={setLangOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      disabled={!canEdit || update.isPending}
+                      className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground cursor-pointer hover:border-[#027C45]/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs flex items-center justify-between gap-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <span className="truncate text-start">
+                        {(form.defaultLanguage || 'en') === 'ar' ? 'العربية (Arabic)' : 'English (الإنجليزية)'}
+                      </span>
+                      <ChevronDown className={cn('w-4 h-4 text-muted-foreground shrink-0 transition-transform', langOpen && 'rotate-180')} />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    sideOffset={6}
+                    collisionPadding={12}
+                    className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] p-1.5 rounded-xl border border-border bg-card shadow-xl z-50"
+                  >
+                    <div className="space-y-0.5">
+                      {[
+                        { value: 'en', label: 'English (الإنجليزية)' },
+                        { value: 'ar', label: 'العربية (Arabic)' },
+                      ].map((opt) => {
+                        const isSelected = (form.defaultLanguage || 'en') === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              set('defaultLanguage', opt.value);
+                              setLangOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-medium transition-colors cursor-pointer',
+                              isSelected ? 'bg-[#027C45]/10 text-[#027C45] font-semibold' : 'text-foreground hover:bg-muted',
+                            )}
+                          >
+                            <span className="truncate">{opt.label}</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[#027C45]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
 
             {/* Saudi ZATCA Auto-Configured Standards (Read-Only Summary) */}
-            <div className="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 p-4">
+            <div className="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 sm:p-4">
               <div className="flex items-center gap-2 mb-3">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span className="text-xs font-bold text-foreground">
                   {t('Saudi ZATCA System Standards (Auto-Configured)', 'معايير هيئة الزكاة المعتمدة (مُعدّة تلقائياً)')}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                 <div className="rounded-lg bg-background/80 border border-border/60 p-3">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {t('Base Currency', 'العملة الأساسية')}
@@ -894,26 +975,26 @@ export function OrganizationProfile() {
       </fieldset>
 
       {/* 5. Stepper Navigation Bottom Controls */}
-      <div className="p-4 px-5 rounded-2xl bg-card border border-border shadow-xs flex items-center justify-between gap-3">
+      <div className="p-3.5 sm:p-4 sm:px-5 rounded-2xl bg-card border border-border shadow-xs flex items-center justify-between gap-2 sm:gap-3">
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={activeStep === 0}
           onClick={() => setActiveStep(prev => Math.max(0, prev - 1))}
-          className="h-9 px-4 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5"
+          className="h-9 px-3 sm:px-4 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           {isRtl ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
           <span>{t('Previous Step', 'الخطوة السابقة')}</span>
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           {activeStep < 3 ? (
             <Button
               type="button"
               size="sm"
               onClick={handleNextStep}
-              className="h-9 px-5 rounded-xl btn-primary text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs"
+              className="h-9 px-3.5 sm:px-5 rounded-xl btn-primary text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap"
             >
               <span>{t('Next Step', 'الخطوة التالية')}</span>
               {isRtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}
@@ -924,14 +1005,14 @@ export function OrganizationProfile() {
               size="sm"
               onClick={save}
               disabled={update.isPending || !canEdit || logoPending}
-              className="h-9 px-6 rounded-xl btn-primary text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs"
+              className="h-9 px-3.5 sm:px-6 rounded-xl btn-primary text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap"
             >
               {update.isPending ? (
-                <RefreshCw size={14} className="animate-spin" />
+                <RefreshCw size={14} className="animate-spin shrink-0" />
               ) : (
-                <CheckCircle2 size={15} />
+                <CheckCircle2 size={15} className="shrink-0" />
               )}
-              <span>{t('Complete & Save Profile', 'اعتماد وحفظ الملف بالكامل')}</span>
+              <span className="truncate">{t('Complete & Save Profile', 'اعتماد وحفظ الملف بالكامل')}</span>
             </Button>
           )}
         </div>

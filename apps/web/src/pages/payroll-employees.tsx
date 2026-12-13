@@ -122,44 +122,44 @@ export function PayrollEmployeesPage() {
         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
           {t('Employees', 'الموظفون')}
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 rounded-xl">
+        <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 w-9 sm:w-auto px-0 sm:px-3 rounded-xl shrink-0 cursor-pointer">
             <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
           </Button>
-          <Link href="/payroll/runs">
-            <Button variant="outline" size="sm" className="h-9 rounded-xl text-xs font-semibold text-[#027C45] border-[#027C45]/30 gap-1.5">
-              <Banknote className="w-3.5 h-3.5" /> {t('Run Payroll', 'مسير الرواتب')}
+          <Link href="/payroll/runs" className="flex-1 sm:flex-none">
+            <Button variant="outline" size="sm" className="h-9 w-full sm:w-auto px-2.5 sm:px-3 rounded-xl text-xs font-semibold text-[#027C45] border-[#027C45]/30 gap-1.5 whitespace-nowrap cursor-pointer">
+              <Banknote className="w-3.5 h-3.5 shrink-0" /> {t('Run Payroll', 'مسير الرواتب')}
             </Button>
           </Link>
-          <Button onClick={() => setOpen(true)} className="h-9 px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5">
-            <Plus className="w-4 h-4" /> {t('Add Employee', 'إضافة موظف')}
+          <Button onClick={() => setOpen(true)} className="h-9 flex-1 sm:flex-none px-2.5 sm:px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5 whitespace-nowrap cursor-pointer">
+            <Plus className="w-4 h-4 shrink-0" /> {t('Add Employee', 'إضافة موظف')}
           </Button>
         </div>
       </div>
 
       {/* 2x2 Mobile / 4-col Desktop KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Total Employees', 'إجمالي الموظفين')}</p>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Total Employees', 'إجمالي الموظفين')}</p>
           <p className="text-xl sm:text-2xl font-black mt-1 tabular-nums">{stats.total}</p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Saudi Nationals', 'سعوديون')}</p>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Saudi Nationals', 'سعوديون')}</p>
           <p className="text-xl sm:text-2xl font-black mt-1 text-[#027C45] tabular-nums">{stats.saudi}</p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Non-Saudi', 'غير سعوديين')}</p>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Non-Saudi', 'غير سعوديين')}</p>
           <p className="text-xl sm:text-2xl font-black mt-1 text-sky-600 tabular-nums">{stats.nonSaudi}</p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Monthly Gross', 'إجمالي الرواتب')}</p>
-          <p className="text-base sm:text-2xl font-black mt-1 tabular-nums truncate">
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Monthly Gross', 'إجمالي الرواتب')}</p>
+          <p className="text-lg sm:text-2xl font-black mt-1 tabular-nums truncate">
             {formatCurrency(stats.monthlyGross, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
           </p>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs space-y-4">
         <div className="relative">
           <Search className="w-4 h-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-3" />
           <Input
@@ -170,10 +170,10 @@ export function PayrollEmployeesPage() {
           />
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="-mx-3.5 px-3.5 sm:mx-0 sm:px-0 overflow-x-auto">
+          <table className="w-full min-w-[680px] text-sm">
             <thead>
-              <tr className="border-b border-border text-xs text-muted-foreground uppercase">
+              <tr className="border-b border-border text-xs text-muted-foreground uppercase whitespace-nowrap">
                 <th className="py-3 px-3 text-start">{t('Employee', 'الموظف')}</th>
                 <th className="py-3 px-3 text-center">{t('Nationality', 'الجنسية')}</th>
                 <th className="py-3 px-3 text-end">{t('Basic', 'الأساسي')}</th>
@@ -195,7 +195,7 @@ export function PayrollEmployeesPage() {
                   const allowances = Number(e.housingAllowance || 0) + Number(e.transportAllowance || 0);
                   const gross = Number(e.basicSalary || 0) + allowances;
                   return (
-                    <tr key={e.id} className="hover:bg-muted/30">
+                    <tr key={e.id} className="hover:bg-muted/30 whitespace-nowrap">
                       <td className="py-3 px-3">
                         <p className="font-bold text-foreground">{isRtl ? e.nameAr || e.nameEn : e.nameEn}</p>
                         <p className="text-xs text-muted-foreground font-mono">
@@ -213,14 +213,14 @@ export function PayrollEmployeesPage() {
                       <td className="py-3 px-3 text-center">
                         {e.gosiEligible ? (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#027C45]">
-                            <ShieldCheck className="w-3.5 h-3.5" /> {e.nationality === 'SAUDI' ? '9.75% / 11.75%' : '0% / 2%'}
+                            <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> {e.nationality === 'SAUDI' ? '9.75% / 11.75%' : '0% / 2%'}
                           </span>
                         ) : (
                           <span className="text-xs text-muted-foreground">-</span>
                         )}
                       </td>
                       <td className="py-3 px-3 text-end">
-                        <Button variant="ghost" size="sm" onClick={() => handleDelete(e)} className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50">
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(e)} className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50 cursor-pointer">
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </td>
@@ -235,7 +235,7 @@ export function PayrollEmployeesPage() {
 
       {/* Add Employee Sheet (Zero pre-filled values) */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-md overflow-y-auto">
+        <SheetContent side={isRtl ? 'left' : 'right'} className="w-full max-w-[100vw] sm:max-w-md overflow-y-auto px-4 sm:px-6">
           <SheetHeader className="pb-4 border-b border-border">
             <SheetTitle>{t('Add Employee', 'إضافة موظف')}</SheetTitle>
           </SheetHeader>
@@ -247,7 +247,7 @@ export function PayrollEmployeesPage() {
                   type="button"
                   onClick={() => setNationality(nat)}
                   className={cn(
-                    'py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer',
+                    'px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer leading-tight',
                     nationality === nat ? 'bg-[#027C45] text-white border-[#027C45]' : 'bg-background text-muted-foreground border-border'
                   )}
                 >

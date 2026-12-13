@@ -239,17 +239,17 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
           </div>
         </div>
 
-        {/* Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 shrink-0">
+        {/* Action Toolbar — Clean 2x2 on Mobile, Single Row on Desktop */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-2 py-0.5 sm:shrink-0">
           <Button
             type="button"
             onClick={() => (isCustomer ? refetchCust() : refetchSupp())}
             variant="outline"
             size="sm"
-            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-2.5 sm:px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
             title={t('Refresh Data', 'تحديث')}
           >
-            <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
+            <RefreshCw className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span>{t('Refresh', 'تحديث')}</span>
           </Button>
 
@@ -258,9 +258,9 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
             variant="outline"
             size="sm"
             onClick={() => setImportOpen(true)}
-            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-2.5 sm:px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
           >
-            <UploadCloud className="w-3.5 h-3.5 text-muted-foreground" />
+            <UploadCloud className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span>{t('Import', 'استيراد')}</span>
           </Button>
 
@@ -270,71 +270,71 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
             size="sm"
             onClick={handleExport}
             disabled={exporting}
-            className="h-8.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-2.5 sm:px-3 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
           >
-            <DownloadCloud className="w-3.5 h-3.5 text-muted-foreground" />
+            <DownloadCloud className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span>{exporting ? t('Exporting...', 'جاري التصدير...') : t('Export', 'تصدير')}</span>
           </Button>
 
           <Button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="h-8.5 px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="h-8.5 px-2.5 sm:px-3.5 rounded-lg btn-primary shadow-xs hover:shadow-sm transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
           >
-            <Plus className="w-4 h-4" />
-            <span>{isCustomer ? t('New Customer', 'عميل جديد') : t('New Supplier', 'مورد جديد')}</span>
+            <Plus className="w-4 h-4 shrink-0" />
+            <span className="truncate">{isCustomer ? t('New Customer', 'عميل جديد') : t('New Supplier', 'مورد جديد')}</span>
           </Button>
         </div>
       </div>
 
-      {/* Clean KPI Metric Cards with Cursor Pointer */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      {/* Clean KPI Metric Cards — 2 per row on Mobile, 3 on Desktop */}
+      <div className="grid gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3">
         {/* Card 1: Total Records */}
         <div 
           onClick={() => { setStatus(''); setPage(1); }}
-          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-primary/50 active:scale-[0.99] ${
+          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-primary/50 active:scale-[0.99] min-w-0 ${
             status === '' ? 'border-primary/40 ring-1 ring-primary/20' : 'border-border'
           }`}
           title={t('Filter: All records', 'تصفية: جميع السجلات')}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">{t('Total Records', 'إجمالي السجلات')}</span>
-            <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-muted-foreground truncate">{t('Total Records', 'إجمالي السجلات')}</span>
+            <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Users className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-foreground font-mono mt-1">{totalCount}</div>
+          <div className="text-xl sm:text-2xl font-bold text-foreground font-mono mt-1">{totalCount}</div>
         </div>
 
         {/* Card 2: Active Status */}
         <div 
           onClick={() => { setStatus(status === 'active' ? '' : 'active'); setPage(1); }}
-          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-emerald-500/50 active:scale-[0.99] ${
+          className={`p-3.5 px-4 rounded-xl bg-card border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-emerald-500/50 active:scale-[0.99] min-w-0 ${
             status === 'active' ? 'border-emerald-500/50 ring-1 ring-emerald-500/20 bg-emerald-500/5' : 'border-border'
           }`}
           title={t('Filter: Active only', 'تصفية: النشطة فقط')}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">{t('Active', 'النشطة')}</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-muted-foreground truncate">{t('Active', 'النشطة')}</span>
+            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <UserCheck className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">{activeCount}</div>
+          <div className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">{activeCount}</div>
         </div>
 
         {/* Card 3: With Balance */}
         <div 
-          className="p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-amber-500/50 active:scale-[0.99]"
+          className="col-span-2 sm:col-span-1 p-3.5 px-4 rounded-xl bg-card border border-border shadow-xs transition-all cursor-pointer select-none hover:shadow-md hover:border-amber-500/50 active:scale-[0.99] min-w-0"
           title={t('Records with outstanding balance', 'سجلات برصيد متبقي')}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">{t('With Balance', 'أصحاب الأرصدة')}</span>
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-muted-foreground truncate">{t('With Balance', 'أصحاب الأرصدة')}</span>
+            <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Wallet className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-foreground font-mono mt-1">{withBalanceCount}</div>
+          <div className="text-xl sm:text-2xl font-bold text-foreground font-mono mt-1">{withBalanceCount}</div>
         </div>
       </div>
 

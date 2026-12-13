@@ -124,8 +124,8 @@ export function ModulesSettings() {
       </div>
 
       {/* 3. Search Bar & Segmented Filter Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-card border border-border shadow-xs">
-        <div className="relative flex-1 min-w-[220px]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3.5 sm:p-4 rounded-xl bg-card border border-border shadow-xs">
+        <div className="relative flex-1 min-w-0 sm:min-w-[220px]">
           <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -136,13 +136,13 @@ export function ModulesSettings() {
           />
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="inline-flex p-1 rounded-xl bg-muted/60 border border-border/60 shrink-0">
+        {/* Category Filter Pills — Single Row on Mobile, Unchanged on Desktop */}
+        <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto p-1 rounded-xl bg-muted/60 border border-border/60 shrink-0">
           <button
             type="button"
             onClick={() => setFilterTab('all')}
             className={cn(
-              'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+              'px-1.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center justify-center',
               filterTab === 'all'
                 ? 'bg-card text-foreground shadow-xs border border-border/50'
                 : 'text-muted-foreground hover:text-foreground'
@@ -155,26 +155,38 @@ export function ModulesSettings() {
             type="button"
             onClick={() => setFilterTab('active')}
             className={cn(
-              'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+              'px-1.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center justify-center',
               filterTab === 'active'
                 ? 'bg-card text-foreground shadow-xs border border-border/50'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            {t('Active Suite', 'المفعلة')} ({activeCount})
+            <span>
+              {isRtl ? (
+                <>المفعلة ({activeCount})</>
+              ) : (
+                <>Active<span className="hidden sm:inline"> Suite</span> ({activeCount})</>
+              )}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setFilterTab('planned')}
             className={cn(
-              'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+              'px-1.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center justify-center',
               filterTab === 'planned'
                 ? 'bg-card text-foreground shadow-xs border border-border/50'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            {t('Planned Add-ons', 'قيد التطوير')} ({MODULE_REGISTRY.length - activeCount})
+            <span>
+              {isRtl ? (
+                <>قيد التطوير ({MODULE_REGISTRY.length - activeCount})</>
+              ) : (
+                <>Planned<span className="hidden sm:inline"> Add-ons</span> ({MODULE_REGISTRY.length - activeCount})</>
+              )}
+            </span>
           </button>
         </div>
       </div>
@@ -182,13 +194,13 @@ export function ModulesSettings() {
       {/* 4. Plan Matrix (if not open plan) */}
       <PlanPackaging organizationId={orgId} />
 
-      {/* 5. Responsive Module Cards Grid */}
+      {/* 5. Responsive Module Cards Grid — 2-per-row on Mobile, 3-per-row on Desktop */}
       {isLoading ? (
         <div className="p-4 bg-card border border-border rounded-2xl">
           <SkeletonTable rows={5} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {filteredModules.map((moduleDef) => {
             const Icon = ICON_MAP[moduleDef.icon] || WalletCards;
             const isActive = activeModuleKeys.has(moduleDef.key);
@@ -197,7 +209,7 @@ export function ModulesSettings() {
               <div
                 key={moduleDef.key}
                 className={cn(
-                  'p-5 rounded-2xl bg-card border transition-all duration-200 flex flex-col justify-between group shadow-xs hover:shadow-md',
+                  'p-3 sm:p-5 rounded-2xl bg-card border transition-all duration-200 flex flex-col justify-between group shadow-xs hover:shadow-md min-w-0',
                   isActive
                     ? 'border-border hover:border-primary/40'
                     : 'border-border/60 bg-muted/20 opacity-80'
@@ -205,21 +217,21 @@ export function ModulesSettings() {
               >
                 <div>
                   {/* Card Header: Icon, Name, and Status Badge */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-1.5 sm:gap-3">
                     <div
                       className={cn(
-                        'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-xs',
+                        'w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-xs',
                         isActive
                           ? 'bg-primary/10 text-primary border border-primary/20'
                           : 'bg-muted text-muted-foreground border border-border'
                       )}
                     >
-                      <Icon size={20} />
+                      <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
                     </div>
 
                     <span
                       className={cn(
-                        'inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border',
+                        'inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0',
                         isActive
                           ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                           : 'bg-muted text-muted-foreground border-border'
@@ -227,24 +239,24 @@ export function ModulesSettings() {
                     >
                       {isActive ? (
                         <>
-                          <CheckCircle2 size={12} />
+                          <CheckCircle2 size={11} className="shrink-0" />
                           <span>{t('Included', 'مشمول ومفعل')}</span>
                         </>
                       ) : (
                         <>
-                          <ShieldCheck size={11} className="text-amber-500" />
-                          <span>{t('Coming Soon', 'قيد التطوير')}</span>
+                          <ShieldCheck size={11} className="text-amber-500 shrink-0" />
+                          <span>{isRtl ? 'قريباً' : <><span className="sm:hidden">Soon</span><span className="hidden sm:inline">Coming Soon</span></>}</span>
                         </>
                       )}
                     </span>
                   </div>
 
                   {/* Module Title & Description */}
-                  <div className="mt-3.5 space-y-1">
-                    <h3 className="font-bold text-foreground text-sm group-hover:text-primary transition-colors">
+                  <div className="mt-2.5 sm:mt-3.5 space-y-1">
+                    <h3 className="font-bold text-foreground text-xs sm:text-sm group-hover:text-primary transition-colors leading-snug">
                       {(isRtl ? moduleDef.nameAr : moduleDef.name).replace(/^Nexus\s+/i, 'KB ')}
                     </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                       {isRtl ? moduleDef.descriptionAr : moduleDef.description}
                     </p>
                   </div>
@@ -252,13 +264,13 @@ export function ModulesSettings() {
 
                 {/* Card Footer: Quick Route Navigation */}
                 {isActive && moduleDef.route && (
-                  <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-end">
+                  <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-border/60 flex items-center justify-end">
                     <Link href={moduleDef.route}>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2.5 text-xs font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-lg flex items-center gap-1 cursor-pointer"
+                        className="h-7 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-lg flex items-center gap-1 cursor-pointer"
                       >
                         <span>{t('Open', 'فتح')}</span>
                         {isRtl ? <ArrowRight size={13} /> : <ChevronRight size={13} />}

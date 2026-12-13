@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
-import { Button, useTranslation } from '@/lib/utils';
+import { Button, useTranslation, cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
 import { customFetch, getGetCurrentSessionQueryKey, useGetCurrentSession } from '@workspace/api-client-react';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -81,6 +83,7 @@ export function ZatcaSettings() {
   const [submissions, setSubmissions] = useState<ZatcaSubmission[]>([]);
   const [submissionSearch, setSubmissionSearch] = useState('');
   const [submissionStatus, setSubmissionStatus] = useState('');
+  const [statusPickerOpen, setStatusPickerOpen] = useState(false);
 
   const normalizedVatNumber = vatNumber.trim();
   const complianceCredential = useMemo(
@@ -221,13 +224,13 @@ export function ZatcaSettings() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 fade-up pb-16">
       {/* 1. Clean Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-1">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 px-1">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
             {t('ZATCA E-Invoicing', 'الفوترة الإلكترونية (ZATCA)')}
           </h1>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border whitespace-nowrap ${
               productionDone
                 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                 : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
@@ -240,7 +243,7 @@ export function ZatcaSettings() {
 
         <Link
           href="/settings/zatca/bulk"
-          className="h-9 px-4 rounded-xl border border-border bg-card hover:border-primary/40 text-xs font-bold text-foreground inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+          className="h-9 px-4 rounded-xl border border-border bg-card hover:border-primary/40 text-xs font-bold text-foreground inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer w-full sm:w-auto"
         >
           <Zap size={14} className="text-primary" />
           <span>{t('Bulk Submissions', 'الإرسال الجماعي')}</span>
@@ -248,31 +251,31 @@ export function ZatcaSettings() {
       </div>
 
       {/* 2. Clean 4-Card Status Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
             {t('Connection Status', 'حالة الربط')}
           </div>
           <div className={`mt-1.5 text-sm font-extrabold ${productionDone ? 'text-emerald-600' : 'text-amber-600'}`}>
             {productionDone ? t('Active & Ready', 'نشط وجاهز') : t('Not Connected', 'غير متصل')}
           </div>
         </div>
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
             {t('Environment', 'البيئة')}
           </div>
           <div className="mt-1.5 text-sm font-extrabold text-foreground capitalize">{envMode}</div>
         </div>
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
             {t('VAT Number', 'الرقم الضريبي')}
           </div>
           <div className="mt-1.5 text-sm font-extrabold text-primary truncate">
             {vatNumber || t('Not set', 'غير محدد')}
           </div>
         </div>
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
             {t('Submissions Logged', 'الفواتير المرسلة')}
           </div>
           <div className="mt-1.5 text-sm font-extrabold text-foreground">{submissions.length}</div>
@@ -292,21 +295,21 @@ export function ZatcaSettings() {
       )}
 
       {/* 3. Guided 2-Step Onboarding Card */}
-      <div className="rounded-2xl bg-card border border-border shadow-xs p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
-          <h2 className="text-base font-extrabold text-foreground flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-primary" />
+      <div className="rounded-2xl bg-card border border-border shadow-xs p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-border pb-4">
+          <h2 className="text-sm sm:text-base font-extrabold text-foreground flex items-center gap-2">
+            <KeyRound className="w-4 h-4 text-primary shrink-0" />
             <span>{t('Fatoora Portal Connection', 'الربط مع بوابة فاتورة')}</span>
           </h2>
 
           {/* Environment Switcher */}
-          <div className="inline-flex items-center gap-1 bg-muted/70 p-1 rounded-xl border border-border/60 shrink-0">
+          <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-muted/70 p-1 rounded-xl border border-border/60 shrink-0 w-full sm:w-auto">
             {(['production', 'simulation', 'sandbox'] as EnvMode[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => handleEnvChange(mode)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer capitalize ${
+                className={`px-2 sm:px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer capitalize text-center ${
                   envMode === mode
                     ? 'bg-card text-primary shadow-xs border border-border/50'
                     : 'text-muted-foreground hover:text-foreground'
@@ -319,7 +322,7 @@ export function ZatcaSettings() {
         </div>
 
         {/* Dynamic Environment & Setup Instruction Banner */}
-        <div className="rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 text-xs space-y-1.5">
+        <div className="rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 sm:p-4 text-xs space-y-1.5">
           <div className="font-bold text-foreground flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
@@ -330,7 +333,7 @@ export function ZatcaSettings() {
                 : t('Sandbox Mode (Developer Test Environment)', 'وضع التجربة (بيئة المطورين للاختبار)')}
             </span>
           </div>
-          <p className="text-muted-foreground leading-relaxed pl-6">
+          <p className="text-muted-foreground leading-relaxed pl-0 sm:pl-6">
             {envMode === 'production'
               ? t(
                   '1. Sign in to the official ZATCA Fatoora Portal (fatoora.zatca.gov.sa) → 2. Click "Onboard New Solution Unit / Device" to generate a 6-digit OTP → 3. Enter the OTP below and click Connect, then click Activate E-Invoicing.',
@@ -363,7 +366,7 @@ export function ZatcaSettings() {
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pl-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pl-0 sm:pl-8">
             <label className="block">
               <span className="text-xs font-semibold text-muted-foreground mb-1.5 block">
                 {t('VAT Number (15 digits)', 'الرقم الضريبي')}
@@ -439,7 +442,7 @@ export function ZatcaSettings() {
             </h3>
           </div>
 
-          <div className="pl-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="pl-0 sm:pl-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
               {productionDone
                 ? t(
@@ -455,7 +458,7 @@ export function ZatcaSettings() {
               type="button"
               onClick={handleProductionCsid}
               disabled={productionLoading || !complianceDone || productionDone}
-              className="h-10 px-5 rounded-xl btn-primary text-xs font-bold flex items-center gap-2 shrink-0 cursor-pointer disabled:opacity-50"
+              className="h-10 px-5 rounded-xl btn-primary text-xs font-bold flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto cursor-pointer disabled:opacity-50"
             >
               {productionLoading ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -506,45 +509,90 @@ export function ZatcaSettings() {
       </div>
 
       {/* 4. Clean Recent Submissions Table */}
-      <div className="rounded-2xl bg-card border border-border shadow-xs p-6 space-y-4">
+      <div className="rounded-2xl bg-card border border-border shadow-xs p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-sm font-extrabold text-foreground">
             {t('Recent ZATCA Submissions', 'آخر الفواتير المرسلة للزكاة')}
           </h2>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
             <input
               value={submissionSearch}
               onChange={(e) => setSubmissionSearch(e.target.value)}
               placeholder={t('Search UUID or status...', 'بحث...')}
-              className="h-9 rounded-xl border border-border bg-background px-3 text-xs w-48 focus:outline-none focus:border-primary"
+              className="h-9 rounded-xl border border-border bg-background px-3 text-xs w-full sm:w-48 focus:outline-none focus:border-primary"
             />
-            <select
-              value={submissionStatus}
-              onChange={(e) => setSubmissionStatus(e.target.value)}
-              className="h-9 rounded-xl border border-border bg-background px-3 text-xs font-semibold"
-            >
-              <option value="">{t('All statuses', 'كل الحالات')}</option>
-              <option value="ACCEPTED">ACCEPTED</option>
-              <option value="REJECTED">REJECTED</option>
-              <option value="FAILED">FAILED</option>
-            </select>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void loadStatus(envMode)}
-              className="h-9 px-3 rounded-xl text-xs font-bold cursor-pointer"
-            >
-              {t('Filter', 'تصفية')}
-            </Button>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Popover open={statusPickerOpen} onOpenChange={setStatusPickerOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="h-9 flex-1 sm:flex-none sm:w-36 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground cursor-pointer hover:border-primary/50 flex items-center justify-between gap-2 transition-colors"
+                  >
+                    <span className="truncate text-start">
+                      {submissionStatus || t('All statuses', 'كل الحالات')}
+                    </span>
+                    <ChevronDown
+                      size={14}
+                      className={cn(
+                        'text-muted-foreground shrink-0 transition-transform duration-150',
+                        statusPickerOpen && 'rotate-180',
+                      )}
+                    />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  sideOffset={6}
+                  collisionPadding={12}
+                  className="w-[var(--radix-popover-trigger-width)] min-w-[160px] max-w-[calc(100vw-2rem)] p-1.5 rounded-xl border border-border bg-card shadow-xl z-50"
+                >
+                  <div className="space-y-0.5">
+                    {[
+                      { value: '', label: t('All statuses', 'كل الحالات') },
+                      { value: 'ACCEPTED', label: 'ACCEPTED' },
+                      { value: 'REJECTED', label: 'REJECTED' },
+                      { value: 'FAILED', label: 'FAILED' },
+                    ].map((opt) => {
+                      const isSelected = submissionStatus === opt.value;
+                      return (
+                        <button
+                          key={opt.value || 'all'}
+                          type="button"
+                          onClick={() => {
+                            setSubmissionStatus(opt.value);
+                            setStatusPickerOpen(false);
+                          }}
+                          className={cn(
+                            'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-medium transition-colors cursor-pointer',
+                            isSelected ? 'bg-[#027C45]/10 text-[#027C45] font-semibold' : 'text-foreground hover:bg-muted',
+                          )}
+                        >
+                          <span className="truncate">{opt.label}</span>
+                          {isSelected && <Check size={14} className="shrink-0 text-[#027C45]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void loadStatus(envMode)}
+                className="h-9 px-3.5 rounded-xl text-xs font-bold cursor-pointer shrink-0"
+              >
+                {t('Filter', 'تصفية')}
+              </Button>
+            </div>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+          <table className="w-full min-w-[540px] text-xs">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase text-muted-foreground">
+              <tr className="border-b border-border text-left text-[11px] uppercase text-muted-foreground whitespace-nowrap">
                 <th className="py-2.5 pr-3">{t('Type', 'النوع')}</th>
                 <th className="py-2.5 pr-3">{t('Status', 'الحالة')}</th>
                 <th className="py-2.5 pr-3">{t('Gateway', 'البوابة')}</th>
@@ -555,7 +603,7 @@ export function ZatcaSettings() {
             <tbody className="divide-y divide-border/60">
               {submissions.length ? (
                 submissions.map((item) => (
-                  <tr key={item.id}>
+                  <tr key={item.id} className="whitespace-nowrap">
                     <td className="py-3 pr-3 font-semibold text-foreground">{item.submissionType}</td>
                     <td className="py-3 pr-3">
                       <span
