@@ -10,6 +10,8 @@ import {
   RefreshCw, 
   ChevronLeft, 
   ChevronRight, 
+  ChevronDown,
+  Check,
   Search,
   Calendar,
   DollarSign,
@@ -26,6 +28,8 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ResponsiveDatePicker } from '@/components/ui/responsive-date-picker';
 import { SkeletonTable } from '@/components/ui/platform-loader';
 import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
@@ -99,6 +103,7 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
   const canAge = access.data?.features.includes('advanced_aging') ?? false;
 
   const [partyId, setPartyId] = useState('');
+  const [partyPickerOpen, setPartyPickerOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [partySearch, setPartySearch] = useState('');
   const [partyPage, setPartyPage] = useState(1);
@@ -219,14 +224,14 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
   return (
     <div className="max-w-7xl mx-auto space-y-5 fade-up pb-12">
       {/* 1. Executive Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-card border border-border shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs">
+        <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
             <Receipt className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-foreground">{titleText}</h1>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">{titleText}</h1>
               <span className="hidden sm:inline-block text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
                 {statement?.currency || filters.currency}
               </span>
@@ -235,19 +240,19 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
           </div>
         </div>
 
-        {/* Action Toolbar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 shrink-0">
+        {/* Action Toolbar — Single Row on Mobile, Unchanged on Desktop */}
+        <div className="grid grid-cols-4 sm:flex sm:flex-nowrap items-center gap-1.5 sm:gap-2 py-0.5 sm:shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={!partyId || query.isFetching}
             onClick={() => void query.refetch()}
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5 shadow-xs"
+            className="h-8 sm:h-9 px-1.5 sm:px-3 rounded-lg sm:rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all text-[11px] sm:text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs"
             title={t('Refresh', 'تحديث')}
           >
-            <RefreshCw className={cn('w-3.5 h-3.5 text-muted-foreground', query.isFetching && 'animate-spin text-primary')} />
-            <span>{t('Refresh', 'تحديث')}</span>
+            <RefreshCw className={cn('w-3.5 h-3.5 text-muted-foreground shrink-0', query.isFetching && 'animate-spin text-primary')} />
+            <span className="truncate">{t('Refresh', 'تحديث')}</span>
           </Button>
 
           {(['csv', 'xlsx', 'pdf'] as const)
@@ -260,16 +265,16 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
                 size="sm"
                 disabled={!statement || query.isFetching || !!exporting}
                 onClick={() => void exportFile(format)}
-                className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1.5 shadow-xs"
+                className="h-8 sm:h-9 px-1.5 sm:px-3 rounded-lg sm:rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-all text-[11px] sm:text-xs font-semibold cursor-pointer shrink-0 flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs"
               >
                 {format === 'xlsx' ? (
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 ) : format === 'pdf' ? (
-                  <FileText className="w-3.5 h-3.5 text-rose-600" />
+                  <FileText className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                 ) : (
-                  <Download className="w-3.5 h-3.5 text-muted-foreground" />
+                  <Download className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 )}
-                <span>{exporting === format ? t('Exporting...', 'جاري التصدير...') : format.toUpperCase()}</span>
+                <span>{exporting === format ? '...' : format.toUpperCase()}</span>
               </Button>
             ))}
         </div>
@@ -279,7 +284,7 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
       <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-4">
         {/* Party Search and Dropdown Row */}
         <div className="grid gap-3 grid-cols-1 md:grid-cols-12">
-          <div className="md:col-span-4">
+          <div className="md:col-span-4 min-w-0">
             <label className="block text-xs font-semibold text-foreground mb-1.5">
               {t(`Search ${isCustomer ? 'Customer' : 'Supplier'}`, `البحث عن ${isCustomer ? 'العميل' : 'المورد'}`)}
             </label>
@@ -294,26 +299,90 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
             </div>
           </div>
 
-          <div className="md:col-span-8">
+          <div className="md:col-span-8 min-w-0">
             <label className="block text-xs font-semibold text-foreground mb-1.5">
               {isCustomer ? t('Select Customer', 'اختر العميل') : t('Select Supplier', 'اختر المورد')} <span className="text-destructive">*</span>
             </label>
-            <div className="flex gap-2">
-              <select
-                className="h-9 flex-1 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
-                value={partyId}
-                onChange={(e) => changeParty(e.target.value)}
-              >
-                <option value="">-- {t(`Choose a ${type}`, `اختر ${isCustomer ? 'عميلاً' : 'مورداً'}`)} --</option>
-                {partyId && !selectedInList && (
-                  <option value={partyId}>{statement?.partyName || `${type} #${partyId.slice(0, 8)}`}</option>
-                )}
-                {parties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.displayName} {p.vatNumber ? `(${p.vatNumber})` : ''}
-                  </option>
-                ))}
-              </select>
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <div className="flex-1 min-w-0">
+                <Popover open={partyPickerOpen} onOpenChange={setPartyPickerOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground cursor-pointer hover:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary shadow-xs flex items-center justify-between gap-2 transition-colors"
+                    >
+                      <span className="truncate text-start">
+                        {(() => {
+                          if (!partyId) {
+                            return `-- ${t(`Choose a ${type}`, `اختر ${isCustomer ? 'عميلاً' : 'مورداً'}`)} --`;
+                          }
+                          const matched = parties.find((p) => p.id === partyId);
+                          if (matched) {
+                            return `${matched.displayName}${matched.vatNumber ? ` (${matched.vatNumber})` : ''}`;
+                          }
+                          return statement?.partyName || `${type} #${partyId.slice(0, 8)}`;
+                        })()}
+                      </span>
+                      <ChevronDown
+                        size={14}
+                        className={cn(
+                          'text-muted-foreground shrink-0 transition-transform duration-150',
+                          partyPickerOpen && 'rotate-180',
+                        )}
+                      />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    sideOffset={6}
+                    collisionPadding={12}
+                    className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] p-1.5 rounded-xl border border-border bg-card shadow-xl max-h-64 overflow-y-auto z-50"
+                  >
+                    <div className="space-y-0.5">
+                      {partyId && !selectedInList && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            changeParty(partyId);
+                            setPartyPickerOpen(false);
+                          }}
+                          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-semibold bg-[#027C45]/10 text-[#027C45] cursor-pointer"
+                        >
+                          <span className="truncate">{statement?.partyName || `${type} #${partyId.slice(0, 8)}`}</span>
+                          <Check size={14} className="shrink-0 text-[#027C45]" />
+                        </button>
+                      )}
+                      {parties.map((p) => {
+                        const isSelected = p.id === partyId;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => {
+                              changeParty(p.id);
+                              setPartyPickerOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-medium transition-colors cursor-pointer',
+                              isSelected ? 'bg-[#027C45]/10 text-[#027C45] font-semibold' : 'text-foreground hover:bg-muted',
+                            )}
+                          >
+                            <span className="truncate">
+                              {p.displayName} {p.vatNumber ? <span className="font-mono text-muted-foreground">({p.vatNumber})</span> : ''}
+                            </span>
+                            {isSelected && <Check size={14} className="shrink-0 text-[#027C45]" />}
+                          </button>
+                        );
+                      })}
+                      {parties.length === 0 && (
+                        <div className="px-2.5 py-3 text-center text-xs text-muted-foreground">
+                          {isCustomer ? t('No customers found', 'لا يوجد عملاء') : t('No suppliers found', 'لا يوجد موردون')}
+                        </div>
+                      )}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
 
               <Button
                 type="button"
@@ -321,7 +390,7 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
                 size="sm"
                 disabled={partyPage === 1 || partyQuery.isFetching}
                 onClick={() => setPartyPage((p) => p - 1)}
-                className="h-9 w-9 p-0 rounded-xl"
+                className="h-9 w-9 p-0 rounded-xl shrink-0 cursor-pointer"
                 title={t('Previous page', 'السابق')}
               >
                 <ChevronLeft size={15} />
@@ -332,7 +401,7 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
                 size="sm"
                 disabled={partyPage * 25 >= partyCount || partyQuery.isFetching}
                 onClick={() => setPartyPage((p) => p + 1)}
-                className="h-9 w-9 p-0 rounded-xl"
+                className="h-9 w-9 p-0 rounded-xl shrink-0 cursor-pointer"
                 title={t('Next page', 'التالي')}
               >
                 <ChevronRight size={15} />
@@ -343,48 +412,40 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
 
         {/* Date and Currency Filter Form */}
         <form
-          className="pt-3 border-t border-border flex flex-wrap items-end gap-3"
+          className="pt-3 border-t border-border grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5 sm:gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             setFilters(draft);
             setPages({ page: 1, overduePage: 1, unappliedPage: 1 });
           }}
         >
-          <div className="min-w-[140px] flex-1 sm:flex-initial">
+          <div className="min-w-0 sm:min-w-[165px]">
             <label className="block text-xs font-semibold text-foreground mb-1">
               {t('Start Date', 'من تاريخ')}
             </label>
-            <div className="relative">
-              <Calendar className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <input
-                type="date"
-                required
-                max={draft.endDate}
-                className="h-8.5 w-full rounded-lg border border-border bg-background pl-8 pr-2.5 text-xs font-mono font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
-                value={draft.startDate}
-                onChange={(e) => setDraft({ ...draft, startDate: e.target.value })}
-              />
-            </div>
+            <ResponsiveDatePicker
+              value={draft.startDate}
+              max={draft.endDate}
+              todayLabel={t('Today', 'اليوم')}
+              onChange={(val) => setDraft({ ...draft, startDate: val })}
+              className="h-9 text-xs"
+            />
           </div>
 
-          <div className="min-w-[140px] flex-1 sm:flex-initial">
+          <div className="min-w-0 sm:min-w-[165px]">
             <label className="block text-xs font-semibold text-foreground mb-1">
               {t('End Date', 'إلى تاريخ')}
             </label>
-            <div className="relative">
-              <Calendar className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <input
-                type="date"
-                required
-                min={draft.startDate}
-                className="h-8.5 w-full rounded-lg border border-border bg-background pl-8 pr-2.5 text-xs font-mono font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
-                value={draft.endDate}
-                onChange={(e) => setDraft({ ...draft, endDate: e.target.value })}
-              />
-            </div>
+            <ResponsiveDatePicker
+              value={draft.endDate}
+              min={draft.startDate}
+              todayLabel={t('Today', 'اليوم')}
+              onChange={(val) => setDraft({ ...draft, endDate: val })}
+              className="h-9 text-xs"
+            />
           </div>
 
-          <div className="w-24">
+          <div className="min-w-0 sm:w-24">
             <label className="block text-xs font-semibold text-foreground mb-1">
               {t('Currency', 'العملة')}
             </label>
@@ -394,7 +455,7 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
                 required
                 pattern="[A-Z]{3}"
                 maxLength={3}
-                className="h-8.5 w-full rounded-lg border border-border bg-background pl-7 pr-2 text-xs font-mono font-bold uppercase text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
+                className="h-9 w-full rounded-xl border border-border bg-background pl-7 pr-2 text-xs font-mono font-bold uppercase text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
                 value={draft.currency}
                 onChange={(e) => setDraft({ ...draft, currency: e.target.value.toUpperCase() })}
               />
@@ -403,7 +464,7 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
 
           <Button
             type="submit"
-            className="h-8.5 px-4 rounded-lg btn-primary text-xs font-semibold cursor-pointer shadow-xs"
+            className="h-9 px-4 rounded-xl btn-primary text-xs font-semibold cursor-pointer shadow-xs w-full sm:w-auto"
           >
             {t('Apply Filters', 'تطبيق الفلترة')}
           </Button>
@@ -492,56 +553,56 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
           )}
 
           {/* 4. Executive KPI Summary Cards */}
-          <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-            <div className="p-4 rounded-xl bg-card border border-border shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
-                <span>{t('Opening Balance', 'الرصيد الافتتاحي')}</span>
-                <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center">
+          <div className="grid gap-2.5 sm:gap-3 grid-cols-2 lg:grid-cols-4">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-card border border-border shadow-xs hover:shadow-sm transition-all min-w-0">
+              <div className="flex items-center justify-between gap-1 text-muted-foreground text-[11px] sm:text-xs font-semibold">
+                <span className="truncate">{t('Opening Balance', 'الرصيد الافتتاحي')}</span>
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-muted flex items-center justify-center shrink-0">
                   <Wallet className="w-3.5 h-3.5" />
                 </div>
               </div>
-              <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
+              <div className="text-lg sm:text-2xl font-bold font-mono text-foreground mt-2 tabular-nums truncate">
                 {amount(statement.openingBalance)}
-                <span className="text-[11px] font-sans font-medium text-muted-foreground ml-1.5">{statement.currency}</span>
+                <span className="text-[10px] sm:text-[11px] font-sans font-medium text-muted-foreground ml-1">{statement.currency}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-card border border-border shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
-                <span>{t('Period Debit', 'مدين الفترة')}</span>
-                <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-card border border-border shadow-xs hover:shadow-sm transition-all min-w-0">
+              <div className="flex items-center justify-between gap-1 text-muted-foreground text-[11px] sm:text-xs font-semibold">
+                <span className="truncate">{t('Period Debit', 'مدين الفترة')}</span>
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <TrendingUp className="w-3.5 h-3.5" />
                 </div>
               </div>
-              <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
+              <div className="text-lg sm:text-2xl font-bold font-mono text-foreground mt-2 tabular-nums truncate">
                 {amount(statement.totalDebit)}
-                <span className="text-[11px] font-sans font-medium text-muted-foreground ml-1.5">{statement.currency}</span>
+                <span className="text-[10px] sm:text-[11px] font-sans font-medium text-muted-foreground ml-1">{statement.currency}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-card border border-border shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
-                <span>{t('Period Credit', 'دائن الفترة')}</span>
-                <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-card border border-border shadow-xs hover:shadow-sm transition-all min-w-0">
+              <div className="flex items-center justify-between gap-1 text-muted-foreground text-[11px] sm:text-xs font-semibold">
+                <span className="truncate">{t('Period Credit', 'دائن الفترة')}</span>
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-muted flex items-center justify-center shrink-0">
                   <TrendingDown className="w-3.5 h-3.5" />
                 </div>
               </div>
-              <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
+              <div className="text-lg sm:text-2xl font-bold font-mono text-foreground mt-2 tabular-nums truncate">
                 {amount(statement.totalCredit)}
-                <span className="text-[11px] font-sans font-medium text-muted-foreground ml-1.5">{statement.currency}</span>
+                <span className="text-[10px] sm:text-[11px] font-sans font-medium text-muted-foreground ml-1">{statement.currency}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-card border border-primary/30 shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center justify-between text-primary text-xs font-semibold">
-                <span>{t('Closing Balance', 'الرصيد الختامي')}</span>
-                <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-card border border-primary/30 shadow-xs hover:shadow-sm transition-all min-w-0">
+              <div className="flex items-center justify-between gap-1 text-primary text-[11px] sm:text-xs font-semibold">
+                <span className="truncate">{t('Closing Balance', 'الرصيد الختامي')}</span>
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
               </div>
-              <div className="text-2xl font-bold font-mono text-primary mt-2 tabular-nums">
+              <div className="text-lg sm:text-2xl font-bold font-mono text-primary mt-2 tabular-nums truncate">
                 {amount(statement.closingBalance)}
-                <span className="text-[11px] font-sans font-medium text-muted-foreground ml-1.5">{statement.currency}</span>
+                <span className="text-[10px] sm:text-[11px] font-sans font-medium text-muted-foreground ml-1">{statement.currency}</span>
               </div>
             </div>
           </div>
@@ -551,7 +612,7 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
             <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-primary" />
+                  <Clock className="w-4 h-4 text-primary shrink-0" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                     {t('Aging Breakdown as of', 'تحليل أعمار الديون حتى')} {filters.endDate}
                   </h3>
@@ -566,8 +627,8 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
                   ['31-60 days', statement.aging.days31to60, 'text-amber-600'],
                   ['61-90 days', statement.aging.days61to90, 'text-amber-700'],
                   ['90+ days', statement.aging.days90plus, 'text-rose-600'],
-                ].map(([lbl, val, col]) => (
-                  <div key={lbl} className="p-3 rounded-xl bg-muted/40 border border-border">
+                ].map(([lbl, val, col], idx) => (
+                  <div key={lbl} className={cn('p-3 rounded-xl bg-muted/40 border border-border', idx === 4 && 'col-span-2 sm:col-span-1')}>
                     <span className="text-[11px] text-muted-foreground font-semibold block">{lbl}</span>
                     <span className={cn('text-base font-bold font-mono mt-1 block tabular-nums', col)}>
                       {amount(val)}
@@ -582,13 +643,13 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
 
           {/* 6. Section Tabs and Detailed Table Card */}
           <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3 bg-muted/20">
-              <div className="inline-flex p-1 rounded-xl bg-muted/60 border border-border/60">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-border px-3.5 sm:px-5 py-3 bg-muted/20">
+              <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto p-1 rounded-xl bg-muted/60 border border-border/60">
                 <button
                   type="button"
                   onClick={() => setTab('transactions')}
                   className={cn(
-                    'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                    'px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center justify-center',
                     tab === 'transactions'
                       ? 'bg-card text-foreground shadow-xs border border-border/50'
                       : 'text-muted-foreground hover:text-foreground'
@@ -600,25 +661,33 @@ export function PartyStatementReport({ type }: { type: StatementType }) {
                   type="button"
                   onClick={() => setTab('overdue')}
                   className={cn(
-                    'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                    'px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center justify-center',
                     tab === 'overdue'
                       ? 'bg-card text-foreground shadow-xs border border-border/50'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  {t('Overdue Invoices', 'الفواتير المستحقة')} ({statement.overdueCount})
+                  {isRtl ? (
+                    <>المستحقة ({statement.overdueCount})</>
+                  ) : (
+                    <>Overdue<span className="hidden sm:inline"> Invoices</span> ({statement.overdueCount})</>
+                  )}
                 </button>
                 <button
                   type="button"
                   onClick={() => setTab('unapplied')}
                   className={cn(
-                    'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                    'px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center justify-center',
                     tab === 'unapplied'
                       ? 'bg-card text-foreground shadow-xs border border-border/50'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  {t('Unapplied Credits', 'أرصدة غير مسواة')} ({statement.unappliedCount})
+                  {isRtl ? (
+                    <>غير مسواة ({statement.unappliedCount})</>
+                  ) : (
+                    <>Unapplied<span className="hidden sm:inline"> Credits</span> ({statement.unappliedCount})</>
+                  )}
                 </button>
               </div>
 

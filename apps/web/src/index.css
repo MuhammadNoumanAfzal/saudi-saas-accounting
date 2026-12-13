@@ -116,6 +116,46 @@
   --radius: 0.95rem;
 }
 
+/* Dashboard light theme: crisp black text instead of gray */
+html[data-dashboard="true"]:not(.dark) {
+  --foreground: 0 0% 0%;
+  --card-foreground: 0 0% 0%;
+  --popover-foreground: 0 0% 0%;
+  --secondary-foreground: 0 0% 0%;
+  --muted-foreground: 0 0% 0%;
+}
+
+html[data-dashboard="true"]:not(.dark) :not(.sidebar-bg):not(.sidebar-bg *):is(
+  .text-muted-foreground,
+  .text-slate-400,
+  .text-slate-500,
+  .text-slate-600,
+  .text-slate-700,
+  .text-slate-800,
+  .text-slate-900,
+  .text-gray-400,
+  .text-gray-500,
+  .text-gray-600,
+  .text-gray-700,
+  .text-gray-800,
+  .text-gray-900,
+  .text-zinc-400,
+  .text-zinc-500,
+  .text-zinc-600,
+  .text-zinc-700,
+  .text-neutral-400,
+  .text-neutral-500,
+  .text-neutral-600,
+  .text-neutral-700
+) {
+  color: #000000;
+}
+
+html[data-dashboard="true"]:not(.dark) input::placeholder,
+html[data-dashboard="true"]:not(.dark) textarea::placeholder {
+  color: rgba(0, 0, 0, 0.55);
+}
+
 .dark {
   --background: 224 71% 4%;            /* Ultra-Sleek Obsidian Charcoal #030712 */
   --foreground: 210 40% 98%;           /* Luminous Porcelain White #f8fafc */

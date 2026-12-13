@@ -5,7 +5,8 @@ import { useGetCurrentSession, customFetch } from '@workspace/api-client-react';
 import { useTranslation, formatCurrency, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { RefreshCw, Download, Search, FolderKanban } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { RefreshCw, Download, Search, FolderKanban, ChevronDown, Check } from 'lucide-react';
 
 export function ProjectProfitabilityPage() {
   const { t, isRtl } = useTranslation();
@@ -17,6 +18,7 @@ export function ProjectProfitabilityPage() {
 
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
+  const [typePickerOpen, setTypePickerOpen] = useState(false);
 
   const { data: rows = [], isLoading, refetch } = useQuery<any[]>({
     queryKey: ['project-profitability', orgId],
@@ -76,16 +78,18 @@ export function ProjectProfitabilityPage() {
         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
           {t('Project Profitability', 'ربحية المشاريع ومراكز التكلفة')}
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 rounded-xl">
+        <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="h-9 w-9 sm:w-auto px-0 sm:px-3 rounded-xl shrink-0 cursor-pointer">
             <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
           </Button>
-          <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-9 rounded-xl text-xs gap-1.5">
-            <Download className="w-3.5 h-3.5" /> {t('Export CSV', 'تصدير CSV')}
+          <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span>{isRtl ? 'تصدير CSV' : <><span className="sm:hidden">CSV</span><span className="hidden sm:inline">Export CSV</span></>}</span>
           </Button>
-          <Link href="/accounting/cost-centers">
-            <Button className="h-9 px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold gap-1.5">
-              <FolderKanban className="w-3.5 h-3.5" /> {t('Manage Cost Centers', 'إدارة مراكز التكلفة')}
+          <Link href="/accounting/cost-centers" className="flex-1 sm:flex-none min-w-0">
+            <Button className="h-9 w-full sm:w-auto px-2.5 sm:px-3.5 rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-[11px] sm:text-xs font-bold gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer">
+              <FolderKanban className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{t('Manage Cost Centers', 'إدارة مراكز التكلفة')}</span>
             </Button>
           </Link>
         </div>
@@ -93,33 +97,33 @@ export function ProjectProfitabilityPage() {
 
       {/* 2x2 Mobile / 4-col Desktop KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Total Revenue', 'إجمالي الإيرادات')}</p>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Total Revenue', 'إجمالي الإيرادات')}</p>
           <p className="text-base sm:text-2xl font-black mt-1 tabular-nums truncate">
             {formatCurrency(totals.revenue, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
           </p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Total Costs', 'إجمالي التكاليف')}</p>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Total Costs', 'إجمالي التكاليف')}</p>
           <p className="text-base sm:text-2xl font-black mt-1 text-amber-600 tabular-nums truncate">
             {formatCurrency(totals.totalCost, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
           </p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Net Profit', 'صافي الربح')}</p>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Net Profit', 'صافي الربح')}</p>
           <p className={cn('text-base sm:text-2xl font-black mt-1 tabular-nums truncate', totals.netProfit >= 0 ? 'text-[#027C45]' : 'text-rose-600')}>
             {formatCurrency(totals.netProfit, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
           </p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t('Overall Margin', 'هامش الربح')}</p>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground truncate">{t('Overall Margin', 'هامش الربح')}</p>
           <p className="text-xl sm:text-2xl font-black mt-1 text-[#027C45] tabular-nums">{totals.margin}%</p>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
+      <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-3" />
             <Input
               value={search}
@@ -128,22 +132,59 @@ export function ProjectProfitabilityPage() {
               className="ps-9 rounded-xl"
             />
           </div>
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-border bg-background text-sm font-medium"
-          >
-            <option value="ALL">{t('All Types', 'جميع الأنواع')}</option>
-            <option value="PROJECT">PROJECT</option>
-            <option value="DEPARTMENT">DEPARTMENT</option>
-            <option value="BRANCH">BRANCH</option>
-          </select>
+          <Popover open={typePickerOpen} onOpenChange={setTypePickerOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="h-10 w-full sm:w-44 px-3 rounded-xl border border-border bg-background text-sm font-medium text-foreground cursor-pointer hover:border-[#027C45]/50 flex items-center justify-between gap-2 transition-colors shrink-0"
+              >
+                <span className="truncate text-start">
+                  {typeFilter === 'ALL' ? t('All Types', 'جميع الأنواع') : typeFilter}
+                </span>
+                <ChevronDown className={cn('w-4 h-4 text-muted-foreground shrink-0 transition-transform', typePickerOpen && 'rotate-180')} />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              sideOffset={6}
+              collisionPadding={12}
+              className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] p-1.5 rounded-xl border border-border bg-card shadow-xl z-50"
+            >
+              <div className="space-y-0.5">
+                {[
+                  { value: 'ALL', label: t('All Types', 'جميع الأنواع') },
+                  { value: 'PROJECT', label: 'PROJECT' },
+                  { value: 'DEPARTMENT', label: 'DEPARTMENT' },
+                  { value: 'BRANCH', label: 'BRANCH' },
+                ].map((opt) => {
+                  const isSelected = typeFilter === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setTypeFilter(opt.value);
+                        setTypePickerOpen(false);
+                      }}
+                      className={cn(
+                        'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs font-medium transition-colors cursor-pointer',
+                        isSelected ? 'bg-[#027C45]/10 text-[#027C45] font-semibold' : 'text-foreground hover:bg-muted',
+                      )}
+                    >
+                      <span className="truncate">{opt.label}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[#027C45]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="-mx-3.5 px-3.5 sm:mx-0 sm:px-0 overflow-x-auto">
+          <table className="w-full min-w-[700px] text-sm">
             <thead>
-              <tr className="border-b border-border text-xs text-muted-foreground uppercase">
+              <tr className="border-b border-border text-xs text-muted-foreground uppercase whitespace-nowrap">
                 <th className="py-3 px-3 text-start">{t('Project / Cost Center', 'المشروع / المركز')}</th>
                 <th className="py-3 px-3 text-end">{t('Revenue', 'الإيرادات')}</th>
                 <th className="py-3 px-3 text-end">{t('Direct Costs', 'التكاليف المباشرة')}</th>
@@ -162,7 +203,7 @@ export function ProjectProfitabilityPage() {
                 </tr>
               ) : (
                 filtered.map((r) => (
-                  <tr key={r.id} className="hover:bg-muted/30">
+                  <tr key={r.id} className="hover:bg-muted/30 whitespace-nowrap">
                     <td className="py-3 px-3">
                       <p className="font-bold text-foreground">{isRtl ? r.nameAr || r.nameEn : r.nameEn}</p>
                       <p className="text-xs text-muted-foreground font-mono">{r.code} · {r.type}</p>

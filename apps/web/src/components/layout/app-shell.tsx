@@ -302,6 +302,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     .filter((item: any) => item.children ? item.children.length > 0 : canAccessPath(item.href,true));
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-dashboard', 'true');
+    return () => {
+      document.documentElement.removeAttribute('data-dashboard');
+    };
+  }, []);
+
+  useEffect(() => {
     visibleNavPrimary.forEach((item: any) => {
       if (item.children && item.key) {
         const hasActiveChild = item.children.some((child: any) => location.startsWith(child.href));
