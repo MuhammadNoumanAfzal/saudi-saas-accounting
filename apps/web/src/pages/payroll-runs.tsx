@@ -182,27 +182,59 @@ export function PayrollRunsPage() {
 
       {/* Payroll Run Detail & WPS Export Dialog */}
       <Dialog open={!!selectedRunId} onOpenChange={(o) => !o && setSelectedRunId(null)}>
-        <DialogContent className="w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 rounded-2xl">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[88vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 rounded-2xl">
           {runDetail && (
-            <div className="space-y-4">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <div className="space-y-4 min-w-0 w-full">
+              <DialogHeader className="text-start pe-7">
+                <DialogTitle className="flex items-center gap-2 text-sm sm:text-lg min-w-0">
                   <Banknote className="w-5 h-5 text-[#027C45] shrink-0" />
                   <span className="truncate">{runDetail.runNumber} ({runDetail.status})</span>
                 </DialogTitle>
               </DialogHeader>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => handleExportWps(runDetail)} className="flex-1 sm:flex-none rounded-xl text-xs gap-1.5 whitespace-nowrap cursor-pointer">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => handleExportWps(runDetail)} className="h-9.5 sm:h-9 w-full sm:w-auto rounded-xl text-xs font-semibold gap-1.5 justify-center cursor-pointer">
                   <Download className="w-3.5 h-3.5 shrink-0" /> {t('Download WPS CSV', 'تحميل ملف WPS')}
                 </Button>
                 {runDetail.status !== 'PAID' && (
-                  <Button size="sm" onClick={() => handlePost(runDetail)} className="flex-1 sm:flex-none rounded-xl text-xs gap-1.5 bg-[#027C45] hover:bg-[#026437] text-white font-bold whitespace-nowrap cursor-pointer">
+                  <Button size="sm" onClick={() => handlePost(runDetail)} className="h-9.5 sm:h-9 w-full sm:w-auto rounded-xl text-xs gap-1.5 bg-[#027C45] hover:bg-[#026437] text-white font-bold justify-center cursor-pointer">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {t('Post to Accounting & Mark Paid', 'ترحيل للمحاسبة')}
                   </Button>
                 )}
               </div>
-              <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
-                <table className="w-full min-w-[560px] text-xs">
+
+              {/* Mobile Stacked Breakdown Cards — Full Screen Visibility */}
+              <div className="space-y-2.5 sm:hidden">
+                {(runDetail.items || []).map((it: any) => (
+                  <div key={it.id} className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-1.5">
+                      <span className="text-xs font-bold text-foreground truncate">{it.employeeName}</span>
+                      <span className="text-[11px] font-mono text-muted-foreground shrink-0">{it.employeeCode}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] text-muted-foreground">{t('Gross', 'الإجمالي')}</span>
+                        <span className="font-semibold tabular-nums">SAR {Number(it.grossSalary).toFixed(2)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] text-muted-foreground">{t('GOSI Emp', 'الموظف')}</span>
+                        <span className="font-semibold text-rose-600 tabular-nums">-SAR {Number(it.gosiEmployee).toFixed(2)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] text-muted-foreground">{t('GOSI Er', 'الشركة')}</span>
+                        <span className="font-semibold text-amber-700 tabular-nums">SAR {Number(it.gosiEmployer).toFixed(2)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] font-bold">{t('Net Pay', 'الصافي')}</span>
+                        <span className="font-black text-[#027C45] tabular-nums">SAR {Number(it.netSalary).toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table — Unchanged */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-border text-muted-foreground uppercase whitespace-nowrap">
                       <th className="py-2 px-2 text-start">{t('Employee', 'الموظف')}</th>

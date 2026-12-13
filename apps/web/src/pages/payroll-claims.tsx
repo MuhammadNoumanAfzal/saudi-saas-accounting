@@ -158,11 +158,11 @@ export function PayrollClaimsPage() {
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side={isRtl ? 'left' : 'right'} className="w-full max-w-[100vw] sm:max-w-md overflow-y-auto px-4 sm:px-6">
-          <SheetHeader className="pb-4 border-b border-border">
-            <SheetTitle>{t('Submit Expense Claim', 'تقديم مطالبة مصروف')}</SheetTitle>
+        <SheetContent side={isRtl ? 'left' : 'right'} className="w-full max-w-[100vw] sm:max-w-md overflow-y-auto px-4 sm:px-6 pb-6">
+          <SheetHeader className="pb-3.5 sm:pb-4 border-b border-border text-start">
+            <SheetTitle className="text-base sm:text-lg">{t('Submit Expense Claim', 'تقديم مطالبة مصروف')}</SheetTitle>
           </SheetHeader>
-          <form onSubmit={handleCreate} className="space-y-4 mt-4">
+          <form onSubmit={handleCreate} className="space-y-3.5 sm:space-y-4 mt-4">
             <div>
               <label className="text-xs font-bold mb-1 block">{t('Employee', 'الموظف')} *</label>
               <Popover open={empPickerOpen} onOpenChange={setEmpPickerOpen}>
@@ -265,15 +265,15 @@ export function PayrollClaimsPage() {
             </div>
             <div>
               <label className="text-xs font-bold mb-1 block">{t('Amount (SAR)', 'المبلغ')} *</label>
-              <Input type="number" min="0.01" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 350" required className="rounded-xl" />
+              <Input type="number" min="0.01" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 350" required className="h-10 rounded-xl text-sm" />
             </div>
             <div>
               <label className="text-xs font-bold mb-1 block">{t('Description', 'الوصف')}</label>
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Client site visit fuel & meals" className="rounded-xl" />
+              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Client site visit fuel & meals" className="h-10 rounded-xl text-sm" />
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} className="rounded-xl">{t('Cancel', 'إلغاء')}</Button>
-              <Button type="submit" disabled={busy} className="rounded-xl bg-[#027C45] hover:bg-[#026437] text-white font-bold">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-3">
+              <Button type="button" variant="outline" onClick={() => setOpen(false)} className="h-10 sm:h-9 w-full sm:w-auto rounded-xl text-xs font-bold cursor-pointer">{t('Cancel', 'إلغاء')}</Button>
+              <Button type="submit" disabled={busy} className="h-10 sm:h-9 w-full sm:w-auto rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold cursor-pointer">
                 {busy ? t('Submitting...', 'جاري الحفظ...') : t('Submit Claim', 'تقديم')}
               </Button>
             </div>

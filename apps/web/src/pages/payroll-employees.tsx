@@ -235,69 +235,85 @@ export function PayrollEmployeesPage() {
 
       {/* Add Employee Sheet (Zero pre-filled values) */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side={isRtl ? 'left' : 'right'} className="w-full max-w-[100vw] sm:max-w-md overflow-y-auto px-4 sm:px-6">
-          <SheetHeader className="pb-4 border-b border-border">
-            <SheetTitle>{t('Add Employee', 'إضافة موظف')}</SheetTitle>
+        <SheetContent side={isRtl ? 'left' : 'right'} className="w-full max-w-[100vw] sm:max-w-md overflow-y-auto px-4 sm:px-6 pb-6">
+          <SheetHeader className="pb-3.5 sm:pb-4 border-b border-border text-start">
+            <SheetTitle className="text-base sm:text-lg">{t('Add Employee', 'إضافة موظف')}</SheetTitle>
           </SheetHeader>
-          <form onSubmit={handleCreate} className="space-y-3.5 mt-4">
-            <div className="grid grid-cols-2 gap-1.5">
+          <form onSubmit={handleCreate} className="space-y-3 sm:space-y-3.5 mt-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-1.5">
               {(['SAUDI', 'NON_SAUDI'] as const).map((nat) => (
                 <button
                   key={nat}
                   type="button"
                   onClick={() => setNationality(nat)}
                   className={cn(
-                    'px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer leading-tight',
-                    nationality === nat ? 'bg-[#027C45] text-white border-[#027C45]' : 'bg-background text-muted-foreground border-border'
+                    'px-2.5 py-2 sm:py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center sm:gap-1 leading-tight text-center',
+                    nationality === nat ? 'bg-[#027C45] text-white border-[#027C45] shadow-xs' : 'bg-background text-muted-foreground border-border hover:bg-muted/40'
                   )}
                 >
-                  {nat === 'SAUDI' ? t('Saudi National (GOSI 21.5%)', 'سعودي') : t('Non-Saudi (GOSI 2%)', 'غير سعودي')}
+                  {nat === 'SAUDI' ? (
+                    isRtl ? (
+                      <span>سعودي (21.5%)</span>
+                    ) : (
+                      <>
+                        <span>Saudi National</span>
+                        <span className="text-[10px] sm:text-xs font-semibold opacity-90">(GOSI 21.5%)</span>
+                      </>
+                    )
+                  ) : isRtl ? (
+                    <span>غير سعودي (2%)</span>
+                  ) : (
+                    <>
+                      <span>Non-Saudi</span>
+                      <span className="text-[10px] sm:text-xs font-semibold opacity-90">(GOSI 2%)</span>
+                    </>
+                  )}
                 </button>
               ))}
             </div>
             <div>
               <label className="text-xs font-bold mb-1 block">{t('Full Name (EN)', 'الاسم (إنجليزي)')} *</label>
-              <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder="Mohammed Al-Qahtani" required className="rounded-xl" />
+              <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder="Mohammed Al-Qahtani" required className="h-9.5 sm:h-10 rounded-xl text-sm" />
             </div>
             <div>
               <label className="text-xs font-bold mb-1 block">{t('Full Name (AR)', 'الاسم (عربي)')}</label>
-              <Input value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder="محمد القحطاني" className="rounded-xl" />
+              <Input value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder="محمد القحطاني" className="h-9.5 sm:h-10 rounded-xl text-sm" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-bold mb-1 block">{t('Job Title', 'المسمى الوظيفي')}</label>
-                <Input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Accountant" className="rounded-xl" />
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              <div className="min-w-0">
+                <label className="text-xs font-bold mb-1 block truncate">{t('Job Title', 'المسمى الوظيفي')}</label>
+                <Input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Accountant" className="h-9.5 sm:h-10 rounded-xl text-sm" />
               </div>
-              <div>
-                <label className="text-xs font-bold mb-1 block">{t('National ID / Iqama', 'الهوية / الإقامة')}</label>
-                <Input value={iqamaOrNationalId} onChange={(e) => setIqamaOrNationalId(e.target.value)} placeholder="10XXXXXXXX" className="rounded-xl" />
+              <div className="min-w-0">
+                <label className="text-xs font-bold mb-1 block truncate">{t('National ID / Iqama', 'الهوية / الإقامة')}</label>
+                <Input value={iqamaOrNationalId} onChange={(e) => setIqamaOrNationalId(e.target.value)} placeholder="10XXXXXXXX" className="h-9.5 sm:h-10 rounded-xl text-sm" />
               </div>
             </div>
             <div>
               <label className="text-xs font-bold mb-1 block">{t('Bank IBAN (WPS)', 'رقم الآيبان')}</label>
-              <Input value={iban} onChange={(e) => setIban(e.target.value)} placeholder="SA0380000000608010167519" className="rounded-xl" />
+              <Input value={iban} onChange={(e) => setIban(e.target.value)} placeholder="SA0380000000608010167519" className="h-9.5 sm:h-10 rounded-xl text-sm" />
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <div>
-                <label className="text-xs font-bold mb-1 block">{t('Basic', 'الأساسي')} *</label>
-                <Input type="number" min="1" step="any" value={basicSalary} onChange={(e) => setBasicSalary(e.target.value)} placeholder="8000" required className="rounded-xl" />
+              <div className="min-w-0">
+                <label className="text-xs font-bold mb-1 block truncate">{t('Basic', 'الأساسي')} *</label>
+                <Input type="number" min="1" step="any" value={basicSalary} onChange={(e) => setBasicSalary(e.target.value)} placeholder="8000" required className="h-9.5 sm:h-10 rounded-xl text-sm px-2.5 sm:px-3" />
               </div>
-              <div>
-                <label className="text-xs font-bold mb-1 block">{t('Housing', 'السكن')}</label>
-                <Input type="number" min="0" step="any" value={housingAllowance} onChange={(e) => setHousingAllowance(e.target.value)} placeholder="2000" className="rounded-xl" />
+              <div className="min-w-0">
+                <label className="text-xs font-bold mb-1 block truncate">{t('Housing', 'السكن')}</label>
+                <Input type="number" min="0" step="any" value={housingAllowance} onChange={(e) => setHousingAllowance(e.target.value)} placeholder="2000" className="h-9.5 sm:h-10 rounded-xl text-sm px-2.5 sm:px-3" />
               </div>
-              <div>
-                <label className="text-xs font-bold mb-1 block">{t('Transport', 'المواصلات')}</label>
-                <Input type="number" min="0" step="any" value={transportAllowance} onChange={(e) => setTransportAllowance(e.target.value)} placeholder="500" className="rounded-xl" />
+              <div className="min-w-0">
+                <label className="text-xs font-bold mb-1 block truncate">{t('Transport', 'المواصلات')}</label>
+                <Input type="number" min="0" step="any" value={transportAllowance} onChange={(e) => setTransportAllowance(e.target.value)} placeholder="500" className="h-9.5 sm:h-10 rounded-xl text-sm px-2.5 sm:px-3" />
               </div>
             </div>
-            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-              <input type="checkbox" checked={gosiEligible} onChange={(e) => setGosiEligible(e.target.checked)} className="rounded" />
-              {t('GOSI Eligible (Auto-calculate statutory deductions)', 'خاضع للتأمينات الاجتماعية GOSI')}
+            <label className="flex items-start sm:items-center gap-2 text-xs font-semibold cursor-pointer leading-snug pt-0.5">
+              <input type="checkbox" checked={gosiEligible} onChange={(e) => setGosiEligible(e.target.checked)} className="rounded mt-0.5 sm:mt-0 shrink-0" />
+              <span>{t('GOSI Eligible (Auto-calculate statutory deductions)', 'خاضع للتأمينات الاجتماعية GOSI')}</span>
             </label>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} className="rounded-xl">{t('Cancel', 'إلغاء')}</Button>
-              <Button type="submit" disabled={busy} className="rounded-xl bg-[#027C45] hover:bg-[#026437] text-white font-bold">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-3">
+              <Button type="button" variant="outline" onClick={() => setOpen(false)} className="h-10 sm:h-9 w-full sm:w-auto rounded-xl text-xs font-bold cursor-pointer">{t('Cancel', 'إلغاء')}</Button>
+              <Button type="submit" disabled={busy} className="h-10 sm:h-9 w-full sm:w-auto rounded-xl bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold cursor-pointer">
                 {busy ? t('Saving...', 'جاري الحفظ...') : t('Save Employee', 'حفظ الموظف')}
               </Button>
             </div>
