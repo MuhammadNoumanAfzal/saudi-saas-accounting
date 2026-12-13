@@ -4,6 +4,8 @@ import {
   useGetCurrentSession,
   useGetCustomers,
   useListInvoices,
+  getGetCustomersQueryKey,
+  getListInvoicesQueryKey,
   customFetch,
 } from '@workspace/api-client-react';
 import { useTranslation, cn } from '@/lib/utils';
@@ -79,14 +81,14 @@ export function DeliveryNotesPage() {
   });
 
   const { data: customersData } = useGetCustomers(orgId, undefined, {
-    query: { enabled: !!orgId },
+    query: { queryKey: getGetCustomersQueryKey(orgId), enabled: !!orgId },
   });
   const customers: any[] = Array.isArray(customersData)
     ? customersData
     : (customersData as any)?.items || (customersData as any)?.data || [];
 
   const { data: invoicesData } = useListInvoices(orgId, undefined, {
-    query: { enabled: !!orgId && fromInvoiceOpen },
+    query: { queryKey: getListInvoicesQueryKey(orgId), enabled: !!orgId && fromInvoiceOpen },
   });
   const invoices: any[] = Array.isArray(invoicesData)
     ? invoicesData

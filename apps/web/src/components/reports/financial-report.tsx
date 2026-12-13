@@ -168,31 +168,62 @@ function ReportDateField({
       </PopoverTrigger>
       <PopoverContent
         align="center"
-        sideOffset={6}
+        sideOffset={8}
         collisionPadding={12}
-        className="w-auto max-w-[calc(100vw-1.5rem)] p-0 rounded-2xl border border-border bg-card shadow-xl overflow-hidden"
+        className="w-[308px] sm:w-[324px] max-w-[calc(100vw-1.5rem)] p-0 rounded-2xl border border-border bg-card shadow-[0_20px_50px_-14px_rgba(11,19,32,0.25)] overflow-hidden"
       >
-        <CalendarPicker
-          mode="single"
-          selected={selected}
-          defaultMonth={selected}
-          captionLayout="dropdown"
-          startMonth={new Date(2020, 0)}
-          endMonth={new Date(2035, 11)}
-          disabled={(date) => {
-            if (minDate && date < minDate) return true;
-            if (maxDate && date > maxDate) return true;
-            return false;
-          }}
-          onSelect={(date) => {
-            if (date) {
-              onChange(formatIsoDate(date));
-              setOpen(false);
-            }
-          }}
-          className="p-2.5 sm:p-3 [--cell-size:2rem] sm:[--cell-size:2.15rem]"
-        />
-        <div className="flex items-center justify-end border-t border-border px-3 py-2 bg-muted/20">
+        <div className="p-3.5 sm:p-4">
+          <CalendarPicker
+            mode="single"
+            selected={selected}
+            defaultMonth={selected}
+            captionLayout="dropdown"
+            startMonth={new Date(2020, 0)}
+            endMonth={new Date(2035, 11)}
+            disabled={(date) => {
+              if (minDate && date < minDate) return true;
+              if (maxDate && date > maxDate) return true;
+              return false;
+            }}
+            onSelect={(date) => {
+              if (date) {
+                onChange(formatIsoDate(date));
+                setOpen(false);
+              }
+            }}
+            className="w-full p-0 bg-transparent"
+            classNames={{
+              root: 'w-full',
+              months: 'relative flex flex-col w-full',
+              month: 'flex w-full flex-col gap-3',
+              nav: 'absolute inset-x-0 top-0.5 flex w-full items-center justify-between z-10 pointer-events-none',
+              button_previous:
+                'pointer-events-auto h-8 w-8 rounded-xl border border-border bg-background hover:bg-emerald-50 hover:text-[#027C45] hover:border-[#027C45]/30 flex items-center justify-center transition-colors cursor-pointer',
+              button_next:
+                'pointer-events-auto h-8 w-8 rounded-xl border border-border bg-background hover:bg-emerald-50 hover:text-[#027C45] hover:border-[#027C45]/30 flex items-center justify-center transition-colors cursor-pointer',
+              month_caption: 'flex h-9 w-full items-center justify-center px-10',
+              dropdowns: 'flex items-center justify-center gap-2 text-sm font-bold',
+              dropdown_root:
+                'relative rounded-xl border border-border bg-muted/40 hover:border-[#027C45]/40 transition-colors',
+              caption_label:
+                'select-none font-bold text-foreground flex h-8 items-center gap-1.5 px-2.5 text-[13.5px]',
+              table: 'w-full border-collapse',
+              weekdays: 'grid grid-cols-7 gap-1 mb-1.5 border-b border-border/60 pb-1.5',
+              weekday:
+                'text-center text-[11.5px] font-bold text-muted-foreground uppercase tracking-wide select-none',
+              week: 'grid grid-cols-7 gap-1 mt-1',
+              day: 'flex items-center justify-center p-0 text-center',
+              day_button:
+                'h-9 w-9 rounded-xl text-[13.5px] font-semibold flex items-center justify-center transition-all hover:bg-emerald-50 hover:text-[#027C45] cursor-pointer data-[selected-single=true]:bg-[#027C45] data-[selected-single=true]:text-white data-[selected-single=true]:font-bold data-[selected-single=true]:shadow-[0_4px_12px_-2px_rgba(2,124,69,0.5)]',
+              today: 'rounded-xl bg-emerald-50/90 text-[#027C45] font-bold',
+              outside: 'text-muted-foreground/45',
+            }}
+          />
+        </div>
+        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 bg-muted/25">
+          <span className="text-[11.5px] font-semibold text-muted-foreground tabular-nums">
+            {formatDisplayDate(value)}
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -202,7 +233,7 @@ function ReportDateField({
               }
               setOpen(false);
             }}
-            className="text-xs font-bold text-primary hover:underline cursor-pointer"
+            className="rounded-lg bg-[#027C45]/10 hover:bg-[#027C45] text-[#027C45] hover:text-white px-3 py-1 text-xs font-bold transition-colors cursor-pointer"
           >
             {todayLabel}
           </button>
@@ -703,21 +734,21 @@ export function FinancialReport({ kind }: { kind: Kind }) {
                 <div
                   key={key}
                   className={cn(
-                    'p-3 sm:p-4 rounded-xl bg-card border border-border hover:border-primary/40 shadow-xs transition-all select-none hover:shadow-sm min-w-0',
+                    'p-3.5 sm:p-4 rounded-xl bg-card border border-border hover:border-primary/40 shadow-xs transition-all select-none hover:shadow-sm min-w-0',
                     isOddLast && 'col-span-2 lg:col-span-1'
                   )}
                 >
-                  <div className="flex items-center justify-between gap-1.5 sm:gap-2">
-                    <span className="text-[10.5px] sm:text-[11px] font-semibold text-muted-foreground truncate">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-muted-foreground truncate">
                       {label(key)} {visual.labelExtra}
                     </span>
-                    <div className={cn('w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0', visual.iconClass)}>
-                      <VisualIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center shrink-0', visual.iconClass)}>
+                      <VisualIcon className="w-3.5 h-3.5" />
                     </div>
                   </div>
-                  <div className={cn('text-base sm:text-xl font-extrabold mt-1.5 sm:mt-2 tabular-nums break-words leading-tight', visual.valClass)}>
+                  <div className={cn('text-lg sm:text-xl font-extrabold mt-2 tabular-nums break-words leading-tight', visual.valClass)}>
                     {exactReportAmount(report[key])}
-                    <span className="text-[10px] sm:text-[11px] font-sans font-medium text-muted-foreground ml-1 sm:ml-1.5">
+                    <span className="text-[11px] font-sans font-semibold text-muted-foreground ml-1.5">
                       {report.currency}
                     </span>
                   </div>

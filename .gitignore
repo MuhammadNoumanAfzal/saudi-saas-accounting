@@ -49,7 +49,11 @@ private_key.pem
 zatca.csr
 csr_base64.txt
 csr.cnf
+# Environment files (never commit secrets)
+.env
+.env.local
 .env.*.local
+!.env.example
 output/
 artifacts/api-server/output/
 branch_structure.json

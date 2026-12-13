@@ -1,6 +1,11 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useGetCurrentSession, useListCatalogItems, customFetch } from '@workspace/api-client-react';
+import {
+  useGetCurrentSession,
+  useListCatalogItems,
+  getListCatalogItemsQueryKey,
+  customFetch,
+} from '@workspace/api-client-react';
 import { useTranslation, cn } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
@@ -45,7 +50,9 @@ export function InventoryMovementsPage() {
     queryFn: () => customFetch(`/api/organizations/${orgId}/inventory/warehouses`),
   });
 
-  const { data: catalogData } = useListCatalogItems(orgId, undefined, { query: { enabled: !!orgId } });
+  const { data: catalogData } = useListCatalogItems(orgId, undefined, {
+    query: { queryKey: getListCatalogItemsQueryKey(orgId), enabled: !!orgId },
+  });
   const catalogItems: any[] = Array.isArray(catalogData)
     ? catalogData
     : (catalogData as any)?.items || (catalogData as any)?.data || [];
