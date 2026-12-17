@@ -302,52 +302,26 @@ export function ZatcaSettings() {
             <span>{t('Fatoora Portal Connection', 'الربط مع بوابة فاتورة')}</span>
           </h2>
 
-          {/* Environment Switcher */}
-          <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-muted/70 p-1 rounded-xl border border-border/60 shrink-0 w-full sm:w-auto">
-            {(['production', 'simulation', 'sandbox'] as EnvMode[]).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => handleEnvChange(mode)}
-                className={`px-2 sm:px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer capitalize text-center ${
-                  envMode === mode
-                    ? 'bg-card text-primary shadow-xs border border-border/50'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
+          {/* Production Environment Badge */}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#027C45] border border-emerald-200 shrink-0">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            {t('ZATCA Phase 2 · Production', 'المرحلة الثانية · الإنتاج')}
+          </span>
         </div>
 
-        {/* Dynamic Environment & Setup Instruction Banner */}
+        {/* Production Setup Instruction Banner */}
         <div className="rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 sm:p-4 text-xs space-y-1.5">
           <div className="font-bold text-foreground flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              {envMode === 'production'
-                ? t('Production Mode (Live ZATCA Tax Reporting)', 'وضع الإنتاج (الربط الفعلي مع هيئة الزكاة)')
-                : envMode === 'simulation'
-                ? t('Simulation Mode (ZATCA Pre-Production Testing)', 'وضع المحاكاة (بيئة اختبار ما قبل الإنتاج)')
-                : t('Sandbox Mode (Developer Test Environment)', 'وضع التجربة (بيئة المطورين للاختبار)')}
+              {t('Live ZATCA Phase 2 Fatoora Integration', 'الربط الفعلي للمرحلة الثانية مع بوابة فاتورة')}
             </span>
           </div>
           <p className="text-muted-foreground leading-relaxed pl-0 sm:pl-6">
-            {envMode === 'production'
-              ? t(
-                  '1. Sign in to the official ZATCA Fatoora Portal (fatoora.zatca.gov.sa) → 2. Click "Onboard New Solution Unit / Device" to generate a 6-digit OTP → 3. Enter the OTP below and click Connect, then click Activate E-Invoicing.',
-                  '1. سجّل الدخول إلى بوابة فاتورة (fatoora.zatca.gov.sa) ← 2. اختر "ربط وحدة حلول جديدة" لإنشاء رمز OTP من 6 أرقام ← 3. أدخل الرمز أدناه واضغط ربط، ثم تفعيل الفوترة.',
-                )
-              : envMode === 'simulation'
-              ? t(
-                  'Test real ZATCA Phase 2 clearance using your company VAT without affecting live tax filings. Generate a Simulation OTP from the ZATCA Fatoora Simulation Portal and enter it below.',
-                  'اختبر الربط الفعلي للمرحلة الثانية باستخدام الرقم الضريبي لمنشأتك دون التأثير على الإقرارات الفعلية عبر رمز OTP من بوابة المحاكاة.',
-                )
-              : t(
-                  'Public ZATCA developer sandbox for quick connectivity tests. Use the public test OTP 123345 in Step 1 to issue a test certificate.',
-                  'بيئة تجريبية للمطورين للتحقق السريع من الربط. استخدم رمز الاختبار 123345 في الخطوة 1.',
-                )}
+            {t(
+              '1. Sign in to the official ZATCA Fatoora Portal (fatoora.zatca.gov.sa) → 2. Click "Onboard New Solution Unit / Device" to generate a 6-digit OTP → 3. Enter the OTP below and click Connect, then click Activate E-Invoicing.',
+              '1. سجّل الدخول إلى بوابة فاتورة (fatoora.zatca.gov.sa) ← 2. اختر "ربط وحدة حلول جديدة" لإنشاء رمز OTP من 6 أرقام ← 3. أدخل الرمز أدناه واضغط ربط، ثم تفعيل الفوترة.',
+            )}
           </p>
         </div>
 

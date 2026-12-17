@@ -45,11 +45,9 @@ export function ZatcaBulkWorkspace({org,branch,role}:{org:string;branch:string;r
     <Link href="/settings/zatca" className="text-xs font-semibold text-primary hover:underline cursor-pointer">← Back to ZATCA Settings</Link>
     <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">Bulk ZATCA Submissions</h1>
    </div>
-   <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-muted/70 p-1 rounded-xl border border-border/60 shrink-0 w-full sm:w-auto">
-    {(['production','simulation','sandbox'] as const).map(mode=>(
-     <button key={mode} type="button" disabled={busy} onClick={()=>{setEnv(mode);setSelected([]);setKey(crypto.randomUUID());setJob('');setItem(null);setPage(1);setJobPage(1);}} className={'px-2 sm:px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer capitalize text-center '+(env===mode?'bg-card text-primary shadow-xs border border-border/50':'text-muted-foreground hover:text-foreground')}>{mode}</button>
-    ))}
-   </div>
+   <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#027C45] border border-emerald-200 shrink-0">
+    ZATCA Phase 2 · Production
+   </span>
   </header>
 
   <div className="rounded-2xl bg-card border border-border shadow-xs p-3.5 sm:p-5 space-y-4 sm:space-y-5">
