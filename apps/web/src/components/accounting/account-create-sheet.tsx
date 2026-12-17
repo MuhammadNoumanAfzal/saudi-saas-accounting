@@ -41,6 +41,7 @@ export function AccountCreateSheet({
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [addingSubtype, setAddingSubtype] = useState(false);
+  const [editingSubtypeId, setEditingSubtypeId] = useState<string | null>(null);
   const [newSubtypeName, setNewSubtypeName] = useState('');
   const [savingSubtype, setSavingSubtype] = useState(false);
 
@@ -50,24 +51,53 @@ export function AccountCreateSheet({
     queryFn: () => customFetch(`/api/organizations/${orgId}/accounting/subtypes`),
   });
 
-  const handleAddCustomSubtype = async () => {
+  const handleSaveCustomSubtype = async () => {
     const clean = newSubtypeName.trim();
     if (!clean) return;
     setSavingSubtype(true);
     try {
-      const created: any = await customFetch(`/api/organizations/${orgId}/accounting/subtypes`, {
-        method: 'POST',
-        body: JSON.stringify({ accountType: type, name: clean }),
-      });
-      await refetchSubtypes();
-      setSubtype(created?.name || clean);
+      if (editingSubtypeId) {
+        const updated: any = await customFetch(`/api/organizations/${orgId}/accounting/subtypes/${editingSubtypeId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ name: clean }),
+        });
+        await refetchSubtypes();
+        setSubtype(updated?.name || clean);
+        showAlert.toast(t('Custom subtype updated!', 'تم تحديث التصنيف الفرعي!'), 'success');
+      } else {
+        const created: any = await customFetch(`/api/organizations/${orgId}/accounting/subtypes`, {
+          method: 'POST',
+          body: JSON.stringify({ accountType: type, name: clean }),
+        });
+        await refetchSubtypes();
+        setSubtype(created?.name || clean);
+        showAlert.toast(t('Custom subtype added!', 'تمت إضافة التصنيف الفرعي!'), 'success');
+      }
       setNewSubtypeName('');
+      setEditingSubtypeId(null);
       setAddingSubtype(false);
-      showAlert.toast(t('Custom subtype added!', 'تمت إضافة التصنيف الفرعي!'), 'success');
     } catch (err) {
       showAlert.error(t('Failed', 'فشل'), getErrorMessage(err));
     } finally {
       setSavingSubtype(false);
+    }
+  };
+
+  const handleDeleteCustomSubtype = async (cs: any) => {
+    const ok = await showAlert.confirm(
+      t(`Delete "${cs.name}"?`, `حذف "${cs.name}"؟`),
+      t('Existing accounts using this subtype will remain unchanged.', 'الحسابات الحالية لن تتأثر.'),
+      t('Delete', 'حذف'),
+      t('Cancel', 'إلغاء')
+    );
+    if (!ok) return;
+    try {
+      await customFetch(`/api/organizations/${orgId}/accounting/subtypes/${cs.id}`, { method: 'DELETE' });
+      await refetchSubtypes();
+      if (subtype === cs.name) setSubtype('OPERATING_EXPENSE');
+      showAlert.toast(t('Custom subtype deleted', 'تم حذف التصنيف الفرعي'), 'success');
+    } catch (err) {
+      showAlert.error(t('Delete Failed', 'فشل الحذف'), getErrorMessage(err));
     }
   };
 
@@ -284,7 +314,11 @@ export function AccountCreateSheet({
                   <span>{t('SOCPA Accounting Subtype', 'التصنيف الفرعي في القوائم المالية')}</span>
                   <button
                     type="button"
-                    onClick={() => setAddingSubtype((v) => !v)}
+                    onClick={() => {
+                      setAddingSubtype((v) => !v);
+                      setEditingSubtypeId(null);
+                      setNewSubtypeName('');
+                    }}
                     className="text-[11px] font-bold text-[#027C45] hover:underline cursor-pointer"
                   >
                     {addingSubtype ? t('Cancel', 'إلغاء') : t('+ Add Custom Subtype', '+ إضافة تصنيف فرعي')}
@@ -304,40 +338,74 @@ export function AccountCreateSheet({
                       type="button"
                       size="sm"
                       disabled={savingSubtype || !newSubtypeName.trim()}
-                      onClick={handleAddCustomSubtype}
+                      onClick={handleSaveCustomSubtype}
                       className="h-9 px-3 rounded-lg bg-[#027C45] hover:bg-[#026437] text-white text-xs font-bold"
                     >
-                      {savingSubtype ? t('Saving...', 'جاري الحفظ...') : t('Save', 'حفظ')}
+                      {savingSubtype ? t('Saving...', 'جاري الحفظ...') : editingSubtypeId ? t('Update', 'تحديث') : t('Save', 'حفظ')}
                     </Button>
                   </div>
                 ) : (
-                  <select
-                    value={subtype}
-                    onChange={(e) => setSubtype(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
-                  >
-                    <optgroup label={t('Standard SOCPA Subtypes', 'التصنيفات القياسية')}>
-                      <option value="CASH_EQUIVALENT">{t('Cash & Bank Balances (نقدية وما في حكمها)', 'Cash & Bank Balances (نقدية وما في حكمها)')}</option>
-                      <option value="ACCOUNTS_RECEIVABLE">{t('Accounts Receivable (العملاء والذمم المدينة)', 'Accounts Receivable (العملاء والذمم المدينة)')}</option>
-                      <option value="INVENTORY">{t('Inventory & Stock (المخزون السلعي)', 'Inventory & Stock (المخزون السلعي)')}</option>
-                      <option value="FIXED_ASSET">{t('Property, Plant & Equipment (الأصول الثابتة)', 'Property, Plant & Equipment (الأصول الثابتة)')}</option>
-                      <option value="ACCOUNTS_PAYABLE">{t('Accounts Payable (الموردون والذمم الدائنة)', 'Accounts Payable (الموردون والذمم الدائنة)')}</option>
-                      <option value="VAT_OUTPUT">{t('ZATCA VAT Output Payable (ضريبة المخرجات المستحقة)', 'ZATCA VAT Output Payable (ضريبة المخرجات المستحقة)')}</option>
-                      <option value="VAT_INPUT">{t('ZATCA VAT Input Claimable (ضريبة المدخلات القابلة للاسترداد)', 'ZATCA VAT Input Claimable (ضريبة المدخلات القابلة للاسترداد)')}</option>
-                      <option value="OPERATING_REVENUE">{t('Operating Sales Revenue (إيرادات المبيعات والخدمات)', 'Operating Sales Revenue (إيرادات المبيعات والخدمات)')}</option>
-                      <option value="COST_OF_SALES">{t('Cost of Goods Sold (تكلفة المبيعات والبضاعة)', 'Cost of Goods Sold (تكلفة المبيعات والبضاعة)')}</option>
-                      <option value="OPERATING_EXPENSE">{t('General & Administrative Expense (مصروفات إدارية وتشغيلية)', 'General & Administrative Expense (مصروفات إدارية وتشغيلية)')}</option>
-                    </optgroup>
-                    {customSubtypes.length > 0 && (
-                      <optgroup label={t('Custom Organization Subtypes', 'تصنيفات مخصصة')}>
-                        {customSubtypes.map((cs: any) => (
-                          <option key={cs.id} value={cs.name}>
-                            {cs.name} ({cs.accountType})
-                          </option>
-                        ))}
+                  <>
+                    <select
+                      value={subtype}
+                      onChange={(e) => setSubtype(e.target.value)}
+                      className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
+                    >
+                      <optgroup label={t('Standard SOCPA Subtypes', 'التصنيفات القياسية')}>
+                        <option value="CASH_EQUIVALENT">{t('Cash & Bank Balances', 'نقدية وما في حكمها')}</option>
+                        <option value="ACCOUNTS_RECEIVABLE">{t('Accounts Receivable', 'العملاء والذمم المدينة')}</option>
+                        <option value="INVENTORY">{t('Inventory & Stock', 'المخزون السلعي')}</option>
+                        <option value="FIXED_ASSET">{t('Property, Plant & Equipment', 'الأصول الثابتة')}</option>
+                        <option value="ACCOUNTS_PAYABLE">{t('Accounts Payable', 'الموردون والذمم الدائنة')}</option>
+                        <option value="VAT_OUTPUT">{t('ZATCA VAT Output Payable', 'ضريبة المخرجات المستحقة')}</option>
+                        <option value="VAT_INPUT">{t('ZATCA VAT Input Claimable', 'ضريبة المدخلات القابلة للاسترداد')}</option>
+                        <option value="OPERATING_REVENUE">{t('Operating Sales Revenue', 'إيرادات المبيعات والخدمات')}</option>
+                        <option value="COST_OF_SALES">{t('Cost of Goods Sold', 'تكلفة المبيعات والبضاعة')}</option>
+                        <option value="OPERATING_EXPENSE">{t('General & Administrative Expense', 'مصروفات إدارية وتشغيلية')}</option>
                       </optgroup>
+                      {customSubtypes.length > 0 && (
+                        <optgroup label={t('Custom Subtypes', 'تصنيفات مخصصة')}>
+                          {customSubtypes.map((cs: any) => (
+                            <option key={cs.id} value={cs.name}>
+                              {cs.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </select>
+                    {customSubtypes.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {customSubtypes.map((cs: any) => (
+                          <span
+                            key={cs.id}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#027C45] border border-emerald-200/80"
+                          >
+                            <span>{cs.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingSubtypeId(cs.id);
+                                setNewSubtypeName(cs.name);
+                                setAddingSubtype(true);
+                              }}
+                              className="text-[10px] underline hover:text-emerald-900 cursor-pointer"
+                              title={t('Rename', 'تعديل')}
+                            >
+                              {t('Edit', 'تعديل')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCustomSubtype(cs)}
+                              className="text-rose-600 hover:text-rose-800 font-bold cursor-pointer leading-none"
+                              title={t('Delete', 'حذف')}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
                     )}
-                  </select>
+                  </>
                 )}
               </div>
             </div>

@@ -697,4 +697,42 @@ router.post("/organizations/:organizationId/accounting/subtypes", async (req, re
   }
 });
 
+router.patch("/organizations/:organizationId/accounting/subtypes/:id", async (req, res) => {
+  try {
+    await ensureSubtypesTable();
+    const orgId = getOrgId(req);
+    const id = String(req.params.id);
+    const name = String(req.body?.name || "").trim();
+    if (!name || name.length > 80) {
+      return res.status(400).json({ error: "Subtype name is required (max 80 chars)" });
+    }
+    const result = await db.execute(sql`
+      UPDATE custom_account_subtypes SET name = ${name}
+      WHERE organization_id = ${orgId}::uuid AND id = ${id}::uuid
+      RETURNING id, account_type AS "accountType", name, created_at AS "createdAt"
+    `);
+    if (!result.rows.length) return res.status(404).json({ error: "Custom subtype not found" });
+    return res.json(result.rows[0]);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || "Failed to update custom subtype" });
+  }
+});
+
+router.delete("/organizations/:organizationId/accounting/subtypes/:id", async (req, res) => {
+  try {
+    await ensureSubtypesTable();
+    const orgId = getOrgId(req);
+    const id = String(req.params.id);
+    const result = await db.execute(sql`
+      DELETE FROM custom_account_subtypes
+      WHERE organization_id = ${orgId}::uuid AND id = ${id}::uuid
+      RETURNING id
+    `);
+    if (!result.rows.length) return res.status(404).json({ error: "Custom subtype not found" });
+    return res.status(204).send();
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || "Failed to delete custom subtype" });
+  }
+});
+
 export default router;
