@@ -8,6 +8,7 @@ import {
 import { ArrowLeft, ArrowRight, Printer, FileSpreadsheet, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { PlatformLoader } from '@/components/ui/platform-loader';
 import { DocumentApproval } from './approval-panel';
+import { DocumentAttachments } from '@/components/shared/document-attachments';
 import { JournalDraftEditor } from './journal-draft-editor';
 import {JournalReversal} from './journal-reversal';
 
@@ -227,10 +228,11 @@ export function JournalEntryDetail({ entryId }: JournalEntryDetailProps) {
           </div>
 
           <div className="mt-8 text-center text-[10px] text-slate-500 border-t border-slate-200 pt-3">
-            تم استخراج هذا السند آلياً عبر نظام NEXUS SaaS المحاسبي المتوافق مع الهيئة العامة للزكاة والدخل (ZATCA) والمعايير السعودية (SOCPA).
+            تم استخراج هذا السند آلياً عبر نظام KB Daftar المحاسبي المتوافق مع الهيئة العامة للزكاة والدخل (ZATCA) والمعايير السعودية (SOCPA).
           </div>
         </div>
       </div>
+      <DocumentAttachments orgId={orgId} entityType="JOURNAL" entityId={entry.id} />
     </div>
   );
 }

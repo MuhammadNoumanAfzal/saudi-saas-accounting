@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { BillCreateSheet } from './bill-create-sheet';
 import { DocumentApproval } from '@/components/accounting/approval-panel';
+import { DocumentAttachments } from '@/components/shared/document-attachments';
 
 interface BillDetailProps {
   billId: string;
@@ -597,6 +598,7 @@ export function BillDetail({ billId }: BillDetailProps) {
         </div>
 
       </div>
+      <DocumentAttachments orgId={orgId} entityType="BILL" entityId={bill.id} />
       <BillCreateSheet
         open={editOpen}
         onOpenChange={setEditOpen}

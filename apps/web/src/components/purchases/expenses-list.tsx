@@ -13,6 +13,7 @@ import {
   Search, Plus, ShieldCheck, RefreshCw, Tag, Calendar, DollarSign, FileText, Pencil, CreditCard
 } from 'lucide-react';
 import { ExpenseCreateSheet } from './expense-create-sheet';
+import { DocumentAttachments } from '@/components/shared/document-attachments';
 import { ExpenseKpiCards } from './expense-kpi-cards';
 import { ExpenseTable } from './expense-table';
 import { showAlert } from '@/lib/alerts';
@@ -290,6 +291,8 @@ export function ExpensesList() {
                   </span>
                 </div>
               </div>
+
+              <DocumentAttachments orgId={orgId} entityType="EXPENSE" entityId={viewExpense.id} />
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <Button
