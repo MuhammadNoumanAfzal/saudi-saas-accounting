@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/sheet';
 import { 
   Landmark, ShieldCheck, AlertCircle, AlertTriangle, 
-  Layers, FileText, Loader2, CheckCircle2 
+  Layers, FileText, Loader2, CheckCircle2, ChevronDown, Check, Pencil, Trash2
 } from 'lucide-react';
 
 interface AccountCreateSheetProps {
@@ -41,9 +41,25 @@ export function AccountCreateSheet({
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [addingSubtype, setAddingSubtype] = useState(false);
+  const [subtypeMenuOpen, setSubtypeMenuOpen] = useState(false);
   const [editingSubtypeId, setEditingSubtypeId] = useState<string | null>(null);
   const [newSubtypeName, setNewSubtypeName] = useState('');
   const [savingSubtype, setSavingSubtype] = useState(false);
+
+  const standardSubtypes = [
+    { value: 'CASH_EQUIVALENT', label: t('Cash & Bank Balances', 'نقدية وما في حكمها') },
+    { value: 'ACCOUNTS_RECEIVABLE', label: t('Accounts Receivable', 'العملاء والذمم المدينة') },
+    { value: 'INVENTORY', label: t('Inventory & Stock', 'المخزون السلعي') },
+    { value: 'FIXED_ASSET', label: t('Property, Plant & Equipment', 'الأصول الثابتة') },
+    { value: 'ACCOUNTS_PAYABLE', label: t('Accounts Payable', 'الموردون والذمم الدائنة') },
+    { value: 'VAT_OUTPUT', label: t('ZATCA VAT Output Payable', 'ضريبة المخرجات المستحقة') },
+    { value: 'VAT_INPUT', label: t('ZATCA VAT Input Claimable', 'ضريبة المدخلات القابلة للاسترداد') },
+    { value: 'OPERATING_REVENUE', label: t('Operating Sales Revenue', 'إيرادات المبيعات والخدمات') },
+    { value: 'COST_OF_SALES', label: t('Cost of Goods Sold', 'تكلفة المبيعات والبضاعة') },
+    { value: 'OPERATING_EXPENSE', label: t('General & Administrative Expense', 'مصروفات إدارية وتشغيلية') },
+  ];
+  const selectedSubtypeLabel =
+    standardSubtypes.find((s) => s.value === subtype)?.label || subtype || t('Select subtype...', 'اختر التصنيف الفرعي...');
 
   const { data: customSubtypes = [], refetch: refetchSubtypes } = useQuery<any[]>({
     queryKey: ['accounting-custom-subtypes', orgId],
@@ -345,67 +361,96 @@ export function AccountCreateSheet({
                     </Button>
                   </div>
                 ) : (
-                  <>
-                    <select
-                      value={subtype}
-                      onChange={(e) => setSubtype(e.target.value)}
-                      className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setSubtypeMenuOpen((v) => !v)}
+                      className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground flex items-center justify-between gap-2 hover:border-primary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
                     >
-                      <optgroup label={t('Standard SOCPA Subtypes', 'التصنيفات القياسية')}>
-                        <option value="CASH_EQUIVALENT">{t('Cash & Bank Balances', 'نقدية وما في حكمها')}</option>
-                        <option value="ACCOUNTS_RECEIVABLE">{t('Accounts Receivable', 'العملاء والذمم المدينة')}</option>
-                        <option value="INVENTORY">{t('Inventory & Stock', 'المخزون السلعي')}</option>
-                        <option value="FIXED_ASSET">{t('Property, Plant & Equipment', 'الأصول الثابتة')}</option>
-                        <option value="ACCOUNTS_PAYABLE">{t('Accounts Payable', 'الموردون والذمم الدائنة')}</option>
-                        <option value="VAT_OUTPUT">{t('ZATCA VAT Output Payable', 'ضريبة المخرجات المستحقة')}</option>
-                        <option value="VAT_INPUT">{t('ZATCA VAT Input Claimable', 'ضريبة المدخلات القابلة للاسترداد')}</option>
-                        <option value="OPERATING_REVENUE">{t('Operating Sales Revenue', 'إيرادات المبيعات والخدمات')}</option>
-                        <option value="COST_OF_SALES">{t('Cost of Goods Sold', 'تكلفة المبيعات والبضاعة')}</option>
-                        <option value="OPERATING_EXPENSE">{t('General & Administrative Expense', 'مصروفات إدارية وتشغيلية')}</option>
-                      </optgroup>
-                      {customSubtypes.length > 0 && (
-                        <optgroup label={t('Custom Subtypes', 'تصنيفات مخصصة')}>
-                          {customSubtypes.map((cs: any) => (
-                            <option key={cs.id} value={cs.name}>
-                              {cs.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                    </select>
-                    {customSubtypes.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {customSubtypes.map((cs: any) => (
-                          <span
-                            key={cs.id}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#027C45] border border-emerald-200/80"
+                      <span className="truncate">{selectedSubtypeLabel}</span>
+                      <ChevronDown size={14} className={`text-muted-foreground shrink-0 transition-transform ${subtypeMenuOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {subtypeMenuOpen && (
+                      <div className="absolute z-50 mt-1.5 w-full rounded-xl border border-border bg-card shadow-xl max-h-64 overflow-y-auto p-1.5 space-y-1">
+                        {customSubtypes.length > 0 && (
+                          <div className="space-y-0.5 pb-1.5 mb-1 border-b border-border/60">
+                            <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              {t('Custom Subtypes', 'تصنيفات مخصصة')}
+                            </p>
+                            {customSubtypes.map((cs: any) => (
+                              <div
+                                key={cs.id}
+                                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                                  subtype === cs.name ? 'bg-emerald-50 text-[#027C45] font-bold' : 'hover:bg-muted/70 text-foreground font-medium'
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSubtype(cs.name);
+                                    setSubtypeMenuOpen(false);
+                                  }}
+                                  className="flex-1 text-start flex items-center gap-2 truncate cursor-pointer"
+                                >
+                                  {subtype === cs.name && <Check size={13} className="text-[#027C45] shrink-0" />}
+                                  <span className="truncate">{cs.name}</span>
+                                </button>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSubtypeMenuOpen(false);
+                                      setEditingSubtypeId(cs.id);
+                                      setNewSubtypeName(cs.name);
+                                      setAddingSubtype(true);
+                                    }}
+                                    className="p-1 rounded-md text-muted-foreground hover:text-[#027C45] hover:bg-emerald-100/70 cursor-pointer"
+                                    title={t('Edit', 'تعديل')}
+                                  >
+                                    <Pencil size={12} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSubtypeMenuOpen(false);
+                                      handleDeleteCustomSubtype(cs);
+                                    }}
+                                    className="p-1 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    title={t('Delete', 'حذف')}
+                                  >
+                                    <Trash2 size={12} />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          {t('Standard SOCPA Subtypes', 'التصنيفات القياسية')}
+                        </p>
+                        {standardSubtypes.map((st) => (
+                          <button
+                            key={st.value}
+                            type="button"
+                            onClick={() => {
+                              setSubtype(st.value);
+                              setSubtypeMenuOpen(false);
+                            }}
+                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-start transition-colors cursor-pointer ${
+                              subtype === st.value ? 'bg-emerald-50 text-[#027C45] font-bold' : 'hover:bg-muted/70 text-foreground font-medium'
+                            }`}
                           >
-                            <span>{cs.name}</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingSubtypeId(cs.id);
-                                setNewSubtypeName(cs.name);
-                                setAddingSubtype(true);
-                              }}
-                              className="text-[10px] underline hover:text-emerald-900 cursor-pointer"
-                              title={t('Rename', 'تعديل')}
-                            >
-                              {t('Edit', 'تعديل')}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteCustomSubtype(cs)}
-                              className="text-rose-600 hover:text-rose-800 font-bold cursor-pointer leading-none"
-                              title={t('Delete', 'حذف')}
-                            >
-                              ×
-                            </button>
-                          </span>
+                            {subtype === st.value && <Check size={13} className="text-[#027C45] shrink-0" />}
+                            <span className="truncate">{st.label}</span>
+                          </button>
                         ))}
                       </div>
                     )}
-                  </>
+                  </div>
                 )}
               </div>
             </div>
