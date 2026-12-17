@@ -38,6 +38,31 @@ async function ensureAttachmentsTable() {
   tableReady = true;
 }
 
+// Download / preview attachment (org isolated) — MUST be registered before /:entityType/:entityId
+router.get("/organizations/:organizationId/attachments/file/:id", async (req: any, res) => {
+  try {
+    await ensureAttachmentsTable();
+    const { organizationId: orgId, id } = req.params;
+    const { rows } = await pool.query(
+      `SELECT file_name AS "fileName", mime_type AS "mimeType", storage_path AS "storagePath"
+       FROM document_attachments WHERE organization_id = $1 AND id = $2 LIMIT 1`,
+      [orgId, id]
+    );
+    if (!rows.length) return res.status(404).json({ error: "Attachment not found" });
+
+    const fullPath = path.resolve(UPLOAD_ROOT, rows[0].storagePath);
+    if (!fullPath.startsWith(UPLOAD_ROOT) || !fs.existsSync(fullPath)) {
+      return res.status(404).json({ error: "File not found on disk" });
+    }
+
+    res.setHeader("Content-Type", rows[0].mimeType);
+    res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(rows[0].fileName)}"`);
+    return fs.createReadStream(fullPath).pipe(res);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || "Failed to download attachment" });
+  }
+});
+
 // List attachments for a document
 router.get("/organizations/:organizationId/attachments/:entityType/:entityId", async (req: any, res) => {
   try {
@@ -109,31 +134,6 @@ router.post("/organizations/:organizationId/attachments/:entityType/:entityId", 
     return res.status(201).json(rows[0]);
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || "Failed to upload attachment" });
-  }
-});
-
-// Download / preview attachment (org isolated)
-router.get("/organizations/:organizationId/attachments/file/:id", async (req: any, res) => {
-  try {
-    await ensureAttachmentsTable();
-    const { organizationId: orgId, id } = req.params;
-    const { rows } = await pool.query(
-      `SELECT file_name AS "fileName", mime_type AS "mimeType", storage_path AS "storagePath"
-       FROM document_attachments WHERE organization_id = $1 AND id = $2 LIMIT 1`,
-      [orgId, id]
-    );
-    if (!rows.length) return res.status(404).json({ error: "Attachment not found" });
-
-    const fullPath = path.resolve(UPLOAD_ROOT, rows[0].storagePath);
-    if (!fullPath.startsWith(UPLOAD_ROOT) || !fs.existsSync(fullPath)) {
-      return res.status(404).json({ error: "File not found on disk" });
-    }
-
-    res.setHeader("Content-Type", rows[0].mimeType);
-    res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(rows[0].fileName)}"`);
-    return fs.createReadStream(fullPath).pipe(res);
-  } catch (err: any) {
-    return res.status(500).json({ error: err?.message || "Failed to download attachment" });
   }
 });
 
