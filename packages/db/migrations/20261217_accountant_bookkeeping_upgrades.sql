@@ -23,3 +23,14 @@ CREATE TABLE IF NOT EXISTS document_attachments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_doc_attachments_entity ON document_attachments(organization_id, entity_type, entity_id);
+
+-- 5. Custom Account Subtypes in Chart of Accounts
+CREATE TABLE IF NOT EXISTS custom_account_subtypes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  account_type TEXT NOT NULL,
+  name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (organization_id, account_type, name)
+);
+CREATE INDEX IF NOT EXISTS idx_custom_subtypes_org ON custom_account_subtypes(organization_id);

@@ -638,4 +638,63 @@ router.get("/organizations/:organizationId/accounting/journal-entries/:entryId",
 // GET /organizations/:organizationId/accounting/trial-balance
 router.get("/organizations/:organizationId/accounting/trial-balance", financialReportHandler('trial-balance'));
 
+// ==========================================
+// CUSTOM ACCOUNT SUBTYPES
+// ==========================================
+let subtypesTableReady = false;
+async function ensureSubtypesTable() {
+  if (subtypesTableReady) return;
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS custom_account_subtypes (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      account_type TEXT NOT NULL,
+      name TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (organization_id, account_type, name)
+    )
+  `);
+  subtypesTableReady = true;
+}
+
+router.get("/organizations/:organizationId/accounting/subtypes", async (req, res) => {
+  try {
+    await ensureSubtypesTable();
+    const orgId = getOrgId(req);
+    const result = await db.execute(sql`
+      SELECT id, account_type AS "accountType", name, created_at AS "createdAt"
+      FROM custom_account_subtypes
+      WHERE organization_id = ${orgId}::uuid
+      ORDER BY name ASC
+    `);
+    return res.json(result.rows);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || "Failed to load custom subtypes" });
+  }
+});
+
+router.post("/organizations/:organizationId/accounting/subtypes", async (req, res) => {
+  try {
+    await ensureSubtypesTable();
+    const orgId = getOrgId(req);
+    const accountType = String(req.body?.accountType || "").toUpperCase();
+    const name = String(req.body?.name || "").trim();
+    if (!["ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE"].includes(accountType)) {
+      return res.status(400).json({ error: "Invalid account type" });
+    }
+    if (!name || name.length > 80) {
+      return res.status(400).json({ error: "Subtype name is required (max 80 chars)" });
+    }
+    const result = await db.execute(sql`
+      INSERT INTO custom_account_subtypes (organization_id, account_type, name)
+      VALUES (${orgId}::uuid, ${accountType}, ${name})
+      ON CONFLICT (organization_id, account_type, name) DO UPDATE SET name = EXCLUDED.name
+      RETURNING id, account_type AS "accountType", name, created_at AS "createdAt"
+    `);
+    return res.status(201).json(result.rows[0]);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || "Failed to create custom subtype" });
+  }
+});
+
 export default router;
