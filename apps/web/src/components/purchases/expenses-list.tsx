@@ -223,7 +223,7 @@ export function ExpensesList() {
 
       {/* Expense Details View Modal */}
       <Dialog open={Boolean(viewExpense)} onOpenChange={(open) => { if (!open) setViewExpense(null); }}>
-        <DialogContent className="max-w-md rounded-2xl p-6 bg-card border border-border shadow-xl">
+        <DialogContent className="w-[95vw] sm:max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl p-6 bg-card border border-border shadow-xl">
           <DialogHeader className="pb-4 border-b border-border">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center px-3 py-1 rounded-lg bg-primary/10 text-primary font-mono font-extrabold text-xs border border-primary/20">
@@ -302,15 +302,6 @@ export function ExpensesList() {
                   className="rounded-xl text-xs font-bold px-4 py-2 cursor-pointer"
                 >
                   {t('Close', 'إغلاق')}
-                </Button>
-                <Button
-                  type="button"
-                  disabled
-                  title="Posted expenses are immutable. Use a reviewed accounting correction."
-                  className="btn-primary rounded-xl text-xs font-bold px-4 py-2 gap-1.5 cursor-pointer"
-                >
-                  <Pencil size={14} />
-                  <span>{t('Edit Expense', 'تعديل المصروف')}</span>
                 </Button>
               </div>
             </div>
