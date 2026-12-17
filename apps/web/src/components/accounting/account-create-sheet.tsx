@@ -100,20 +100,13 @@ export function AccountCreateSheet({
   };
 
   const handleDeleteCustomSubtype = async (cs: any) => {
-    const ok = await showAlert.confirm(
-      t(`Delete "${cs.name}"?`, `حذف "${cs.name}"؟`),
-      t('Existing accounts using this subtype will remain unchanged.', 'الحسابات الحالية لن تتأثر.'),
-      t('Delete', 'حذف'),
-      t('Cancel', 'إلغاء')
-    );
-    if (!ok) return;
     try {
       await customFetch(`/api/organizations/${orgId}/accounting/subtypes/${cs.id}`, { method: 'DELETE' });
       await refetchSubtypes();
       if (subtype === cs.name) setSubtype('OPERATING_EXPENSE');
-      showAlert.toast(t('Custom subtype deleted', 'تم حذف التصنيف الفرعي'), 'success');
+      showAlert.toast(t(`Deleted "${cs.name}"`, `تم حذف "${cs.name}"`), 'success');
     } catch (err) {
-      showAlert.error(t('Delete Failed', 'فشل الحذف'), getErrorMessage(err));
+      showAlert.toast(getErrorMessage(err, t('Delete Failed', 'فشل الحذف')), 'error');
     }
   };
 
