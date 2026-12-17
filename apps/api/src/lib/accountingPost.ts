@@ -8,12 +8,55 @@ import {
   journalEntryLinesTable,
 } from "@workspace/db";
 
-type JournalLineInput = {
-  accountCode: string;
+export type JournalLineInput = {
+  accountCode?: string;
+  accountId?: string | null;
   description?: string;
   debit?: number | string;
   credit?: number | string;
 };
+
+export function buildPurchaseBillDebitLines(
+  items: Array<{ accountId?: string | null; lineTotal?: string | number; taxAmount?: string | number; description?: string }>,
+  fallbackSubtotal: string | number
+): JournalLineInput[] {
+  const targetCents = exactCents(fallbackSubtotal);
+  if (!items || !items.length || targetCents <= 0n) {
+    return [{ accountCode: "50500", debit: centsText(targetCents), description: "Purchases / expense" }];
+  }
+  const grouped = new Map<string, { accountId: string | null; cents: bigint; desc: string }>();
+  let sumCents = 0n;
+  for (const it of items) {
+    const net = Math.max(0, Math.round((Number(it.lineTotal || 0) - Number(it.taxAmount || 0)) * 100));
+    const c = BigInt(net);
+    if (c <= 0n) continue;
+    const key = it.accountId || "__DEFAULT__";
+    const prev = grouped.get(key);
+    if (prev) {
+      prev.cents += c;
+    } else {
+      grouped.set(key, {
+        accountId: it.accountId || null,
+        cents: c,
+        desc: it.description || "Purchases / expense",
+      });
+    }
+    sumCents += c;
+  }
+  if (!grouped.size) {
+    return [{ accountCode: "50500", debit: centsText(targetCents), description: "Purchases / expense" }];
+  }
+  const entries = [...grouped.values()];
+  const diff = targetCents - sumCents;
+  if (diff !== 0n && entries[0].cents + diff > 0n) {
+    entries[0].cents += diff;
+  }
+  return entries.map((e) =>
+    e.accountId
+      ? { accountId: e.accountId, debit: centsText(e.cents), description: e.desc }
+      : { accountCode: "50500", debit: centsText(e.cents), description: e.desc }
+  );
+}
 
 const DEFAULT_ACCOUNTS: Record<string, { nameEnglish: string; nameArabic: string; type: string; subtype: string; isSystemAccount?: boolean; isControlAccount?: boolean }> = {
   "10100": { nameEnglish: "Cash on Hand", nameArabic: "Cash on Hand", type: "ASSET", subtype: "CURRENT_ASSET", isSystemAccount: true },
@@ -132,21 +175,29 @@ export async function postJournalEntry(input: {
     totalCredit: centsText(totalCredit),
   }).returning();
 
-  const codes=[...new Set(lines.map(line=>line.accountCode))];
-  const accounts=await db.select().from(accountsTable).where(and(eq(accountsTable.organizationId,input.organizationId),inArray(accountsTable.code,codes)));
+  const codes=[...new Set(lines.map(line=>line.accountCode).filter((c): c is string => Boolean(c)))];
+  const explicitIds=[...new Set(lines.map(line=>line.accountId).filter((id): id is string => Boolean(id)))];
+  const accounts=codes.length?await db.select().from(accountsTable).where(and(eq(accountsTable.organizationId,input.organizationId),inArray(accountsTable.code,codes))):[];
+  const explicitAccounts=explicitIds.length?await db.select().from(accountsTable).where(and(eq(accountsTable.organizationId,input.organizationId),inArray(accountsTable.id,explicitIds))):[];
   const accountIds=new Map(accounts.map(account=>[account.code,account.id]));
+  const explicitAccountMap=new Map(explicitAccounts.map(account=>[account.id,account]));
   for(const code of codes.filter(code=>!accountIds.has(code)))accountIds.set(code,await getAccountId(input.organizationId,code,db));
-  for(const account of accounts) {
+  for(const account of [...accounts,...explicitAccounts]) {
     if(account.status!=='ACTIVE') throw accountingError('An account used for posting is inactive.');
     const expected=DEFAULT_ACCOUNTS[account.code]?.type;
     if(expected && account.type!==expected) throw accountingError('A control account has an incorrect account type.');
   }
+  for(const id of explicitIds) {
+    if(!explicitAccountMap.has(id)) throw accountingError('Selected GL account was not found in this organization.');
+  }
   const entryLines = [];
   for (const [index, line] of lines.entries()) {
+    const resolvedAccountId = line.accountId || (line.accountCode ? accountIds.get(line.accountCode)! : '');
+    const resolvedCode = line.accountCode || (line.accountId ? explicitAccountMap.get(line.accountId)?.code || '' : '');
     entryLines.push({ journalEntryId: entry.id,
       statementCurrency: input.statementCurrency || 'SAR',
-      partyId: ['10300','20100'].includes(line.accountCode) ? input.partyId || null : null,
-      accountId: accountIds.get(line.accountCode)!,
+      partyId: ['10300','20100'].includes(resolvedCode) ? input.partyId || null : null,
+      accountId: resolvedAccountId,
       description: line.description || input.description, debit: centsText(line.debit),
       credit: centsText(line.credit), sortOrder: index });
   }

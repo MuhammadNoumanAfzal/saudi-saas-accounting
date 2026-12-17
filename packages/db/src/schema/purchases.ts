@@ -40,6 +40,7 @@ export const purchaseBillItemsTable = pgTable('purchase_bill_items', {
     .notNull()
     .references(() => purchaseBillsTable.id, { onDelete: 'cascade' }),
   catalogItemId: uuid('catalog_item_id'),
+  accountId: uuid('account_id'),
   itemCode: varchar('item_code', { length: 50 }),
   description: text('description').notNull(),
   descriptionAr: text('description_ar'),

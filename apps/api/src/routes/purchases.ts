@@ -15,7 +15,7 @@ import {periodFailure} from '../lib/accountingPeriods';
 import { requireModule } from "../middlewares/moduleEntitlement";
 import { writeAuditLog } from "../lib/audit";
 import { UpdatePurchaseBillBody } from "@workspace/api-zod";
-import { postJournalEntry } from "../lib/accountingPost";
+import { postJournalEntry, buildPurchaseBillDebitLines } from "../lib/accountingPost";
 import {recordDocumentPayment} from "../lib/accountingPayments";
 import {moneyUnits,moneyText,accountingError} from "../lib/accountingMoney";
 import { getActiveBranchId } from "../lib/branchScope";
@@ -110,6 +110,7 @@ function calculateBillTotals(items: Array<any>) {
 
     return {
       catalogItemId: it.catalogItemId || null,
+      accountId: it.accountId || null,
       itemCode: it.itemCode || null,
       description: it.description,
       descriptionAr: it.descriptionAr || null,
@@ -308,6 +309,7 @@ router.post("/organizations/:organizationId/purchase-bills", async (req, res) =>
     const insertedItems = await tx.insert(purchaseBillItemsTable).values(totals.items.map((it) => ({
       billId: newBill.id,
       catalogItemId: it.catalogItemId,
+      accountId: it.accountId,
       itemCode: it.itemCode,
       description: it.description,
       descriptionAr: it.descriptionAr,
@@ -335,7 +337,7 @@ router.post("/organizations/:organizationId/purchase-bills", async (req, res) =>
       statementCurrency: newBill.currency,
       partyId: newBill.supplierId,
       lines: [
-        { accountCode: "50500", debit: newBill.subtotal, description: "Purchases / expense" },
+        ...buildPurchaseBillDebitLines(insertedItems, newBill.subtotal),
         { accountCode: "10400", debit: newBill.taxAmount, description: "Input VAT" },
         { accountCode: "20100", credit: newBill.totalAmount, description: "Accounts payable" },
       ],

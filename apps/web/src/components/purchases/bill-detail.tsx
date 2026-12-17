@@ -13,7 +13,7 @@ import {
   getListPurchaseBillsQueryKey,
   customFetch
 } from '@workspace/api-client-react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PlatformLoader } from '@/components/ui/platform-loader';
 import { 
   ArrowLeft, ArrowRight, Building2, Calendar, FileText, CheckCircle2, Clock, Trash2, Printer, ShieldCheck, ShoppingBag, MapPin, Hash, XCircle, Pencil, CreditCard
@@ -32,6 +32,14 @@ export function BillDetail({ billId }: BillDetailProps) {
   const { data: session } = useGetCurrentSession();
   const orgId = session?.preferences?.currentOrganizationId || session?.organizations?.[0]?.organization?.id || '';
   const org = session?.organizations?.find(o => o.organization.id === orgId)?.organization || session?.organizations?.[0]?.organization;
+  const { data: accountsData } = useQuery<any>({
+    queryKey: ['accounting-accounts', orgId],
+    enabled: !!orgId,
+    queryFn: () => customFetch(`/api/organizations/${orgId}/accounting/accounts`),
+  });
+  const accountMap = new Map<string, any>(
+    (Array.isArray(accountsData) ? accountsData : accountsData?.items || accountsData?.data || []).map((a: any) => [a.id, a])
+  );
   const member=session?.organizations?.find(o=>o.organization.id===orgId);
   const branch=!['owner','admin'].includes(member?.role||'')&&member?.branchId?member.branchId:session?.preferences?.currentBranchId||'';
 
@@ -468,11 +476,18 @@ export function BillDetail({ billId }: BillDetailProps) {
                         <div className="text-foreground font-bold text-xs print:text-black">
                           {isRtl && item.descriptionAr ? item.descriptionAr : item.description}
                         </div>
-                        {item.itemCode && (
-                          <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-muted/70 text-muted-foreground border border-border/40 mt-0.5 print:bg-slate-100 print:border-slate-300 print:text-slate-700">
-                            {item.itemCode}
-                          </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          {item.itemCode && (
+                            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-muted/70 text-muted-foreground border border-border/40 print:bg-slate-100 print:border-slate-300 print:text-slate-700">
+                              {item.itemCode}
+                            </span>
+                          )}
+                          {(item as any).accountId && accountMap.get((item as any).accountId) && (
+                            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#027C45] border border-emerald-200/80 print:bg-slate-100 print:border-slate-300 print:text-slate-700">
+                              {accountMap.get((item as any).accountId).code} · {isRtl && accountMap.get((item as any).accountId).nameArabic ? accountMap.get((item as any).accountId).nameArabic : accountMap.get((item as any).accountId).nameEnglish}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="p-3 text-right font-mono text-foreground font-medium print:text-black">
                         {Number(item.quantity).toFixed(2)}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { catalogDocumentTax } from '@/lib/catalog-tax';
 import { useTranslation, Button } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/form-errors';
@@ -10,7 +11,8 @@ import {
   useListCatalogItems,
   getListCatalogItemsQueryKey,
   useCreatePurchaseBill,
-  useUpdatePurchaseBill
+  useUpdatePurchaseBill,
+  customFetch
 } from '@workspace/api-client-react';
 import { X, Plus, Trash2, Building2, Calendar, FileText, DollarSign, Calculator } from 'lucide-react';
 import { BillLineItemsTable } from './bill-line-items-table';
@@ -33,6 +35,7 @@ interface BillCreateSheetProps {
 
 interface ItemRow {
   catalogItemId?: string;
+  accountId?: string;
   itemCode?: string;
   description: string;
   descriptionAr?: string;
@@ -60,6 +63,15 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
   });
   const catalogItems = catalogData?.items || [];
 
+  const { data: accountsData } = useQuery<any>({
+    queryKey: ['accounting-accounts', orgId],
+    enabled: !!orgId && open,
+    queryFn: () => customFetch(`/api/organizations/${orgId}/accounting/accounts`),
+  });
+  const glAccounts: any[] = (Array.isArray(accountsData) ? accountsData : accountsData?.items || accountsData?.data || []).filter(
+    (a: any) => a.status === 'ACTIVE' && ['EXPENSE', 'ASSET'].includes(String(a.type || '').toUpperCase())
+  );
+
   const createMutation = useCreatePurchaseBill();
   const updateMutation = useUpdatePurchaseBill();
 
@@ -85,6 +97,7 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
       setNotes(initialBill.notes || '');
       setItems((initialBill.items?.length ? initialBill.items : [{ description: '', quantity: 1, unitPrice: 0, discountAmount: 0, taxCategory: 'STANDARD', taxRate: 15 }]).map((it: any) => ({
         catalogItemId: it.catalogItemId || undefined,
+        accountId: it.accountId || undefined,
         itemCode: it.itemCode || undefined,
         description: it.description || '',
         descriptionAr: it.descriptionAr || undefined,
@@ -216,6 +229,7 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
         notes: notes.trim() || undefined,
         items: items.map(it => ({
           catalogItemId: it.catalogItemId || undefined,
+          accountId: it.accountId || undefined,
           itemCode: it.itemCode || undefined,
           description: it.description.trim(),
           descriptionAr: it.descriptionAr || undefined,
@@ -373,6 +387,27 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
                         {catalogItems.map(ci => (
                           <option key={ci.id} value={ci.id}>
                             {ci.code ? `[${ci.code}] ` : ''}{ci.name} ({ci.purchasePrice || ci.salesPrice} SAR)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {glAccounts.length > 0 && (
+                    <div className="mb-2">
+                      <select
+                        value={item.accountId || ''}
+                        onChange={(e) => {
+                          const copy = [...items];
+                          copy[idx].accountId = e.target.value || undefined;
+                          setItems(copy);
+                        }}
+                        className="w-full py-1.5 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300"
+                      >
+                        <option value="">{isRtl ? 'حساب المصروف / الأصول (الافتراضي: 50500)' : 'GL Account (Default: 50500 General & Admin)'}</option>
+                        {glAccounts.map((acc: any) => (
+                          <option key={acc.id} value={acc.id}>
+                            {acc.code} — {isRtl && acc.nameArabic ? acc.nameArabic : acc.nameEnglish} ({acc.type})
                           </option>
                         ))}
                       </select>

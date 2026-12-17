@@ -1,6 +1,6 @@
 import {db,purchaseBillsTable,journalEntriesTable} from '@workspace/db';
 import {sql,eq} from 'drizzle-orm';
-import {postJournalEntry} from './accountingPost';
+import {postJournalEntry,buildPurchaseBillDebitLines} from './accountingPost';
 import {isUuid} from './partyStatement';
 import {normalizeManualLines,validateManualLineOwnership} from './manualJournalValidation';
 import {periodFailure} from './accountingPeriods';
@@ -102,8 +102,9 @@ export async function postApprovalDocument(org:string,branch:string|null,kind:Ap
   const [b]=await tx.select().from(purchaseBillsTable).where(eq(purchaseBillsTable.id,id));
   const supplier=await tx.execute(sql`select p.id from business_parties p where p.id=${b.supplierId}::uuid and p.organization_id=${org}::uuid and lower(p.status)='active' and (p.branch_id is null or p.branch_id is not distinct from ${branch}::uuid) and exists(select 1 from party_roles r where r.party_id=p.id and r.organization_id=p.organization_id and lower(r.role)='supplier') for share of p`);
   if(!supplier.rows.length)throw approvalError('An active supplier in this organization and branch is required.');
+  const billItems=await tx.execute(sql`select account_id as "accountId", line_total as "lineTotal", tax_amount as "taxAmount", description from purchase_bill_items where bill_id=${id}::uuid order by sort_order, id`);
   await postJournalEntry({organizationId:org,branchId:branch,sourceDocumentType:'PURCHASE_BILL',sourceDocumentId:id,referenceNumber:b.billNumber,description:`Purchase bill ${b.billNumber}`,entryDate:b.billDate,idempotent:true,statementCurrency:b.currency,partyId:b.supplierId,
-   lines:[{accountCode:'50500',debit:b.subtotal},{accountCode:'10400',debit:b.taxAmount},{accountCode:'20100',credit:b.totalAmount}]},tx);
+   lines:[...buildPurchaseBillDebitLines(billItems.rows as any[],b.subtotal),{accountCode:'10400',debit:b.taxAmount},{accountCode:'20100',credit:b.totalAmount}]},tx);
   await tx.update(purchaseBillsTable).set({status:'RECEIVED',updatedAt:new Date()}).where(eq(purchaseBillsTable.id,id));
  }
  await event(tx,doc,kind,actor,'POST',null,null);return {id,status:kind==='BILL'?'RECEIVED':'POSTED'};
