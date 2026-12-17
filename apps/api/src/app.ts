@@ -19,7 +19,7 @@ import {
 validateRuntimeEnv();
 
 const isProduction = process.env.NODE_ENV === "production";
-const bodyLimit = process.env.REQUEST_BODY_LIMIT ?? "8mb";
+const bodyLimit = process.env.REQUEST_BODY_LIMIT ?? "12mb";
 const apiRateLimit = rateLimit({
   windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS ?? 60_000),
   max: Number(process.env.RATE_LIMIT_MAX ?? 300),
@@ -122,6 +122,10 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   err = periodFailure(err);
   if ((err as {code?: string})?.code === 'ACCOUNTING_PERIOD_CLOSED' || (err as {code?: string})?.code === 'ACCOUNTING_RETRY_REQUIRED') {
     res.status(409).json({error:(err as Error).message,code:(err as {code:string}).code});return;
+  }
+  if ((err as {type?: string; status?: number})?.type === 'entity.too.large' || (err as {status?: number})?.status === 413) {
+    res.status(413).json({ error: 'File is too large. Maximum allowed size is 5 MB.' });
+    return;
   }
   logger.error({ err, path: req.path }, "Unhandled API error");
   if (res.headersSent) {
