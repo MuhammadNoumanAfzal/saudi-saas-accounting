@@ -65,6 +65,8 @@ export const expensesTable = pgTable('expenses', {
   branchId: uuid('branch_id').references(() => organizationBranchesTable.id, { onDelete: 'set null' }),
   expenseNumber: varchar('expense_number', { length: 50 }).notNull(),
   category: varchar('category', { length: 100 }).notNull().default('OTHER'), // RENT, UTILITIES, SALARIES, OFFICE_SUPPLIES, TRAVEL, MARKETING, OTHER
+  expenseAccountId: uuid('expense_account_id'),
+  paymentAccountId: uuid('payment_account_id'),
   supplierId: uuid('supplier_id').references(() => businessPartiesTable.id, { onDelete: 'set null' }),
   payeeName: varchar('payee_name', { length: 255 }).notNull(),
   expenseDate: timestamp('expense_date', { withTimezone: true }).notNull(),

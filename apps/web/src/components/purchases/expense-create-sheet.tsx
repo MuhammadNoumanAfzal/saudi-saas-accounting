@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation, Button } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/form-errors';
 import { showAlert } from '@/lib/alerts';
@@ -41,10 +42,23 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
   });
   const suppliers = !suppliersFetching && !suppliersFailed ? suppliersData?.items.filter(supplier => supplier.status === 'active') || [] : [];
 
+  const { data: accountsData } = useQuery<any>({
+    queryKey: ['accounting-accounts', orgId],
+    enabled: !!orgId && open,
+    queryFn: () => customFetch(`/api/organizations/${orgId}/accounting/accounts`),
+  });
+  const allActiveAccounts: any[] = (Array.isArray(accountsData) ? accountsData : accountsData?.items || accountsData?.data || []).filter(
+    (a: any) => a.status === 'ACTIVE'
+  );
+  const expenseAccounts = allActiveAccounts.filter((a: any) => ['EXPENSE', 'ASSET'].includes(String(a.type || '').toUpperCase()));
+  const paymentAccounts = allActiveAccounts.filter((a: any) => String(a.type || '').toUpperCase() === 'ASSET');
+
   const createMutation = useCreateExpense();
   const [expenseAttempt, setExpenseAttempt] = useState<{ payload: string; key: string } | null>(null);
 
   const [category, setCategory] = useState('OFFICE_SUPPLIES');
+  const [expenseAccountId, setExpenseAccountId] = useState('');
+  const [paymentAccountId, setPaymentAccountId] = useState('');
   const [description, setDescription] = useState('');
   const [supplierId, setSupplierId] = useState('');
   const [amount, setAmount] = useState('');
@@ -61,6 +75,8 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
     if (open) {
       if (initialExpense) {
         setCategory(initialExpense.category || 'OFFICE_SUPPLIES');
+        setExpenseAccountId(initialExpense.expenseAccountId || '');
+        setPaymentAccountId(initialExpense.paymentAccountId || '');
         setDescription(initialExpense.description || initialExpense.payeeName || '');
         setSupplierId(initialExpense.supplierId || '');
         setAmount(initialExpense.amount ? String(initialExpense.amount) : '');
@@ -72,6 +88,8 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
         setNotes(initialExpense.notes || '');
       } else {
         setCategory('OFFICE_SUPPLIES');
+        setExpenseAccountId('');
+        setPaymentAccountId('');
         setDescription('');
         setSupplierId('');
         setAmount('');
@@ -156,6 +174,8 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
 
       const payload = {
         category,
+        expenseAccountId: expenseAccountId || null,
+        paymentAccountId: paymentAccountId || null,
         description: description.trim(),
         payeeName: description.trim(),
         supplierId: supplierId || null,
@@ -375,6 +395,43 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
                   </select>
                 </div>
               </div>
+
+              {/* GL Account & Paid-From Bank / Petty Cash Selectors */}
+              {allActiveAccounts.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Expense Account (GL)', 'حساب المصروف (شجرة الحسابات)')}</label>
+                    <select
+                      value={expenseAccountId}
+                      onChange={(e) => setExpenseAccountId(e.target.value)}
+                      className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-medium focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
+                    >
+                      <option value="">{isRtl ? 'الافتراضي: 50500 مصاريف عمومية' : 'Default: 50500 General & Admin'}</option>
+                      {expenseAccounts.map((acc: any) => (
+                        <option key={acc.id} value={acc.id}>
+                          {acc.code} — {isRtl && acc.nameArabic ? acc.nameArabic : acc.nameEnglish}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">{t('Paid From (Bank / Petty Cash)', 'الدفع من (حساب بنكي / صندوق)')}</label>
+                    <select
+                      value={paymentAccountId}
+                      onChange={(e) => setPaymentAccountId(e.target.value)}
+                      className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs font-medium focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer"
+                    >
+                      <option value="">{isRtl ? 'تلقائي حسب طريقة السداد' : 'Auto (by Payment Method)'}</option>
+                      {paymentAccounts.map((acc: any) => (
+                        <option key={acc.id} value={acc.id}>
+                          {acc.code} — {isRtl && acc.nameArabic ? acc.nameArabic : acc.nameEnglish}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
 
               {/* VAT Calculation Pill */}
               <div className="p-3 bg-muted/40 rounded-lg border border-border space-y-2 mt-1">

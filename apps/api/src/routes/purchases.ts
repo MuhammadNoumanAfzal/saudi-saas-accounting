@@ -580,10 +580,17 @@ router.post("/organizations/:organizationId/expenses", async (req, res) => {
       return replayed;
     }
     const expenseNumber=await getNextExpenseNumber(orgId,tx);
-    const bank=await tx.execute(sql`select a.id from accounts a left join bank_accounts b on b.account_id=a.id and b.organization_id=a.organization_id
-      where a.organization_id=${orgId}::uuid and a.code=${accountCode} and a.type='ASSET' and a.status='ACTIVE'
-      and (b.id is null and a.code in ('10100','10200') or b.status='ACTIVE' and b.currency='SAR' and (b.branch_id is null or b.branch_id=${branchId}::uuid))`);
-    if(!bank.rows.length) throw accountingError('Select an active SAR cash/bank account in this organization/branch.');
+    const expenseAccountId = body.expenseAccountId ? String(body.expenseAccountId) : null;
+    const paymentAccountId = body.paymentAccountId ? String(body.paymentAccountId) : null;
+    if (paymentAccountId) {
+      const payAcc = await tx.execute(sql`select id from accounts where organization_id=${orgId}::uuid and id=${paymentAccountId}::uuid and type='ASSET' and status='ACTIVE'`);
+      if (!payAcc.rows.length) throw accountingError('Select an active cash/bank asset account in this organization.');
+    } else {
+      const bank=await tx.execute(sql`select a.id from accounts a left join bank_accounts b on b.account_id=a.id and b.organization_id=a.organization_id
+        where a.organization_id=${orgId}::uuid and a.code=${accountCode} and a.type='ASSET' and a.status='ACTIVE'
+        and (b.id is null and a.code in ('10100','10200') or b.status='ACTIVE' and b.currency='SAR' and (b.branch_id is null or b.branch_id=${branchId}::uuid))`);
+      if(!bank.rows.length) throw accountingError('Select an active SAR cash/bank account in this organization/branch.');
+    }
     let supplierName = body.description;
     if (body.supplierId) {
       const sup = await tx
@@ -611,6 +618,8 @@ router.post("/organizations/:organizationId/expenses", async (req, res) => {
         branchId,
         expenseNumber,
         category: body.category.toUpperCase(),
+        expenseAccountId,
+        paymentAccountId,
         creationKey,
         creationHash,
         supplierId: body.supplierId || null,
@@ -637,9 +646,13 @@ router.post("/organizations/:organizationId/expenses", async (req, res) => {
       entryDate: newExpense.expenseDate,
       idempotent: true,
       lines: [
-        { accountCode: "50500", debit: newExpense.subtotal, description: "Operating Expense" },
+        expenseAccountId
+          ? { accountId: expenseAccountId, debit: newExpense.subtotal, description: "Operating Expense" }
+          : { accountCode: "50500", debit: newExpense.subtotal, description: "Operating Expense" },
         { accountCode: "10400", debit: newExpense.taxAmount, description: "Input VAT" },
-        { accountCode, credit: newExpense.totalAmount, description: "Cash / Bank" },
+        paymentAccountId
+          ? { accountId: paymentAccountId, credit: newExpense.totalAmount, description: "Cash / Bank" }
+          : { accountCode, credit: newExpense.totalAmount, description: "Cash / Bank" },
       ],
     },tx);
     return newExpense;
