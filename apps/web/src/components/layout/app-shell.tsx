@@ -294,7 +294,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/settings/security', label: t('Security', 'الأمان'), icon: ShieldCheck },
     { href: '/settings/appearance', label: t('Appearance', 'المظهر'), icon: SlidersHorizontal },
     /* audit log removed */
-    { href: '/settings/zatca', label: t('ZATCA', 'هيئة الزكاة والضريبة'), icon: Zap },
+    { href: '/settings/zatca', label: t('ZATCA Phase 2 (Fatoora)', 'الزكاة المرحلة 2 (فاتورة)'), icon: Zap },
   ];
 
   const visibleNavPrimary = navPrimary
