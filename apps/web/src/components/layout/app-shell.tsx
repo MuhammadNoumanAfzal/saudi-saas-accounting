@@ -1094,7 +1094,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           queryClient.clear();
                           sessionStorage.clear();
                         } catch {}
-                        window.location.replace(basePath || '/');
+                        window.location.replace(`${basePath || ''}/sign-in`);
                       }
                     }} 
                     className="flex items-center gap-2 text-xs font-bold text-destructive hover:bg-destructive/10 px-3 py-2 rounded-lg transition-colors cursor-pointer"
