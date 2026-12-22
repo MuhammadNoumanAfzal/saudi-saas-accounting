@@ -15,6 +15,7 @@ import {
   CatalogItem
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { invalidateMatchingQueries } from '@/lib/queryClient';
 import { getErrorMessage } from '@/lib/form-errors';
 import { 
   ChevronDown, ChevronUp, Package, FileCode2, AlertCircle, AlertTriangle, 
@@ -191,6 +192,7 @@ export function CatalogCreateSheet({
           queryClient.setQueryData(getGetCatalogItemQueryKey(orgId, initialData!.id), updated);
           queryClient.invalidateQueries({ queryKey: getListCatalogItemsQueryKey(orgId) });
           queryClient.invalidateQueries({ queryKey: getGetCatalogItemQueryKey(orgId, initialData.id) });
+          invalidateMatchingQueries(['catalog']);
           showAlert.toast(
             t('Item Updated Successfully!', 'تم تحديث الصنف بنجاح!'),
             'success'
@@ -213,6 +215,7 @@ export function CatalogCreateSheet({
           queryClient.setQueryData(getGetCatalogItemQueryKey(orgId, data.id), data);
           queryClient.invalidateQueries({ queryKey: getListCatalogItemsQueryKey(orgId) });
           queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey(orgId) });
+          invalidateMatchingQueries(['catalog']);
           showAlert.toast(
             t('Item Created Successfully!', 'تم إنشاء الصنف بنجاح!'),
             'success'

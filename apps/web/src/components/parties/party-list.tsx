@@ -23,7 +23,7 @@ import {
 import { PartyCreateSheet } from './party-create-sheet';
 import { PartyImportSheet } from './party-import-sheet';
 import { SkeletonTable } from '@/components/ui/platform-loader';
-import { queryClient } from '@/lib/queryClient';
+import { queryClient, invalidateMatchingQueries } from '@/lib/queryClient';
 import { getErrorMessage } from '@/lib/form-errors';
 import { RowActions } from '@/components/ui/row-actions';
 
@@ -187,8 +187,10 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
         method: 'DELETE'
       });
       queryClient.invalidateQueries({ queryKey: isCustomer ? getGetCustomersQueryKey(orgId) : getGetSuppliersQueryKey(orgId) });
+      invalidateMatchingQueries(['customers', 'suppliers', 'parties']);
     } catch {
       queryClient.invalidateQueries({ queryKey: isCustomer ? getGetCustomersQueryKey(orgId) : getGetSuppliersQueryKey(orgId) });
+      invalidateMatchingQueries(['customers', 'suppliers', 'parties']);
     }
   };
 
@@ -534,6 +536,7 @@ export function PartyList({ role }: { role: 'customer' | 'supplier' }) {
           } else {
             queryClient.invalidateQueries({ queryKey: getGetSuppliersQueryKey(orgId) });
           }
+          invalidateMatchingQueries(['customers', 'suppliers', 'parties']);
         }}
       />
       <PartyImportSheet
