@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import {PaymentDialog} from '@/components/accounting/payment-dialog';
+import { InvoiceCreateSheet } from './invoice-create-sheet';
 import { useLocation } from 'wouter';
 import { useTranslation, Button } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
 import { usePlanAccess } from '@/hooks/use-plan-access';
-import { Lock } from 'lucide-react';
+import { Lock, Pencil } from 'lucide-react';
 import { 
   useGetCurrentSession, 
   useGetInvoice, 
@@ -60,6 +61,7 @@ export function InvoiceDetail({ id }: { id: string }) {
 
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [zatcaSubmitting, setZatcaSubmitting] = useState(false);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');
@@ -489,15 +491,26 @@ export function InvoiceDetail({ id }: { id: string }) {
             </Button>
           )}
 
-          {/* Draft Actions: Finalize / Issue */}
+          {/* Draft Actions: Edit / Finalize / Issue */}
           {invoice.status === 'DRAFT' && (
             <>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={updatingStatus}
+                onClick={() => setEditOpen(true)}
+                className="h-9 px-3.5 text-xs gap-1.5 border-[#027C45]/40 text-[#027C45] hover:bg-[#027C45]/10 font-bold rounded-xl cursor-pointer whitespace-nowrap"
+              >
+                <Pencil size={14} />
+                <span>{t('Edit Draft', 'تعديل المسودة')}</span>
+              </Button>
+
               <Button
                 variant="primary"
                 size="sm"
                 disabled={updatingStatus}
                 onClick={() => handleStatusChange('ISSUED')}
-                className="h-9 px-4 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap"
+                className="h-9 px-4 text-xs gap-1.5 bg-[#027C45] hover:bg-[#026638] text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap"
               >
                 <ShieldCheck size={14} />
                 <span>{t('Finalize / Issue', 'إصدار')}</span>
@@ -849,6 +862,18 @@ export function InvoiceDetail({ id }: { id: string }) {
         </div>
       )}
       <PaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} org={orgId} branch={session?.preferences?.currentBranchId||''} direction="receipt" document={invoice.invoiceNumber} currency={invoice.currency||'SAR'} amount={paymentAmount} onAmount={setPaymentAmount} reference={paymentReference} onReference={setPaymentReference} date={paymentDate} onDate={setPaymentDate} account={paymentAccountCode} onAccount={setPaymentAccountCode} busy={updatingStatus} error={paymentError} onSubmit={handleRecordPayment}/>
+      {invoice.status === 'DRAFT' && (
+        <InvoiceCreateSheet
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          invoiceId={invoice.id}
+          initialData={invoice}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: getGetInvoiceQueryKey(orgId, invoice.id) });
+            queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
+          }}
+        />
+      )}
     </div>
   );
 }

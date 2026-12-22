@@ -38,6 +38,17 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
   const [createOpen, setCreateOpen] = useState(() => {
     return new URLSearchParams(window.location.search).has('new');
   });
+  const [editingInvoice, setEditingInvoice] = useState<any>(null);
+
+  const handleEditInvoice = async (id: string) => {
+    try {
+      const full = await customFetch<any>(`/api/organizations/${orgId}/invoices/${id}`);
+      setEditingInvoice(full);
+      setCreateOpen(true);
+    } catch {
+      showAlert.error(t('Error', 'خطأ'), t('Could not load draft invoice for editing.', 'تعذر تحميل مسودة الفاتورة للتعديل.'));
+    }
+  };
 
   const queryParams = {
     search: debouncedSearch || undefined,
@@ -244,16 +255,23 @@ export function InvoicesList({ onSelectInvoice }: InvoicesListProps) {
           currentPage={currentPage}
           onPageChange={setPage}
           onSelectInvoice={handleSelectInvoice}
+          onEditInvoice={handleEditInvoice}
           onDeleteInvoice={handleDeleteInvoice}
-          onCreateClick={() => setCreateOpen(true)}
+          onCreateClick={() => { setEditingInvoice(null); setCreateOpen(true); }}
         />
       </div>
 
-      {/* Create Slide-over Sheet */}
+      {/* Create / Edit Slide-over Sheet */}
       <InvoiceCreateSheet 
         open={createOpen}
-        onOpenChange={setCreateOpen}
+        onOpenChange={(o) => {
+          setCreateOpen(o);
+          if (!o) setEditingInvoice(null);
+        }}
+        invoiceId={editingInvoice?.id}
+        initialData={editingInvoice}
         onSuccess={() => {
+          setEditingInvoice(null);
           queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
           refetch();
         }}

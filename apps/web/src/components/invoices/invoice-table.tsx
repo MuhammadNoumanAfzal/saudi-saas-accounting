@@ -19,6 +19,7 @@ interface InvoiceTableProps {
   currentPage: number;
   onPageChange: (newPage: number) => void;
   onSelectInvoice: (id: string) => void;
+  onEditInvoice?: (id: string) => void;
   onDeleteInvoice?: (id: string, number: string) => void;
   onCreateClick: () => void;
 }
@@ -35,6 +36,7 @@ export function InvoiceTable({
   currentPage,
   onPageChange,
   onSelectInvoice,
+  onEditInvoice,
   onDeleteInvoice,
   onCreateClick,
 }: InvoiceTableProps) {
@@ -187,8 +189,10 @@ export function InvoiceTable({
                 <td className="px-5 py-4 text-center" onClick={e => e.stopPropagation()}>
                   <RowActions
                     onView={() => onSelectInvoice(inv.id)}
+                    onEdit={onEditInvoice && inv.status === 'DRAFT' ? () => onEditInvoice(inv.id) : undefined}
                     onDelete={onDeleteInvoice && inv.status === 'DRAFT' && !inv.originalInvoiceId && !inv.quotationId ? () => onDeleteInvoice(inv.id, inv.invoiceNumber) : undefined}
                     viewLabel={t('View Invoice', 'عرض الفاتورة')}
+                    editLabel={t('Edit Draft', 'تعديل المسودة')}
                     deleteLabel={t('Delete Invoice', 'حذف الفاتورة')}
                   />
                 </td>
@@ -220,8 +224,10 @@ export function InvoiceTable({
               <div onClick={e => e.stopPropagation()} className="shrink-0">
                 <RowActions
                   onView={() => onSelectInvoice(inv.id)}
+                  onEdit={onEditInvoice && inv.status === 'DRAFT' ? () => onEditInvoice(inv.id) : undefined}
                   onDelete={onDeleteInvoice && inv.status === 'DRAFT' && !inv.originalInvoiceId && !inv.quotationId ? () => onDeleteInvoice(inv.id, inv.invoiceNumber) : undefined}
                   viewLabel={t('View', 'عرض')}
+                  editLabel={t('Edit', 'تعديل')}
                   deleteLabel={t('Delete', 'حذف')}
                 />
               </div>

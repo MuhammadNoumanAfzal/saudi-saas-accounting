@@ -432,6 +432,7 @@ router.patch("/organizations/:organizationId/invoices/:invoiceId", async (req, r
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${organizationId}),1)`);
       const [locked]=await tx.select().from(invoicesTable).where(and(...invoiceWhere(organizationId,invoiceId,branchId))).for('update');
       if(!locked||locked.status!=='DRAFT') throw accountingError('Only an unposted draft can be edited. Refresh this invoice.',409);
+  if (data.customerId) updateData.customerId = data.customerId;
   if (data.invoiceType) updateData.invoiceType = data.invoiceType;
   if (data.notes !== undefined) updateData.notes = data.notes;
   if (data.terms !== undefined) updateData.terms = data.terms;

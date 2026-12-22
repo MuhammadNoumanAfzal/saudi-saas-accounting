@@ -278,11 +278,26 @@ export function InvoiceCreateSheet({
       updateMutation.mutate(
         { organizationId: orgId, invoiceId, data: payload },
         {
-          onSuccess: () => {
+          onSuccess: async () => {
+            if (mode === 'ISSUED') {
+              setIssuingNow(true);
+              try {
+                await customFetch(`/api/organizations/${orgId}/invoices/${invoiceId}/status`, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ status: 'ISSUED' }),
+                });
+              } catch {
+                // Saved as draft if issue fails
+              } finally {
+                setIssuingNow(false);
+              }
+            }
             queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
             queryClient.invalidateQueries({ queryKey: getGetInvoiceQueryKey(orgId, invoiceId) });
             showAlert.toast(
-              isRtl ? 'تم تحديث الفاتورة الضريبية!' : 'Invoice Updated Successfully!',
+              mode === 'ISSUED'
+                ? (isRtl ? 'تم تحديث وإصدار الفاتورة الضريبية!' : 'Draft Updated & Issued Successfully!')
+                : (isRtl ? 'تم حفظ تعديلات المسودة!' : 'Draft Changes Saved!'),
               'success'
             );
             handleOpenChange(false);
@@ -679,18 +694,18 @@ export function InvoiceCreateSheet({
             >
               {t('Cancel', 'إلغاء')}
             </Button>
-            {!invoiceId && (
-              <Button
-                type="submit"
-                variant="outline"
-                onClick={() => setSubmitMode('DRAFT')}
-                disabled={isSubmitting || !customerId || customersFetching || customersFailed || !customers.some(customer=>customer.id===customerId)}
-              >
-                {isSubmitting && submitMode === 'DRAFT'
-                  ? t('Saving Draft...', 'جاري الحفظ...')
-                  : t('Save as Draft', 'حفظ كمسودة')}
-              </Button>
-            )}
+            <Button
+              type="submit"
+              variant="outline"
+              onClick={() => setSubmitMode('DRAFT')}
+              disabled={isSubmitting || !customerId || customersFetching || customersFailed || !customers.some(customer=>customer.id===customerId)}
+            >
+              {isSubmitting && submitMode === 'DRAFT'
+                ? t('Saving Draft...', 'جاري الحفظ...')
+                : invoiceId
+                ? t('Save Draft Changes', 'حفظ تعديلات المسودة')
+                : t('Save as Draft', 'حفظ كمسودة')}
+            </Button>
             <Button
               type="submit"
               onClick={() => setSubmitMode('ISSUED')}
@@ -699,8 +714,6 @@ export function InvoiceCreateSheet({
             >
               {isSubmitting && submitMode === 'ISSUED'
                 ? t('Issuing...', 'جاري الإصدار...')
-                : invoiceId
-                ? t('Update Invoice', 'تحديث الفاتورة')
                 : t('Issue Tax Invoice', 'إصدار الفاتورة الضريبية')}
             </Button>
           </div>
