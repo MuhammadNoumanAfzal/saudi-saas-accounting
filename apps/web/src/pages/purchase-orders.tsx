@@ -655,13 +655,22 @@ export function PurchaseOrdersPage() {
             <div className="space-y-5">
               <DialogHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <DialogTitle className="flex items-center gap-2 text-lg font-black">
-                    <FileText className="w-5 h-5 text-[#027C45]" />
-                    {selectedPo.poNumber}
-                    <span className={cn('px-2.5 py-0.5 rounded-full text-[11px] font-bold border', STATUS_BADGE[selectedPo.status] || STATUS_BADGE.DRAFT)}>
-                      {selectedPo.status}
-                    </span>
-                  </DialogTitle>
+                  <div className="flex items-center gap-3">
+                    {session?.organizations?.find((o: any) => o.organization.id === orgId)?.organization?.logoUrl ? (
+                      <img
+                        src={session.organizations.find((o: any) => o.organization.id === orgId)!.organization.logoUrl!}
+                        alt="Company Logo"
+                        className="max-h-12 max-w-[120px] object-contain rounded-lg border border-border/60 bg-white p-1"
+                      />
+                    ) : null}
+                    <DialogTitle className="flex items-center gap-2 text-lg font-black">
+                      <FileText className="w-5 h-5 text-[#027C45]" />
+                      {selectedPo.poNumber}
+                      <span className={cn('px-2.5 py-0.5 rounded-full text-[11px] font-bold border', STATUS_BADGE[selectedPo.status] || STATUS_BADGE.DRAFT)}>
+                        {selectedPo.status}
+                      </span>
+                    </DialogTitle>
+                  </div>
                 </div>
               </DialogHeader>
 

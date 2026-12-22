@@ -279,9 +279,17 @@ export function QuotationDetail({ id }: { id: string }) {
             
             {/* Left: Company Branding & Legal Registration */}
             <div className="flex items-start gap-3.5">
-              <div className="h-12 w-12 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-extrabold text-xl flex items-center justify-center border border-emerald-500/20 shrink-0 shadow-2xs print:border-slate-300 print:text-emerald-800">
-                {companyInitial}
-              </div>
+              {org?.logoUrl ? (
+                <img
+                  src={org.logoUrl}
+                  alt={companyNameEn}
+                  className="max-h-14 max-w-[140px] object-contain rounded-xl border border-border/60 bg-white p-1 shrink-0 shadow-2xs print:border-slate-200"
+                />
+              ) : (
+                <div className="h-12 w-12 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-extrabold text-xl flex items-center justify-center border border-emerald-500/20 shrink-0 shadow-2xs print:border-slate-300 print:text-emerald-800">
+                  {companyInitial}
+                </div>
+              )}
               <div className="space-y-0.5">
                 <h2 className="text-lg sm:text-xl font-black text-foreground tracking-tight leading-snug print:text-black">
                   {companyNameEn}

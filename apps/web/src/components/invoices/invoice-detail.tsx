@@ -607,6 +607,19 @@ export function InvoiceDetail({ id }: { id: string }) {
               )}
 
               <div className="text-left sm:text-right space-y-0.5">
+                <div className="flex items-center sm:justify-end gap-2.5 mb-1">
+                  {org?.logoUrl ? (
+                    <img
+                      src={org.logoUrl}
+                      alt={companyNameEn}
+                      className="max-h-14 max-w-[140px] object-contain rounded-lg border border-border/60 bg-white p-1 print:border-slate-200"
+                    />
+                  ) : (
+                    <div className="h-10 w-10 rounded-xl bg-[#027C45]/10 text-[#027C45] font-extrabold text-base flex items-center justify-center border border-[#027C45]/20 shrink-0 print:border-slate-300">
+                      {(companyNameEn || 'K').charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                </div>
                 <div className="text-lg sm:text-xl font-black text-foreground tracking-tight print:text-black">
                   {companyNameEn}
                 </div>
