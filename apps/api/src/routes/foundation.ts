@@ -447,9 +447,16 @@ router.patch(
       res.status(400).json({ error: settingsError });
       return;
     }
+    const bankPatch: Record<string, string | null> = {};
+    for (const [k, maxLen] of [['bankName', 120], ['bankAccountName', 160], ['bankIban', 64], ['bankSwift', 32]] as const) {
+      if (k in (req.body || {})) {
+        const raw = (req.body as any)[k];
+        bankPatch[k] = typeof raw === 'string' && raw.trim() ? raw.trim().slice(0, maxLen) : null;
+      }
+    }
     const [organization] = await db
       .update(organizationsTable)
-      .set({ ...parsed.data, updatedAt: new Date() })
+      .set({ ...parsed.data, ...bankPatch, updatedAt: new Date() })
       .where(eq(organizationsTable.id, params.data.organizationId))
       .returning();
     if (!organization) {

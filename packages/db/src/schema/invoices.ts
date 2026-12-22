@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, numeric, text, timestamp, integer, index, uniqueIndex, type AnyPgColumn } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, numeric, text, timestamp, integer, boolean, index, uniqueIndex, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { organizationBranchesTable, organizationsTable } from './foundation';
 import { businessPartiesTable } from './parties';
@@ -32,6 +32,7 @@ export const invoicesTable = pgTable('invoices', {
   totalAmount: numeric('total_amount', { precision: 18, scale: 2 }).notNull().default('0.00'),
   status: varchar('status', { length: 30 }).notNull().default('DRAFT'), // DRAFT, ISSUED, PAID, PARTIALLY_PAID, OVERDUE, CANCELLED
   zatcaQrCode: text('zatca_qr_code'),
+  showBankDetails: boolean('show_bank_details').notNull().default(false),
   notes: text('notes'),
   terms: text('terms'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

@@ -9,6 +9,7 @@ import {
   quotationsTable,
   quotationItemsTable,
   businessPartiesTable,
+  organizationsTable,
   auditLogsTable,
 } from "@workspace/db";
 import {
@@ -120,17 +121,24 @@ async function getFullInvoice(organizationId: string, invoiceId: string, branchI
   const originalInvoicePromise = invoice.originalInvoiceId ? db.select({ id: invoicesTable.id,
     invoiceNumber: invoicesTable.invoiceNumber, invoiceType: invoicesTable.invoiceType }).from(invoicesTable)
     .where(and(eq(invoicesTable.organizationId, organizationId), eq(invoicesTable.id, invoice.originalInvoiceId))).limit(1) : Promise.resolve([]);
-  const [items, linkedNotes, originals, paidAmount, creditRows] = await Promise.all([
+  const [items, linkedNotes, originals, paidAmount, creditRows, orgRows] = await Promise.all([
     itemsPromise, linkedNotesPromise, originalInvoicePromise,
     getPostedAmountText(organizationId, 'CUSTOMER_PAYMENT', invoiceId, '10300', 'credit'),
     db.select({ reserved: sql<string>`coalesce(sum(${invoicesTable.totalAmount}),0)`,
       issued: sql<string>`coalesce(sum(case when ${invoicesTable.status} <> 'DRAFT' then ${invoicesTable.totalAmount} else 0 end),0)` })
       .from(invoicesTable).where(and(eq(invoicesTable.organizationId, organizationId), eq(invoicesTable.originalInvoiceId, invoiceId),
         eq(invoicesTable.invoiceType, 'CREDIT_NOTE'), sql`${invoicesTable.status} <> 'CANCELLED'`)),
+    db.select({
+      bankName: organizationsTable.bankName,
+      bankAccountName: organizationsTable.bankAccountName,
+      bankIban: organizationsTable.bankIban,
+      bankSwift: organizationsTable.bankSwift,
+    }).from(organizationsTable).where(eq(organizationsTable.id, organizationId)).limit(1),
   ]);
 
   return {
     ...invoice,
+    organizationBank: orgRows[0] || null,
     items,
     linkedNotes,
     originalInvoice: originals[0] || null,
@@ -269,6 +277,7 @@ router.post("/organizations/:organizationId/invoices", async (req, res): Promise
       totalAmount: totals.totalAmount,
       status: "DRAFT",
       zatcaQrCode,
+      showBankDetails: Boolean((req.body as any)?.showBankDetails),
       notes: data.notes || null,
       terms: data.terms || null,
     })
@@ -434,6 +443,7 @@ router.patch("/organizations/:organizationId/invoices/:invoiceId", async (req, r
       if(!locked||locked.status!=='DRAFT') throw accountingError('Only an unposted draft can be edited. Refresh this invoice.',409);
   if (data.customerId) updateData.customerId = data.customerId;
   if (data.invoiceType) updateData.invoiceType = data.invoiceType;
+  if (typeof (req.body as any)?.showBankDetails === 'boolean') updateData.showBankDetails = (req.body as any).showBankDetails;
   if (data.notes !== undefined) updateData.notes = data.notes;
   if (data.terms !== undefined) updateData.terms = data.terms;
   if (data.issueDate) updateData.issueDate = new Date(data.issueDate);

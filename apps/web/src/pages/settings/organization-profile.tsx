@@ -63,7 +63,7 @@ export function OrganizationProfile() {
 
   const activeOrg = org || userOrg;
 
-  const [form, setForm] = useState<Partial<OrganizationInput> & { logoUrl?: string | null }>({});
+  const [form, setForm] = useState<Partial<OrganizationInput> & { logoUrl?: string | null; bankName?: string | null; bankAccountName?: string | null; bankIban?: string | null; bankSwift?: string | null }>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [logoPending, setLogoPending] = useState(false);
   const role = session?.organizations?.find(item => item.organization.id === orgId)?.role;
@@ -83,7 +83,7 @@ export function OrganizationProfile() {
     }
   }, [activeOrg]);
 
-  const set = (key: keyof OrganizationInput | 'logoUrl', value: any) => {
+  const set = (key: keyof OrganizationInput | 'logoUrl' | 'bankName' | 'bankAccountName' | 'bankIban' | 'bankSwift', value: any) => {
     setForm(prev => ({ ...prev, [key]: value }));
     setIsDirty(true);
     setErrors(prev => { const next = { ...prev }; delete next[key]; return next; });
@@ -968,6 +968,71 @@ export function OrganizationProfile() {
                   </div>
                   <div className="mt-1 text-xs font-bold text-foreground">Asia/Riyadh (GMT+3)</div>
                 </div>
+              </div>
+            </div>
+
+            {/* Bank / IBAN Details for Invoices */}
+            <div className="pt-4 border-t border-border/80 space-y-3.5">
+              <div>
+                <h3 className="text-xs font-bold text-foreground">
+                  {t('Bank / IBAN Details (for Invoices)', 'تفاصيل الحساب البنكي / الآيبان (للفواتير)')}
+                </h3>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {t(
+                    'Optional. Displayed on sales invoices and PDFs whenever "Show Bank / IBAN Details" is enabled.',
+                    'اختياري. يظهر على فواتير المبيعات وملفات PDF عند تفعيل خيار "إظهار تفاصيل الحساب البنكي".'
+                  )}
+                </p>
+              </div>
+              <div className="grid gap-3.5 md:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold text-foreground">
+                    {t('Bank Name', 'اسم البنك')}
+                  </span>
+                  <input
+                    maxLength={120}
+                    className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
+                    value={form.bankName || ''}
+                    onChange={(e) => set('bankName', e.target.value)}
+                    placeholder={t('e.g. Al Rajhi Bank / SNB', 'مثال: مصرف الراجحي / البنك الأهلي')}
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold text-foreground">
+                    {t('Beneficiary / Account Holder Name', 'اسم المستفيد / صاحب الحساب')}
+                  </span>
+                  <input
+                    maxLength={160}
+                    className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
+                    value={form.bankAccountName || ''}
+                    onChange={(e) => set('bankAccountName', e.target.value)}
+                    placeholder={form.legalNameEnglish || t('Company Legal Name', 'الاسم القانوني للمنشأة')}
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold text-foreground">
+                    {t('IBAN Number', 'رقم الآيبان (IBAN)')}
+                  </span>
+                  <input
+                    maxLength={64}
+                    className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-mono font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
+                    value={form.bankIban || ''}
+                    onChange={(e) => set('bankIban', e.target.value)}
+                    placeholder="SA00 0000 0000 0000 0000 0000"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold text-foreground">
+                    {t('SWIFT / BIC Code (Optional)', 'رمز السويفت (اختياري)')}
+                  </span>
+                  <input
+                    maxLength={32}
+                    className="h-9.5 w-full rounded-xl border border-border bg-background px-3 text-xs font-mono font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-xs"
+                    value={form.bankSwift || ''}
+                    onChange={(e) => set('bankSwift', e.target.value)}
+                    placeholder="RJHISARI"
+                  />
+                </label>
               </div>
             </div>
           </div>

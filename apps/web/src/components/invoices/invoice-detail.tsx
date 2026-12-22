@@ -767,19 +767,30 @@ export function InvoiceDetail({ id }: { id: string }) {
                 <span>{t('Certified ZATCA Tax Invoice · Recorded in SOCPA General Ledger', 'فاتورة ضريبية معتمدة من هيئة الزكاة والضريبة والجمارك · مرحلة في دفتر الأستاذ')}</span>
               </div>
 
-              {/* Bank Settlement & Wire Transfer Details */}
-              <div className="hidden print:grid grid-cols-2 gap-3 p-2.5 bg-slate-50 rounded-lg border border-slate-300 text-[10px]">
-                <div>
-                  <span className="uppercase font-bold text-slate-500 block mb-0.5">Bank Settlement / الحساب البنكي</span>
-                  <span className="font-bold text-slate-900 block">Al Rajhi Banking Corp (مصرف الراجحي)</span>
-                  <span className="font-mono text-slate-700">IBAN: SA44 8000 0456 6080 1016 7890</span>
-                </div>
-                <div>
-                  <span className="uppercase font-bold text-slate-500 block mb-0.5">Beneficiary / المستفيد</span>
-                  <span className="font-bold text-slate-900 block">{companyNameEn}</span>
-                  <span className="font-mono text-slate-700">Account: 456608010167890</span>
-                </div>
-              </div>
+              {/* Bank Settlement & Wire Transfer Details (Shown when enabled on invoice) */}
+              {Boolean((invoice as any).showBankDetails) && (() => {
+                const bank = (invoice as any).organizationBank || {};
+                const hasBank = Boolean(bank.bankName || bank.bankIban || bank.bankAccountName || bank.bankSwift);
+                if (!hasBank) return null;
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-emerald-50/50 dark:bg-emerald-950/20 rounded-xl border border-emerald-200/80 dark:border-emerald-800/40 text-xs print:bg-slate-50 print:border-slate-300 print:text-[10px]">
+                    <div>
+                      <span className="uppercase font-bold text-[#027C45] dark:text-emerald-400 print:text-slate-500 block mb-0.5 text-[10px]">
+                        {t('Bank Settlement / Wire Transfer', 'تفاصيل الحساب البنكي / التحويل')}
+                      </span>
+                      {bank.bankName && <span className="font-bold text-foreground print:text-slate-900 block">{bank.bankName}</span>}
+                      {bank.bankIban && <span className="font-mono text-muted-foreground print:text-slate-700 block">IBAN: {bank.bankIban}</span>}
+                    </div>
+                    <div>
+                      <span className="uppercase font-bold text-[#027C45] dark:text-emerald-400 print:text-slate-500 block mb-0.5 text-[10px]">
+                        {t('Beneficiary / SWIFT', 'المستفيد / السويفت')}
+                      </span>
+                      <span className="font-bold text-foreground print:text-slate-900 block">{bank.bankAccountName || companyNameEn}</span>
+                      {bank.bankSwift && <span className="font-mono text-muted-foreground print:text-slate-700 block">SWIFT: {bank.bankSwift}</span>}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Clean Financial Breakdown on Right */}

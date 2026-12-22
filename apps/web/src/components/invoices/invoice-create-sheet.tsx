@@ -83,6 +83,7 @@ export function InvoiceCreateSheet({
     new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
   );
   const [notes, setNotes] = useState('');
+  const [showBankDetails, setShowBankDetails] = useState(false);
   const [terms, setTerms] = useState(
     t('Payment due within 15 days. 15% Standard VAT included.', 'الدفع مستحق خلال 15 يوماً. تشمل ضريبة القيمة المضافة 15٪.')
   );
@@ -107,6 +108,7 @@ export function InvoiceCreateSheet({
       setDueDate(initialData.dueDate ? new Date(initialData.dueDate).toISOString().split('T')[0] : new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
       setNotes(initialData.notes || '');
       setTerms(initialData.terms || '');
+      setShowBankDetails(Boolean(initialData.showBankDetails));
       if (initialData.items && initialData.items.length > 0) {
         setItems(initialData.items);
       }
@@ -254,12 +256,13 @@ export function InvoiceCreateSheet({
       return;
     }
 
-    const payload: InvoiceInput = {
+    const payload: InvoiceInput & { showBankDetails?: boolean } = {
       invoiceType,
       customerId,
       issueDate: issueDate ? new Date(issueDate).toISOString() : new Date().toISOString(),
       dueDate: dueDate ? new Date(dueDate).toISOString() : null,
       currency: 'SAR',
+      showBankDetails,
       notes: notes || null,
       terms: terms || null,
       items: items.map((it) => ({
@@ -655,6 +658,41 @@ export function InvoiceCreateSheet({
           {/* Financial Totals Calculation Box */}
           <div className="max-w-sm ms-auto">
             <InvoiceTaxSummary subtotal={subtotal} taxAmount={taxAmount} totalAmount={totalAmount} />
+          </div>
+
+          {/* Bank / IBAN Display Toggle */}
+          <div className="p-3.5 rounded-xl bg-muted/30 border border-border/80 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold text-foreground">
+                {t('Show Bank / IBAN Details on Invoice', 'إظهار تفاصيل الحساب البنكي / الآيبان على الفاتورة')}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {(session?.organizations?.find((o: any) => o.organization.id === orgId)?.organization as any)?.bankIban
+                  ? t(
+                      'Displays your company bank name, beneficiary, and IBAN on the invoice and PDF.',
+                      'يعرض اسم البنك والمستفيد ورقم الآيبان على الفاتورة وملف PDF.'
+                    )
+                  : t(
+                      'Configure your default IBAN in Settings → Organization Profile → Financial & Tax Setup.',
+                      'قم بإعداد رقم الآيبان الافتراضي من الإعدادات ← ملف المنشأة ← الإعدادات المالية والضريبية.'
+                    )}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showBankDetails}
+              onClick={() => setShowBankDetails((v) => !v)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                showBankDetails ? 'bg-[#027C45]' : 'bg-muted-foreground/30'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
+                  showBankDetails ? (isRtl ? '-translate-x-5' : 'translate-x-5') : 'translate-x-0'
+                }`}
+              />
+            </button>
           </div>
 
           {/* Terms & Notes Section */}
