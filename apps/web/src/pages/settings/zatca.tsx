@@ -173,7 +173,18 @@ export function ZatcaSettings() {
       );
       await loadStatus(envMode);
     } catch (error) {
-      showAlert.error(t('ZATCA onboarding failed', 'فشل ربط الزكاة'), getErrorMessage(error));
+      const rawMsg = getErrorMessage(error);
+      if (/invalid[- ]?otp/i.test(rawMsg)) {
+        showAlert.error(
+          t('ZATCA Rejected OTP', 'رفضت هيئة الزكاة رمز التحقق (OTP)'),
+          t(
+            'ZATCA rejected this OTP. Please ensure: (1) You generated a fresh 6-digit OTP on fatoora.zatca.gov.sa (Production, not Simulation), (2) It is unused and less than 1 hour old, and (3) Your 15-digit VAT number matches your Fatoora account.',
+            'رفضت هيئة الزكاة رمز التحقق (OTP). يرجى التأكد من: (1) إنشاء رمز جديد مكون من 6 أرقام من بوابة فاتورة الفعلية fatoora.zatca.gov.sa (وليس المحاكاة)، (2) أنه لم يُستخدم من قبل ولم يمر عليه أكثر من ساعة، (3) مطابقة الرقم الضريبي المكون من 15 رقماً لحسابك في فاتورة.'
+          )
+        );
+      } else {
+        showAlert.error(t('ZATCA onboarding failed', 'فشل ربط الزكاة'), rawMsg);
+      }
     } finally {
       setLoading(false);
     }

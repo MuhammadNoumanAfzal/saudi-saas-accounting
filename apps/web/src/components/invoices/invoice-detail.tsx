@@ -595,15 +595,26 @@ export function InvoiceDetail({ id }: { id: string }) {
               </div>
             </div>
 
-            {/* Right: ZATCA Phase 2 QR Code & Seller Details */}
+            {/* Right: ZATCA Phase 2 QR Code (Issued Only) & Seller Details */}
             <div className="flex items-center gap-4">
-              {invoice.zatcaQrCode && (
-                <div className="p-2 bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center shrink-0">
-                  <QRCodeSVG value={invoice.zatcaQrCode} size={90} level="M" />
-                  <span className="text-[9px] font-bold font-mono text-slate-600 mt-1 flex items-center gap-0.5">
-                    <ShieldCheck size={11} className="text-emerald-600" /> ZATCA Phase 2
+              {invoice.status === 'DRAFT' ? (
+                <div className="px-3.5 py-2.5 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-300/80 dark:border-amber-800/60 flex flex-col items-center text-center shrink-0 max-w-[165px]">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                    {t('DRAFT INVOICE', 'مسودة فاتورة')}
+                  </span>
+                  <span className="text-[9px] font-medium text-amber-700/90 dark:text-amber-400/90 mt-0.5 leading-snug">
+                    {t('Not yet issued or submitted to ZATCA', 'لم يتم إصدارها أو إرسالها لهيئة الزكاة بعد')}
                   </span>
                 </div>
+              ) : (
+                invoice.zatcaQrCode && (
+                  <div className="p-2 bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center shrink-0">
+                    <QRCodeSVG value={invoice.zatcaQrCode} size={90} level="M" />
+                    <span className="text-[9px] font-bold font-mono text-slate-600 mt-1 flex items-center gap-0.5">
+                      <ShieldCheck size={11} className="text-emerald-600" /> ZATCA Phase 2
+                    </span>
+                  </div>
+                )
               )}
 
               <div className="text-left sm:text-right space-y-0.5">
