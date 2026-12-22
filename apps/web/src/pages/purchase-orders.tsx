@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { ResponsiveDatePicker } from '@/components/ui/responsive-date-picker';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { QuickCreatePartyModal } from '@/components/shared/quick-create-modals';
 import {
   Plus,
   Search,
@@ -66,6 +67,7 @@ export function PurchaseOrdersPage() {
 
   // Form state
   const [supplierId, setSupplierId] = useState('');
+  const [quickSupplierOpen, setQuickSupplierOpen] = useState(false);
   const [issueDate, setIssueDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [expectedDeliveryDate, setExpectedDeliveryDate] = useState('');
   const [notes, setNotes] = useState('');
@@ -452,14 +454,30 @@ export function PurchaseOrdersPage() {
           <form onSubmit={handleCreate} className="space-y-4 mt-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-foreground mb-1 block">{t('Supplier', 'المورد')} *</label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="text-xs font-bold text-foreground block">{t('Supplier', 'المورد')} *</label>
+                  <button
+                    type="button"
+                    onClick={() => setQuickSupplierOpen(true)}
+                    className="text-[11px] font-semibold text-[#027C45] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                  >
+                    <Plus size={11} /> {t('Add New', 'إضافة جديد')}
+                  </button>
+                </div>
                 <select
                   value={supplierId}
-                  onChange={(e) => setSupplierId(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.value === '__ADD_NEW__') {
+                      setQuickSupplierOpen(true);
+                      return;
+                    }
+                    setSupplierId(e.target.value);
+                  }}
                   className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm"
                   required
                 >
                   <option value="">{t('Select supplier...', 'اختر المورد...')}</option>
+                  <option value="__ADD_NEW__">+ {t('Add New Supplier...', 'إضافة مورد جديد...')}</option>
                   {suppliers.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.displayName || s.businessNameEnglish}
@@ -725,6 +743,15 @@ export function PurchaseOrdersPage() {
           )}
         </DialogContent>
       </Dialog>
+      <QuickCreatePartyModal
+        open={quickSupplierOpen}
+        onOpenChange={setQuickSupplierOpen}
+        orgId={orgId}
+        role="supplier"
+        onCreated={(created) => {
+          if (created?.id) setSupplierId(created.id);
+        }}
+      />
     </div>
   );
 }

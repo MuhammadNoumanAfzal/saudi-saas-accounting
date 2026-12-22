@@ -24,6 +24,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
+import { QuickCreatePartyModal, QuickCreateCatalogModal } from '@/components/shared/quick-create-modals';
 
 interface BillCreateSheetProps {
   open: boolean;
@@ -59,9 +60,12 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
 
   const catalogParams = { pageSize: 100 };
   const { data: catalogData } = useListCatalogItems(orgId, catalogParams as any, { 
-    query: { enabled: !!orgId && open, queryKey: getListCatalogItemsQueryKey(orgId, catalogParams as any) } 
+    query: { enabled: !!orgId && open, queryKey: getListCatalogItemsQueryKey(orgId, catalogParams as any), staleTime: 0, refetchOnMount: 'always' } 
   });
   const catalogItems = catalogData?.items || [];
+
+  const [quickSupplierOpen, setQuickSupplierOpen] = useState(false);
+  const [quickCatalogRowIdx, setQuickCatalogRowIdx] = useState<number | null>(null);
 
   const { data: accountsData } = useQuery<any>({
     queryKey: ['accounting-accounts', orgId],
@@ -133,10 +137,8 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
     setItems(items.filter((_, i) => i !== index));
   };
 
-  const handleSelectCatalogItem = (index: number, itemId: string) => {
-    const found = catalogItems.find(c => c.id === itemId);
+  const applyCatalogItemToRow = (index: number, found: any) => {
     if (!found) return;
-
     const newItems = [...items];
     newItems[index] = {
       ...newItems[index],
@@ -149,6 +151,15 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
       taxRate: Number(catalogDocumentTax(found.taxCategory).taxRate)
     };
     setItems(newItems);
+  };
+
+  const handleSelectCatalogItem = (index: number, itemId: string) => {
+    if (itemId === '__ADD_NEW__') {
+      setQuickCatalogRowIdx(index);
+      return;
+    }
+    const found = catalogItems.find(c => c.id === itemId);
+    applyCatalogItemToRow(index, found);
   };
 
 
@@ -262,6 +273,7 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
   };
 
   return (
+    <>
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-3xl md:max-w-4xl lg:max-w-5xl p-0 flex flex-col bg-background">
         <SheetHeader className="p-6 border-b border-border bg-card/50">
@@ -290,16 +302,33 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
           {/* Supplier & Dates */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                {isRtl ? 'المورد' : 'Supplier / Vendor'} <span className="text-red-500">*</span>
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  {isRtl ? 'المورد' : 'Supplier / Vendor'} <span className="text-red-500">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setQuickSupplierOpen(true)}
+                  className="text-[11px] font-semibold text-[#027C45] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" /> {isRtl ? 'إضافة مورد' : 'Add New'}
+                </button>
+              </div>
               <select
                 disabled={suppliersFetching || suppliersFailed}
                 value={supplierId}
-                onChange={(e) => { setSupplierId(e.target.value); if (errors.supplierId) setErrors(prev => ({ ...prev, supplierId: '' })); }}
+                onChange={(e) => {
+                  if (e.target.value === '__ADD_NEW__') {
+                    setQuickSupplierOpen(true);
+                    return;
+                  }
+                  setSupplierId(e.target.value);
+                  if (errors.supplierId) setErrors(prev => ({ ...prev, supplierId: '' }));
+                }}
                 className={`w-full py-2 px-3 text-sm bg-slate-50 dark:bg-slate-800 border ${errors.supplierId ? 'border-red-500 bg-red-500/5' : 'border-slate-200 dark:border-slate-700'} rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-900 dark:text-slate-100`}
               >
                 <option value="">{isRtl ? 'اختر المورد' : 'Select Supplier'}</option>
+                <option value="__ADD_NEW__">+ {isRtl ? 'إضافة مورد جديد...' : 'Add New Supplier...'}</option>
                 {suppliers.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.displayName} ({s.partyNumber || s.id.slice(0, 8)})
@@ -377,21 +406,28 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
                   className={`p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border ${errors[`item_${idx}_desc`] || errors[`item_${idx}_qty`] || errors[`item_${idx}_price`] ? 'border-red-500 bg-red-500/5' : 'border-slate-200 dark:border-slate-700'} space-y-3`}
                 >
                   {/* Item catalog selection */}
-                  {catalogItems.length > 0 && (
-                    <div>
-                      <select
-                        onChange={(e) => handleSelectCatalogItem(idx, e.target.value)}
-                        className="w-full py-1.5 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300"
-                      >
-                        <option value="">{isRtl ? '-- اختيار من دليل المنتجات / الخدمات --' : '-- Select catalog item --'}</option>
-                        {catalogItems.map(ci => (
-                          <option key={ci.id} value={ci.id}>
-                            {ci.code ? `[${ci.code}] ` : ''}{ci.name} ({ci.purchasePrice || ci.salesPrice} SAR)
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={item.catalogItemId || ''}
+                      onChange={(e) => handleSelectCatalogItem(idx, e.target.value)}
+                      className="flex-1 py-1.5 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300"
+                    >
+                      <option value="">{isRtl ? '-- اختيار من دليل المنتجات / الخدمات --' : '-- Select catalog item --'}</option>
+                      <option value="__ADD_NEW__">+ {isRtl ? 'إضافة منتج / خدمة جديدة...' : 'Add New Catalog Item...'}</option>
+                      {catalogItems.map(ci => (
+                        <option key={ci.id} value={ci.id}>
+                          {ci.code ? `[${ci.code}] ` : ''}{ci.name} ({ci.purchasePrice || ci.salesPrice} SAR)
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setQuickCatalogRowIdx(idx)}
+                      className="shrink-0 text-[11px] font-semibold text-[#027C45] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" /> {isRtl ? 'جديد' : 'New'}
+                    </button>
+                  </div>
 
                   {glAccounts.length > 0 && (
                     <div className="mb-2">
@@ -551,5 +587,29 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
         </form>
       </SheetContent>
     </Sheet>
+    <QuickCreatePartyModal
+      open={quickSupplierOpen}
+      onOpenChange={setQuickSupplierOpen}
+      orgId={orgId}
+      role="supplier"
+      onCreated={(created) => {
+        if (created?.id) {
+          setSupplierId(created.id);
+          if (errors.supplierId) setErrors((prev) => ({ ...prev, supplierId: '' }));
+        }
+      }}
+    />
+    <QuickCreateCatalogModal
+      open={quickCatalogRowIdx !== null}
+      onOpenChange={(o) => { if (!o) setQuickCatalogRowIdx(null); }}
+      orgId={orgId}
+      defaultMode="purchase"
+      onCreated={(created) => {
+        if (quickCatalogRowIdx !== null) {
+          applyCatalogItemToRow(quickCatalogRowIdx, created);
+        }
+      }}
+    />
+    </>
   );
 }

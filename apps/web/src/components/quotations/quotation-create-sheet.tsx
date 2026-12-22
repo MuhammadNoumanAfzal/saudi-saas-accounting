@@ -23,6 +23,7 @@ import {
 import { Plus, Trash2, FileText, Calculator, User, Calendar, Tag, Percent } from 'lucide-react';
 import { showAlert } from '@/lib/alerts';
 import type { QuotationInput, QuotationItemInput } from '@workspace/api-client-react';
+import { QuickCreatePartyModal, QuickCreateCatalogModal } from '@/components/shared/quick-create-modals';
 
 export interface QuotationCreateSheetProps {
   open: boolean;
@@ -58,12 +59,15 @@ export function QuotationCreateSheet({
   };
 
   const { data: customers } = useFindParties(orgId, { q: '' }, {
-    query: { enabled: !!orgId, queryKey: getFindPartiesQueryKey(orgId, { q: '' }), staleTime: 5 * 60 * 1000 }
+    query: { enabled: !!orgId && open, queryKey: getFindPartiesQueryKey(orgId, { q: '' }), staleTime: 0, refetchOnMount: 'always' }
   });
 
   const { data: catalogData } = useListCatalogItems(orgId, { pageSize: 100, status: 'ACTIVE' }, {
-    query: { enabled: !!orgId, queryKey: getListCatalogItemsQueryKey(orgId, { pageSize: 100, status: 'ACTIVE' }), staleTime: 5 * 60 * 1000 }
+    query: { enabled: !!orgId && open, queryKey: getListCatalogItemsQueryKey(orgId, { pageSize: 100, status: 'ACTIVE' }), staleTime: 0, refetchOnMount: 'always' }
   });
+
+  const [quickCustomerOpen, setQuickCustomerOpen] = useState(false);
+  const [quickCatalogRowIdx, setQuickCatalogRowIdx] = useState<number | null>(null);
 
   const [customerId, setCustomerId] = useState('');
   const [issueDate, setIssueDate] = useState(new Date().toISOString().split('T')[0]);
@@ -135,11 +139,8 @@ export function QuotationCreateSheet({
     });
   };
 
-  const selectCatalogItem = (index: number, catalogItemId: string) => {
-    if (!catalogItemId) return;
-    const selected = catalogData?.items?.find((c) => c.id === catalogItemId);
+  const applyCatalogItemToRow = (index: number, selected: any) => {
     if (!selected) return;
-
     setItems((prev) => {
       const copy = [...prev];
       copy[index] = {
@@ -153,6 +154,16 @@ export function QuotationCreateSheet({
       };
       return copy;
     });
+  };
+
+  const selectCatalogItem = (index: number, catalogItemId: string) => {
+    if (catalogItemId === '__ADD_NEW__') {
+      setQuickCatalogRowIdx(index);
+      return;
+    }
+    if (!catalogItemId) return;
+    const selected = catalogData?.items?.find((c) => c.id === catalogItemId);
+    applyCatalogItemToRow(index, selected);
   };
 
   // Live Totals Calculation
@@ -286,6 +297,7 @@ export function QuotationCreateSheet({
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   return (
+    <>
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side={isRtl ? 'left' : 'right'}
@@ -332,16 +344,33 @@ export function QuotationCreateSheet({
               
               {/* Customer Selector */}
               <div className="space-y-1.5 md:col-span-1">
-                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                  <User size={12} className="text-primary" />
-                  {t('Customer', 'العميل')} <span className="text-red-500">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                    <User size={12} className="text-primary" />
+                    {t('Customer', 'العميل')} <span className="text-red-500">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setQuickCustomerOpen(true)}
+                    className="text-[11px] font-semibold text-[#027C45] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                  >
+                    <Plus size={11} /> {t('Add New', 'إضافة جديد')}
+                  </button>
+                </div>
                 <select
                   className={`w-full px-3 py-2 bg-background border ${errors.customerId ? 'border-red-500 bg-red-500/5' : 'border-input'} rounded-lg text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20`}
                   value={customerId}
-                  onChange={(e) => { setCustomerId(e.target.value); if (errors.customerId) setErrors(prev => ({ ...prev, customerId: '' })); }}
+                  onChange={(e) => {
+                    if (e.target.value === '__ADD_NEW__') {
+                      setQuickCustomerOpen(true);
+                      return;
+                    }
+                    setCustomerId(e.target.value);
+                    if (errors.customerId) setErrors(prev => ({ ...prev, customerId: '' }));
+                  }}
                 >
                   <option value="">-- {t('Select Customer', 'اختر العميل')} --</option>
+                  <option value="__ADD_NEW__">+ {t('Add New Customer...', 'إضافة عميل جديد...')}</option>
                   {customers?.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.displayName}
@@ -406,16 +435,26 @@ export function QuotationCreateSheet({
                     
                     {/* Catalog Item Quick Selector */}
                     <div className="md:col-span-4 space-y-1">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
-                        <Tag size={10} />
-                        {t('Catalog Item (Optional)', 'المنتج / الخدمة')}
-                      </label>
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+                          <Tag size={10} />
+                          {t('Catalog Item (Optional)', 'المنتج / الخدمة')}
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setQuickCatalogRowIdx(idx)}
+                          className="text-[10px] font-semibold text-[#027C45] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                        >
+                          <Plus size={10} /> {t('Add New', 'إضافة')}
+                        </button>
+                      </div>
                       <select
                         className="w-full px-2.5 py-1.5 bg-background border border-input rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
                         value={item.catalogItemId || ''}
                         onChange={(e) => selectCatalogItem(idx, e.target.value)}
                       >
                         <option value="">-- {t('Custom Item', 'بند مخصص')} --</option>
+                        <option value="__ADD_NEW__">+ {t('Add New Catalog Item...', 'إضافة منتج / خدمة جديدة...')}</option>
                         {catalogData?.items?.map((cat) => (
                           <option key={cat.id} value={cat.id}>
                             {cat.code} - {cat.name}
@@ -585,5 +624,29 @@ export function QuotationCreateSheet({
         </form>
       </SheetContent>
     </Sheet>
+    <QuickCreatePartyModal
+      open={quickCustomerOpen}
+      onOpenChange={setQuickCustomerOpen}
+      orgId={orgId}
+      role="customer"
+      onCreated={(created) => {
+        if (created?.id) {
+          setCustomerId(created.id);
+          if (errors.customerId) setErrors((prev) => ({ ...prev, customerId: '' }));
+        }
+      }}
+    />
+    <QuickCreateCatalogModal
+      open={quickCatalogRowIdx !== null}
+      onOpenChange={(o) => { if (!o) setQuickCatalogRowIdx(null); }}
+      orgId={orgId}
+      defaultMode="sales"
+      onCreated={(created) => {
+        if (quickCatalogRowIdx !== null) {
+          applyCatalogItemToRow(quickCatalogRowIdx, created);
+        }
+      }}
+    />
+    </>
   );
 }
