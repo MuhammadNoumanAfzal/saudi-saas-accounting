@@ -231,6 +231,15 @@ export function PublicHome() {
                   <FaArrowRight size={14} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
                 )}
               </Link>
+              {!isSignedIn && (
+                <Link
+                  href="/sign-in"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#027C45]/35 bg-white px-6 py-3.5 text-sm font-bold text-[#027C45] shadow-xs hover:bg-[#027C45]/5 hover:border-[#027C45] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
+                  data-testid="link-hero-signin"
+                >
+                  <span>{t('Sign In', 'تسجيل الدخول')}</span>
+                </Link>
+              )}
               <a
                 href="#features"
                 className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-[#0b1320] shadow-xs hover:border-[#027C45]/50 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
