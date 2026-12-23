@@ -289,6 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const navSettings = [
     { href: '/settings/organization', label: t('Organization', 'المنشأة'), icon: Building2 },
+    { href: '/settings/users', label: t('Users & Roles', 'المستخدمون والأدوار'), icon: Users },
     { href: '/settings/modules', label: t('Modules', 'الوحدات'), icon: Grid },
     { href: '/settings/language', label: t('Language & region', 'اللغة والمنطقة'), icon: Languages },
     { href: '/settings/security', label: t('Security', 'الأمان'), icon: ShieldCheck },
