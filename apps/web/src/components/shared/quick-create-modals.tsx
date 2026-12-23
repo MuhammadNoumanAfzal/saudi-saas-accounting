@@ -54,7 +54,7 @@ export function QuickCreatePartyModal({
   const { t, isRtl } = useTranslation();
   const isCustomer = role === 'customer';
 
-  const [partyType, setPartyType] = useState<'company' | 'individual'>('company');
+  const [partyType, setPartyType] = useState<'organization' | 'individual'>('organization');
   const [nameEn, setNameEn] = useState('');
   const [nameAr, setNameAr] = useState('');
   const [vatNumber, setVatNumber] = useState('');
@@ -75,7 +75,7 @@ export function QuickCreatePartyModal({
 
   useEffect(() => {
     if (open) {
-      setPartyType('company');
+      setPartyType('organization');
       setNameEn('');
       setNameAr('');
       setVatNumber('');
@@ -131,7 +131,7 @@ export function QuickCreatePartyModal({
         ...(additionalNumber.trim() ? { billingAdditionalNumber: additionalNumber.trim() } : {}),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       };
-      if (partyType === 'company') {
+      if (partyType === 'organization') {
         payload.businessNameEnglish = trimmedEn || trimmedAr;
         if (trimmedAr) payload.businessNameArabic = trimmedAr;
       } else {
@@ -170,7 +170,9 @@ export function QuickCreatePartyModal({
       onCreated(created);
       onOpenChange(false);
     } catch (err: any) {
-      setError(formatDetailedError(err, t('Failed to save. Please try again.', 'فشل الحفظ. يرجى المحاولة مرة أخرى.')));
+      const msg = formatDetailedError(err, t('Failed to save. Please try again.', 'فشل الحفظ. يرجى المحاولة مرة أخرى.'));
+      setError(msg);
+      showAlert.toast(msg, 'error');
     } finally {
       setSaving(false);
     }
@@ -210,9 +212,9 @@ export function QuickCreatePartyModal({
             <div className="flex gap-2 bg-muted p-1 rounded-xl text-xs">
               <button
                 type="button"
-                onClick={() => setPartyType('company')}
+                onClick={() => setPartyType('organization')}
                 className={`flex-1 py-2 rounded-lg font-semibold transition-colors cursor-pointer ${
-                  partyType === 'company' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                  partyType === 'organization' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {t('Company / B2B', 'شركة / مؤسسة')}
@@ -570,7 +572,9 @@ export function QuickCreateCatalogModal({
       onCreated(created);
       onOpenChange(false);
     } catch (err: any) {
-      setError(formatDetailedError(err, t('Failed to create catalog item.', 'فشل إنشاء المنتج / الخدمة.')));
+      const msg = formatDetailedError(err, t('Failed to create catalog item.', 'فشل إنشاء المنتج / الخدمة.'));
+      setError(msg);
+      showAlert.toast(msg, 'error');
     } finally {
       setSaving(false);
     }
