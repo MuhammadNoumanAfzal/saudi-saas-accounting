@@ -24,7 +24,7 @@ export function SecuritySettings() {
       queryClient.clear();
       sessionStorage.clear();
     } finally {
-      window.location.replace('/');
+      window.location.replace('/sign-in');
     }
   };
 
@@ -55,17 +55,17 @@ export function SecuritySettings() {
             <span className="truncate">{t('Authentication', 'نظام المصادقة')}</span>
           </div>
           <div className="mt-1.5 text-xs sm:text-sm font-bold text-foreground leading-snug">
-            KB Daftar (PostgreSQL)
+            {t('Email & Password', 'البريد الإلكتروني وكلمة المرور')}
           </div>
         </div>
 
         <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 shadow-xs min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             <Lock className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span className="truncate">{t('Session Protection', 'حماية الجلسة')}</span>
+            <span className="truncate">{t('Account Protection', 'حماية الحساب')}</span>
           </div>
           <div className="mt-1.5 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 leading-snug">
-            HttpOnly + SHA-256
+            {t('Encrypted & Protected', 'مشفر ومحمي بالكامل')}
           </div>
         </div>
       </div>
@@ -90,8 +90,8 @@ export function SecuritySettings() {
             </div>
             <div className="text-xs text-muted-foreground">
               {t(
-                'Your session is encrypted with an HttpOnly cookie and verified on every API request.',
-                'جلستك مشفرة عبر ملفات تعريف ارتباط HttpOnly ويتم التحقق منها في كل طلب.'
+                'Your account is securely signed in on this device. Sign out anytime if you are using a shared computer.',
+                'حسابك مسجل دخوله بأمان على هذا الجهاز. يمكنك تسجيل الخروج في أي وقت إذا كنت تستخدم جهازاً مشتركاً.'
               )}
             </div>
           </div>
