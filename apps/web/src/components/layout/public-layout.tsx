@@ -136,10 +136,10 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#027C45]/30 bg-white/90 hover:bg-[#027C45]/5 hover:border-[#027C45] text-[#027C45] text-xs font-bold px-4 py-2 sm:py-2.5 cursor-pointer transition-all shrink-0"
                   data-testid="link-header-signin"
                 >
-                  <span>{t('Login', 'تسجيل الدخول')}</span>
+                  <span>{t('Sign In', 'تسجيل الدخول')}</span>
                 </Link>
                 <Link href="/sign-up" className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#027C45] hover:bg-[#02693a] !text-white text-xs font-bold px-5 py-2.5 cursor-pointer shadow-md shadow-[#027C45]/20 transition-all shrink-0">
-                  <span>{t('Sign Up', 'إنشاء حساب')}</span>
+                  <span>{t('Create Account', 'إنشاء حساب')}</span>
                   {isRtl ? <FaArrowLeft size={13} /> : <FaArrowRight size={13} />}
                 </Link>
               </>
@@ -182,10 +182,10 @@ export function PublicLayout({ children }: PublicLayoutProps) {
               ) : (
                 <>
                   <Link href="/sign-up" onClick={() => setMobileMenuOpen(false)} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#027C45] !text-white text-xs font-bold px-5 py-2.5">
-                    <span>{t('Sign Up', 'إنشاء حساب')}</span>
+                    <span>{t('Start Free Account', 'ابدأ مجاناً')}</span>
                   </Link>
                   <Link href="/sign-in" onClick={() => setMobileMenuOpen(false)} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 text-slate-700 text-xs font-bold px-5 py-2.5">
-                    <span>{t('Login', 'تسجيل الدخول')}</span>
+                    <span>{t('Sign In', 'تسجيل الدخول')}</span>
                   </Link>
                 </>
               )}
