@@ -20,6 +20,22 @@ import {
 } from '@/components/ui/dialog';
 import { Building2, Loader2, MapPin, Package, Plus, UserPlus } from 'lucide-react';
 
+function formatDetailedError(err: any, fallback: string): string {
+  const base = getErrorMessage(err, fallback);
+  const details = err?.data?.details || err?.response?.data?.details || err?.details;
+  if (Array.isArray(details) && details.length > 0) {
+    const msgs = details
+      .map((d: any) => {
+        const path = Array.isArray(d?.path) ? d.path.join('.') : '';
+        const msg = d?.message || '';
+        return path ? `${path}: ${msg}` : msg;
+      })
+      .filter(Boolean);
+    if (msgs.length > 0) return msgs.join(' · ');
+  }
+  return base;
+}
+
 export interface QuickCreatePartyModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -106,7 +122,7 @@ export function QuickCreatePartyModal({
         ...(phone.trim() ? { primaryPhone: phone.trim() } : {}),
         ...(email.trim() ? { primaryEmail: email.trim() } : {}),
         ...(paymentTerms.trim() ? { paymentTerms: paymentTerms.trim() } : {}),
-        ...(creditLimit.trim() && !Number.isNaN(Number(creditLimit)) ? { creditLimit: Number(creditLimit) } : {}),
+        ...(creditLimit.trim() && !Number.isNaN(Number(creditLimit)) ? { creditLimit: String(Number(creditLimit).toFixed(2)) } : {}),
         ...(city.trim() ? { city: city.trim() } : {}),
         ...(district.trim() ? { billingDistrict: district.trim() } : {}),
         ...(street.trim() ? { billingStreet: street.trim() } : {}),
@@ -154,7 +170,7 @@ export function QuickCreatePartyModal({
       onCreated(created);
       onOpenChange(false);
     } catch (err: any) {
-      setError(getErrorMessage(err, t('Failed to save. Please try again.', 'فشل الحفظ. يرجى المحاولة مرة أخرى.')));
+      setError(formatDetailedError(err, t('Failed to save. Please try again.', 'فشل الحفظ. يرجى المحاولة مرة أخرى.')));
     } finally {
       setSaving(false);
     }
@@ -554,7 +570,7 @@ export function QuickCreateCatalogModal({
       onCreated(created);
       onOpenChange(false);
     } catch (err: any) {
-      setError(getErrorMessage(err, t('Failed to create catalog item.', 'فشل إنشاء المنتج / الخدمة.')));
+      setError(formatDetailedError(err, t('Failed to create catalog item.', 'فشل إنشاء المنتج / الخدمة.')));
     } finally {
       setSaving(false);
     }
