@@ -210,6 +210,7 @@ export const organizationMembershipsTable = pgTable(
       .references(() => usersTable.id, { onDelete: "cascade" }),
     role: membershipRoleEnum("role").notNull().default("viewer"),
     branchId: text("branch_id"),
+    allowedModules: jsonb("allowed_modules").$type<string[] | null>(),
     status: text("status").notNull().default("ACTIVE"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()

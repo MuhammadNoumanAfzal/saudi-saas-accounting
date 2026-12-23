@@ -156,6 +156,7 @@ router.get("/me", async (req, res): Promise<void> => {
         organization: organizationsTable,
         role: organizationMembershipsTable.role,
         branchId: organizationMembershipsTable.branchId,
+        allowedModules: organizationMembershipsTable.allowedModules,
         status: organizationMembershipsTable.status,
       })
       .from(organizationMembershipsTable)
@@ -251,22 +252,27 @@ router.get("/me", async (req, res): Promise<void> => {
         .where(eq(userPreferencesTable.userId, user.id));
     }
 
-    res.json(
-      GetCurrentSessionResponse.parse({
-        user: {
-          id: user.id,
-          email: user.email,
-          displayName: user.displayName,
-        },
-        organizations: memberships.map((item) => ({
-          organization: toOrganization(item.organization),
-          role: item.role,
-          branchId: item.branchId,
-          status: item.status,
-        })),
-        preferences: toPreferences(preferences),
-      }),
-    );
+    const sessionPayload = GetCurrentSessionResponse.parse({
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName,
+      },
+      organizations: memberships.map((item) => ({
+        organization: toOrganization(item.organization),
+        role: item.role,
+        branchId: item.branchId,
+        status: item.status,
+      })),
+      preferences: toPreferences(preferences),
+    });
+    res.json({
+      ...sessionPayload,
+      organizations: sessionPayload.organizations.map((orgEntry, idx) => ({
+        ...orgEntry,
+        allowedModules: memberships[idx]?.allowedModules ?? null,
+      })),
+    });
   } catch (error) {
     console.error("Failed to build current session", error);
     const failure=sessionFailure(error);
@@ -646,6 +652,7 @@ router.get("/organizations/:organizationId/members", async (req, res): Promise<v
         userId: organizationMembershipsTable.userId,
         role: organizationMembershipsTable.role,
         branchId: organizationMembershipsTable.branchId,
+        allowedModules: organizationMembershipsTable.allowedModules,
         status: organizationMembershipsTable.status,
         createdAt: organizationMembershipsTable.createdAt,
         displayName: usersTable.displayName,
@@ -669,7 +676,10 @@ router.get("/organizations/:organizationId/members", async (req, res): Promise<v
 router.post("/organizations/:organizationId/members", async (req, res): Promise<void> => {
   try {
     const { organizationId } = req.params;
-    const { displayName, email, role, branchId, status } = req.body;
+    const { displayName, email, role, branchId, status, allowedModules } = req.body;
+    const cleanAllowedModules = Array.isArray(allowedModules)
+      ? allowedModules.filter((m): m is string => typeof m === 'string' && m.trim().length > 0)
+      : null;
 
     if (!displayName || !email) {
       res.status(400).json({ error: "displayName and email are required" });
@@ -711,6 +721,7 @@ router.post("/organizations/:organizationId/members", async (req, res): Promise<
         .set({
           role: role || existingMembership.role,
           branchId: branchId !== undefined ? branchId : existingMembership.branchId,
+          allowedModules: allowedModules !== undefined ? cleanAllowedModules : existingMembership.allowedModules,
           status: status || existingMembership.status,
         })
         .where(eq(organizationMembershipsTable.id, existingMembership.id))
@@ -732,6 +743,7 @@ router.post("/organizations/:organizationId/members", async (req, res): Promise<
         userId: targetUser.id,
         role: role || "viewer",
         branchId: branchId || null,
+        allowedModules: cleanAllowedModules,
         status: status || "ACTIVE",
       })
       .returning();
@@ -751,7 +763,7 @@ router.post("/organizations/:organizationId/members", async (req, res): Promise<
 router.patch("/organizations/:organizationId/members/:memberId", async (req, res): Promise<void> => {
   try {
     const { organizationId, memberId } = req.params;
-    const { role, branchId, status, displayName } = req.body;
+    const { role, branchId, status, displayName, allowedModules } = req.body;
 
     const [existing] = await db
       .select()
@@ -779,6 +791,11 @@ router.patch("/organizations/:organizationId/members/:memberId", async (req, res
     const updates: Partial<typeof organizationMembershipsTable.$inferInsert> = {};
     if (role !== undefined) updates.role = role;
     if (branchId !== undefined) updates.branchId = branchId;
+    if (allowedModules !== undefined) {
+      updates.allowedModules = Array.isArray(allowedModules)
+        ? allowedModules.filter((m): m is string => typeof m === 'string' && m.trim().length > 0)
+        : null;
+    }
     if (status !== undefined) updates.status = status;
 
     const [updated] = await db

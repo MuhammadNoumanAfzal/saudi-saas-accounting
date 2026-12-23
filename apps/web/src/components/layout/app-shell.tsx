@@ -89,16 +89,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeMembership = session?.organizations?.find(item => item.organization.id === orgId) ?? session?.organizations?.[0];
   const role = activeMembership?.role || 'viewer';
   const assignedBranchId = activeMembership?.branchId || '';
+  const allowedModules: string[] | null = Array.isArray((activeMembership as any)?.allowedModules)
+    ? (activeMembership as any).allowedModules
+    : null;
   const canSwitchBranches = !assignedBranchId || ['owner', 'admin'].includes(role);
   const canWriteFinance = role !== 'viewer';
   const planAccess = usePlanAccess(orgId);
+  const sectionForPath = (href: string): string | null => {
+    if (href === '/finance' || href === '/home') return 'overview';
+    if (href.startsWith('/finance/customers') || href.startsWith('/finance/quotations') || href.startsWith('/finance/invoices') || href.startsWith('/finance/delivery-notes') || href.startsWith('/finance/recurring-invoices')) return 'sales';
+    if (href.startsWith('/finance/suppliers') || href.startsWith('/finance/purchase-orders') || href.startsWith('/finance/bills') || href.startsWith('/finance/expenses')) return 'purchases';
+    if (href.startsWith('/finance/items')) return 'catalog';
+    if (href.startsWith('/inventory')) return 'inventory';
+    if (href.startsWith('/accounting')) return 'accounting';
+    if (href.startsWith('/banking')) return 'banking';
+    if (href.startsWith('/reports')) return 'reports';
+    if (href.startsWith('/payroll')) return 'payroll';
+    if (href.startsWith('/settings/organization') || href.startsWith('/settings/modules') || href.startsWith('/settings/branches')) return 'organization';
+    if (href.startsWith('/settings/users')) return 'users';
+    if (href.startsWith('/settings/zatca')) return 'zatca';
+    return null;
+  };
   const canAccessPath = (href?: unknown, ignorePlan = false) => {
     if (typeof href !== 'string' || !href) return false;
     const moduleKey = moduleForPath(href);
     if (!ignorePlan && moduleKey && !activeModuleKeys.has(moduleKey)) return false;
     const feature = featureForPath(href);
     if (!ignorePlan && feature && !planAccess.data?.features.includes(feature)) return false;
-    if (['owner', 'admin'].includes(role)) return true;
+    if (role === 'owner') return true;
+    if (href.startsWith('/settings/security') || href.startsWith('/settings/appearance') || href.startsWith('/settings/language')) return true;
+    if (allowedModules !== null) {
+      const section = sectionForPath(href);
+      return section ? allowedModules.includes(section) : false;
+    }
+    if (role === 'admin') return true;
     if(href.startsWith('/finance/recurring-invoices'))return ['sales','accountant','viewer'].includes(role);
     if (['/home', '/finance'].includes(href)) return true;
     if (href.startsWith('/settings/security') || href.startsWith('/settings/appearance') || href.startsWith('/settings/language')) return true;

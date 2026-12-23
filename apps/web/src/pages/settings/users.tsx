@@ -25,6 +25,7 @@ type Member = {
   userId: string | null;
   role: Role;
   branchId?: string | null;
+  allowedModules?: string[] | null;
   status: InviteStatus;
   createdAt: string;
   displayName: string;
@@ -34,10 +35,41 @@ type Member = {
 
 type Branch = { id: string; code: string; nameEnglish: string; nameArabic?: string | null; status: string };
 
-type UserForm = { displayName: string; email: string; role: Role; branchId: string; status: string };
+type UserForm = { displayName: string; email: string; role: Role; branchId: string; status: string; allowedModules: string[] };
+
+const MODULE_ACCESS_OPTIONS: { key: string; en: string; ar: string }[] = [
+  { key: 'overview', en: 'Dashboard / Overview', ar: 'لوحة التحكم' },
+  { key: 'sales', en: 'Sales (Customers, Quotes, Invoices, DN)', ar: 'المبيعات (العملاء، العروض، الفواتير)' },
+  { key: 'purchases', en: 'Purchases (Suppliers, POs, Bills, Expenses)', ar: 'المشتريات (الموردين، الفواتير، المصروفات)' },
+  { key: 'catalog', en: 'Catalog (Products & Services)', ar: 'دليل المنتجات والخدمات' },
+  { key: 'inventory', en: 'Inventory & Warehouses', ar: 'المخزون والمستودعات' },
+  { key: 'accounting', en: 'Accounting (COA, Journals, Assets)', ar: 'المحاسبة (دليل الحسابات، القيود)' },
+  { key: 'banking', en: 'Banking & Reconciliation', ar: 'البنوك والتسوية البنكية' },
+  { key: 'reports', en: 'Financial Reports', ar: 'التقارير المالية' },
+  { key: 'payroll', en: 'Payroll & Employees', ar: 'الرواتب والموظفين' },
+  { key: 'organization', en: 'Organization / Company Profile', ar: 'ملف المنشأة وتفاصيل الشركة' },
+  { key: 'users', en: 'Users & Roles', ar: 'المستخدمون والأدوار' },
+  { key: 'zatca', en: 'ZATCA Phase 2 (Fatoora)', ar: 'الزكاة المرحلة 2 (فاتورة)' },
+];
+
+const DEFAULT_MODULES_BY_ROLE: Record<Role, string[]> = {
+  owner: MODULE_ACCESS_OPTIONS.map((m) => m.key),
+  admin: MODULE_ACCESS_OPTIONS.map((m) => m.key),
+  accountant: ['overview', 'sales', 'purchases', 'accounting', 'banking', 'reports'],
+  sales: ['overview', 'sales', 'catalog'],
+  purchasing: ['overview', 'purchases', 'catalog', 'inventory'],
+  viewer: ['overview', 'reports'],
+};
 
 const roleOptions: Role[] = ['owner', 'admin', 'accountant', 'sales', 'purchasing', 'viewer'];
-const emptyForm: UserForm = { displayName: '', email: '', role: 'accountant', branchId: '', status: 'ACTIVE' };
+const emptyForm: UserForm = {
+  displayName: '',
+  email: '',
+  role: 'accountant',
+  branchId: '',
+  status: 'ACTIVE',
+  allowedModules: DEFAULT_MODULES_BY_ROLE.accountant,
+};
 
 export function UsersSettings() {
   const { t, isRtl } = useTranslation();
@@ -98,7 +130,11 @@ export function UsersSettings() {
     mutationFn: () => customFetch<Member>(editing ? `/api/organizations/${orgId}/members/${editing.id}` : `/api/organizations/${orgId}/members`, {
       method: editing ? 'PATCH' : 'POST',
       responseType: 'json',
-      body: JSON.stringify({ ...form, branchId: form.branchId || null }),
+      body: JSON.stringify({
+        ...form,
+        branchId: form.branchId || null,
+        allowedModules: form.role === 'owner' ? null : form.allowedModules,
+      }),
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: membersKey });
@@ -161,7 +197,16 @@ export function UsersSettings() {
 
   const openEdit = (member: Member) => {
     setEditing(member);
-    setForm({ displayName: member.displayName, email: member.email, role: member.role, branchId: member.branchId || '', status: member.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE' });
+    setForm({
+      displayName: member.displayName,
+      email: member.email,
+      role: member.role,
+      branchId: member.branchId || '',
+      status: member.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
+      allowedModules: Array.isArray(member.allowedModules)
+        ? member.allowedModules
+        : (DEFAULT_MODULES_BY_ROLE[member.role] || DEFAULT_MODULES_BY_ROLE.viewer),
+    });
     setFormErrors({});
     setOpen(true);
   };
@@ -306,11 +351,95 @@ export function UsersSettings() {
                 {formErrors.email && <p className="text-[11px] font-medium text-red-500">{formErrors.email}</p>}
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-1"><span className="text-xs font-bold">{t('Role', 'Role')}</span><select disabled={isEditingLastActiveOwner} value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as Role })} className="field h-10 w-full bg-background disabled:opacity-70">{roleOptions.map((role) => <option key={role} value={role}>{roleLabel(role)}</option>)}</select></label>
+                <label className="space-y-1">
+                  <span className="text-xs font-bold">{t('Role', 'Role')}</span>
+                  <select
+                    disabled={isEditingLastActiveOwner}
+                    value={form.role}
+                    onChange={(event) => {
+                      const nextRole = event.target.value as Role;
+                      setForm({ ...form, role: nextRole, allowedModules: DEFAULT_MODULES_BY_ROLE[nextRole] || [] });
+                    }}
+                    className="field h-10 w-full bg-background disabled:opacity-70"
+                  >
+                    {roleOptions.map((role) => <option key={role} value={role}>{roleLabel(role)}</option>)}
+                  </select>
+                </label>
                 <label className="space-y-1"><span className="text-xs font-bold">{t('Status', 'Status')}</span><select disabled={isEditingLastActiveOwner} value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="field h-10 w-full bg-background disabled:opacity-70"><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option></select></label>
               </div>
               {isEditingLastActiveOwner && (<div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold leading-5 text-amber-800">{t('This is the last active owner. Add another owner before changing role or deactivating access.', 'This is the last active owner. Add another owner before changing role or deactivating access.')}</div>)}
-              <label className="space-y-1"><span className="text-xs font-bold">{t('Branch scope', 'Branch scope')}</span><select value={form.branchId} onChange={(event) => setForm({ ...form, branchId: event.target.value })} className="field h-10 w-full bg-background"><option value="">{t('All branches', 'All branches')}</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.code} - {isRtl ? branch.nameArabic || branch.nameEnglish : branch.nameEnglish}</option>)}</select></label>
+              {branches.length > 0 && (
+                <label className="space-y-1">
+                  <span className="text-xs font-bold">{t('Branch scope', 'Branch scope')}</span>
+                  <select value={form.branchId} onChange={(event) => setForm({ ...form, branchId: event.target.value })} className="field h-10 w-full bg-background">
+                    <option value="">{t('All branches', 'All branches')}</option>
+                    {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.code} - {isRtl ? branch.nameArabic || branch.nameEnglish : branch.nameEnglish}</option>)}
+                  </select>
+                </label>
+              )}
+
+              {/* Granular Module Access Checkboxes */}
+              {form.role !== 'owner' && (
+                <div className="space-y-2.5 pt-2 border-t border-border">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-bold text-foreground block">
+                        {t('Allowed Modules & Sections', 'الوحدات والأقسام المسموح بها')}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {t('Only checked sections will be visible to this user.', 'ستظهر الأقسام المحددة فقط لهذا المستخدم.')}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          allowedModules:
+                            prev.allowedModules.length === MODULE_ACCESS_OPTIONS.length
+                              ? []
+                              : MODULE_ACCESS_OPTIONS.map((m) => m.key),
+                        }))
+                      }
+                      className="text-[11px] font-semibold text-[#027C45] hover:underline cursor-pointer shrink-0"
+                    >
+                      {form.allowedModules.length === MODULE_ACCESS_OPTIONS.length
+                        ? t('Clear all', 'إلغاء الكل')
+                        : t('Select all', 'تحديد الكل')}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {MODULE_ACCESS_OPTIONS.map((mod) => {
+                      const checked = form.allowedModules.includes(mod.key);
+                      return (
+                        <label
+                          key={mod.key}
+                          className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                            checked
+                              ? 'border-[#027C45]/50 bg-[#027C45]/5 text-foreground font-semibold'
+                              : 'border-border bg-background text-muted-foreground hover:bg-muted/40'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                allowedModules: checked
+                                  ? prev.allowedModules.filter((k) => k !== mod.key)
+                                  : [...prev.allowedModules, mod.key],
+                              }))
+                            }
+                            className="h-4 w-4 accent-[#027C45] shrink-0"
+                          />
+                          <span className="leading-snug">{isRtl ? mod.ar : mod.en}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
             <div className="flex justify-end gap-2 border-t pt-5">
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>{t('Cancel', 'Cancel')}</Button>
