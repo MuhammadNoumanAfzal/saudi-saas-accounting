@@ -18,7 +18,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Building2, Loader2, Package, Plus, UserPlus } from 'lucide-react';
+import { Building2, Loader2, MapPin, Package, Plus, UserPlus } from 'lucide-react';
 
 export interface QuickCreatePartyModalProps {
   open: boolean;
@@ -42,8 +42,18 @@ export function QuickCreatePartyModal({
   const [nameEn, setNameEn] = useState('');
   const [nameAr, setNameAr] = useState('');
   const [vatNumber, setVatNumber] = useState('');
+  const [crNumber, setCrNumber] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [paymentTerms, setPaymentTerms] = useState('');
+  const [creditLimit, setCreditLimit] = useState('');
+  const [city, setCity] = useState('');
+  const [district, setDistrict] = useState('');
+  const [street, setStreet] = useState('');
+  const [buildingNumber, setBuildingNumber] = useState('');
+  const [postalCode, setPostalCode] = useState('');
+  const [additionalNumber, setAdditionalNumber] = useState('');
+  const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -53,8 +63,18 @@ export function QuickCreatePartyModal({
       setNameEn('');
       setNameAr('');
       setVatNumber('');
+      setCrNumber('');
       setPhone('');
       setEmail('');
+      setPaymentTerms('');
+      setCreditLimit('');
+      setCity('');
+      setDistrict('');
+      setStreet('');
+      setBuildingNumber('');
+      setPostalCode('');
+      setAdditionalNumber('');
+      setNotes('');
       setError('');
     }
   }, [open]);
@@ -69,7 +89,7 @@ export function QuickCreatePartyModal({
       return;
     }
     const cleanVat = vatNumber.trim();
-    if (cleanVat && !(/^3\d{13}3$/.test(cleanVat))) {
+    if (cleanVat && !/^3\d{13}3$/.test(cleanVat)) {
       setError(t('Saudi VAT number must be 15 digits starting and ending with 3.', 'الرقم الضريبي السعودي يجب أن يكون 15 رقماً يبدأ وينتهي بـ 3.'));
       return;
     }
@@ -82,8 +102,18 @@ export function QuickCreatePartyModal({
         status: 'active',
         vatRegistered: !!cleanVat,
         ...(cleanVat ? { vatNumber: cleanVat } : {}),
+        ...(crNumber.trim() ? { commercialRegistrationNumber: crNumber.trim() } : {}),
         ...(phone.trim() ? { primaryPhone: phone.trim() } : {}),
         ...(email.trim() ? { primaryEmail: email.trim() } : {}),
+        ...(paymentTerms.trim() ? { paymentTerms: paymentTerms.trim() } : {}),
+        ...(creditLimit.trim() && !Number.isNaN(Number(creditLimit)) ? { creditLimit: Number(creditLimit) } : {}),
+        ...(city.trim() ? { city: city.trim() } : {}),
+        ...(district.trim() ? { billingDistrict: district.trim() } : {}),
+        ...(street.trim() ? { billingStreet: street.trim() } : {}),
+        ...(buildingNumber.trim() ? { billingBuildingNumber: buildingNumber.trim() } : {}),
+        ...(postalCode.trim() ? { billingPostalCode: postalCode.trim() } : {}),
+        ...(additionalNumber.trim() ? { billingAdditionalNumber: additionalNumber.trim() } : {}),
+        ...(notes.trim() ? { notes: notes.trim() } : {}),
       };
       if (partyType === 'company') {
         payload.businessNameEnglish = trimmedEn || trimmedAr;
@@ -132,133 +162,268 @@ export function QuickCreatePartyModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md rounded-2xl p-0 overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
-        <DialogHeader className="px-5 py-4 border-b border-border bg-muted/20">
-          <DialogTitle className="text-base font-bold flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[#027C45]/10 text-[#027C45]">
-              {isCustomer ? <UserPlus size={16} /> : <Building2 size={16} />}
+      <DialogContent
+        className="sm:max-w-2xl max-h-[90vh] rounded-2xl p-0 flex flex-col overflow-hidden"
+        dir={isRtl ? 'rtl' : 'ltr'}
+      >
+        <DialogHeader className="px-6 py-4 border-b border-border bg-muted/20 shrink-0">
+          <DialogTitle className="text-base font-bold flex items-center gap-2.5">
+            <span className="p-2 rounded-xl bg-[#027C45]/10 text-[#027C45]">
+              {isCustomer ? <UserPlus size={18} /> : <Building2 size={18} />}
             </span>
             {isCustomer
-              ? t('Quick Add Customer', 'إضافة عميل سريع')
-              : t('Quick Add Supplier', 'إضافة مورد سريع')}
+              ? t('Add New Customer', 'إضافة عميل جديد')
+              : t('Add New Supplier', 'إضافة مورد جديد')}
           </DialogTitle>
           <DialogDescription className="text-xs">
             {isCustomer
-              ? t('Create a new customer and select them immediately.', 'إنشاء عميل جديد وتحديده فوراً في النموذج.')
-              : t('Create a new supplier and select them immediately.', 'إنشاء مورد جديد وتحديده فوراً في النموذج.')}
+              ? t('Create a complete customer profile and select it immediately in your document.', 'إنشاء ملف عميل كامل وتحديده فوراً في المستند.')
+              : t('Create a complete supplier profile and select it immediately in your document.', 'إنشاء ملف مورد كامل وتحديده فوراً في المستند.')}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
-          {error && (
-            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-600 dark:text-red-400">
-              {error}
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            {error && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-600 dark:text-red-400">
+                {error}
+              </div>
+            )}
+
+            {/* Party Type Toggle */}
+            <div className="flex gap-2 bg-muted p-1 rounded-xl text-xs">
+              <button
+                type="button"
+                onClick={() => setPartyType('company')}
+                className={`flex-1 py-2 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  partyType === 'company' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t('Company / B2B', 'شركة / مؤسسة')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPartyType('individual')}
+                className={`flex-1 py-2 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  partyType === 'individual' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t('Individual / B2C', 'فرد')}
+              </button>
             </div>
-          )}
 
-          <div className="flex gap-2 bg-muted p-1 rounded-lg text-xs">
-            <button
-              type="button"
-              onClick={() => setPartyType('company')}
-              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors ${
-                partyType === 'company' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('Company / B2B', 'شركة / مؤسسة')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPartyType('individual')}
-              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors ${
-                partyType === 'individual' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('Individual / B2C', 'فرد')}
-            </button>
-          </div>
+            {/* Identity & Contact */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Name (English)', 'الاسم بالإنجليزية')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  value={nameEn}
+                  onChange={(e) => setNameEn(e.target.value)}
+                  placeholder={isCustomer ? t('e.g. Al-Noor Trading Co.', 'مثال: شركة النور للتجارة') : t('e.g. Riyadh Supply Co.', 'مثال: شركة الرياض للتوريد')}
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-muted-foreground uppercase">
-              {t('Name (English)', 'الاسم بالإنجليزية')} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              autoFocus
-              value={nameEn}
-              onChange={(e) => setNameEn(e.target.value)}
-              placeholder={isCustomer ? t('e.g. Al-Noor Trading Co.', 'مثال: شركة النور للتجارة') : t('e.g. Riyadh Supply Co.', 'مثال: شركة الرياض للتوريد')}
-              className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-            />
-          </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Name (Arabic)', 'الاسم بالعربية')}
+                </label>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={nameAr}
+                  onChange={(e) => setNameAr(e.target.value)}
+                  placeholder="الاسم بالعربية (اختياري)"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-muted-foreground uppercase">
-              {t('Name (Arabic)', 'الاسم بالعربية')}
-            </label>
-            <input
-              type="text"
-              dir="rtl"
-              value={nameAr}
-              onChange={(e) => setNameAr(e.target.value)}
-              placeholder="الاسم بالعربية (اختياري)"
-              className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-            />
-          </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('VAT / TRN (15 digits)', 'الرقم الضريبي')}
+                </label>
+                <input
+                  type="text"
+                  maxLength={15}
+                  value={vatNumber}
+                  onChange={(e) => setVatNumber(e.target.value.replace(/\D/g, ''))}
+                  placeholder="300000000000003"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('CR Number', 'رقم السجل التجاري')}
+                </label>
+                <input
+                  type="text"
+                  value={crNumber}
+                  onChange={(e) => setCrNumber(e.target.value)}
+                  placeholder="1010XXXXXX"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Primary Phone', 'رقم الجوال')}
+                </label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+966 5X XXX XXXX"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Primary Email', 'البريد الإلكتروني')}
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="accounts@company.sa"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Payment Terms', 'شروط الدفع')}
+                </label>
+                <input
+                  type="text"
+                  value={paymentTerms}
+                  onChange={(e) => setPaymentTerms(e.target.value)}
+                  placeholder={t('e.g. Net 15 / Net 30', 'مثال: صافي 15 يوم')}
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Credit Limit (SAR)', 'الحد الائتماني (ر.س)')}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={creditLimit}
+                  onChange={(e) => setCreditLimit(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+            </div>
+
+            {/* Saudi National Address (ZATCA) */}
+            <div className="pt-3 border-t border-border space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                <MapPin size={14} className="text-[#027C45]" />
+                {t('Saudi National Address (Optional — for ZATCA)', 'العنوان الوطني السعودي (اختياري — لهيئة الزكاة)')}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase">{t('City', 'المدينة')}</label>
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder={t('Riyadh', 'الرياض')}
+                    className="w-full h-9.5 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase">{t('District', 'الحي')}</label>
+                  <input
+                    type="text"
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    placeholder={t('Al Olaya', 'العليا')}
+                    className="w-full h-9.5 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase">{t('Street', 'الشارع')}</label>
+                  <input
+                    type="text"
+                    value={street}
+                    onChange={(e) => setStreet(e.target.value)}
+                    placeholder={t('King Fahd Rd', 'طريق الملك فهد')}
+                    className="w-full h-9.5 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase">{t('Building No', 'رقم المبنى')}</label>
+                  <input
+                    type="text"
+                    maxLength={4}
+                    value={buildingNumber}
+                    onChange={(e) => setBuildingNumber(e.target.value.replace(/\D/g, ''))}
+                    placeholder="1234"
+                    className="w-full h-9.5 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase">{t('Postal Code', 'الرمز البريدي')}</label>
+                  <input
+                    type="text"
+                    maxLength={5}
+                    value={postalCode}
+                    onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="12211"
+                    className="w-full h-9.5 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase">{t('Additional No', 'الرقم الإضافي')}</label>
+                  <input
+                    type="text"
+                    maxLength={4}
+                    value={additionalNumber}
+                    onChange={(e) => setAdditionalNumber(e.target.value.replace(/\D/g, ''))}
+                    placeholder="5678"
+                    className="w-full h-9.5 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Notes */}
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                {t('VAT / TRN (15 digits)', 'الرقم الضريبي')}
+                {t('Internal Notes', 'ملاحظات داخلية')}
               </label>
-              <input
-                type="text"
-                maxLength={15}
-                value={vatNumber}
-                onChange={(e) => setVatNumber(e.target.value.replace(/\D/g, ''))}
-                placeholder="300000000000003"
-                className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                {t('Phone', 'رقم الجوال')}
-              </label>
-              <input
-                type="text"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+966 5X XXX XXXX"
-                className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+              <textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder={t('Optional notes...', 'ملاحظات اختيارية...')}
+                className="w-full px-3 py-2 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-muted-foreground uppercase">
-              {t('Email', 'البريد الإلكتروني')}
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="accounts@company.sa"
-              className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          <div className="px-6 py-4 border-t border-border bg-muted/20 flex items-center justify-end gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="px-4 py-2 rounded-lg text-xs font-semibold border border-input bg-background hover:bg-muted transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-semibold border border-input bg-background hover:bg-muted transition-colors cursor-pointer"
             >
               {t('Cancel', 'إلغاء')}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#027C45] hover:bg-[#026638] text-white inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors"
+              className="px-5 py-2 rounded-xl text-xs font-semibold bg-[#027C45] hover:bg-[#026638] text-white inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
               {isCustomer ? t('Save & Select Customer', 'حفظ وتحديد العميل') : t('Save & Select Supplier', 'حفظ وتحديد المورد')}
@@ -282,7 +447,6 @@ export function QuickCreateCatalogModal({
   open,
   onOpenChange,
   orgId,
-  defaultMode = 'sales',
   onCreated,
 }: QuickCreateCatalogModalProps) {
   const { t, isRtl } = useTranslation();
@@ -299,10 +463,13 @@ export function QuickCreateCatalogModal({
   const [name, setName] = useState('');
   const [nameAr, setNameAr] = useState('');
   const [sku, setSku] = useState('');
+  const [barcode, setBarcode] = useState('');
   const [unitId, setUnitId] = useState('');
   const [salesPrice, setSalesPrice] = useState('');
   const [purchasePrice, setPurchasePrice] = useState('');
   const [taxCategory, setTaxCategory] = useState<'STANDARD' | 'ZERO_RATED' | 'EXEMPT' | 'OUT_OF_SCOPE'>('STANDARD');
+  const [trackInventory, setTrackInventory] = useState(false);
+  const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -312,9 +479,12 @@ export function QuickCreateCatalogModal({
       setName('');
       setNameAr('');
       setSku('');
+      setBarcode('');
       setSalesPrice('');
       setPurchasePrice('');
       setTaxCategory('STANDARD');
+      setTrackInventory(false);
+      setDescription('');
       setError('');
     }
   }, [open]);
@@ -358,13 +528,15 @@ export function QuickCreateCatalogModal({
           name: name.trim(),
           nameAr: nameAr.trim() || undefined,
           sku: sku.trim() || undefined,
+          barcode: barcode.trim() || undefined,
+          description: description.trim() || undefined,
           unitId: chosenUnitId,
           salesPrice: sPrice.toFixed(2),
           purchasePrice: pPrice.toFixed(2),
           taxCategory,
           taxRate,
           status: 'ACTIVE',
-          trackInventory: false,
+          trackInventory: type === 'PRODUCT' ? trackInventory : false,
         }),
       });
 
@@ -390,156 +562,215 @@ export function QuickCreateCatalogModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md rounded-2xl p-0 overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
-        <DialogHeader className="px-5 py-4 border-b border-border bg-muted/20">
-          <DialogTitle className="text-base font-bold flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[#027C45]/10 text-[#027C45]">
-              <Package size={16} />
+      <DialogContent
+        className="sm:max-w-2xl max-h-[90vh] rounded-2xl p-0 flex flex-col overflow-hidden"
+        dir={isRtl ? 'rtl' : 'ltr'}
+      >
+        <DialogHeader className="px-6 py-4 border-b border-border bg-muted/20 shrink-0">
+          <DialogTitle className="text-base font-bold flex items-center gap-2.5">
+            <span className="p-2 rounded-xl bg-[#027C45]/10 text-[#027C45]">
+              <Package size={18} />
             </span>
-            {t('Quick Add Catalog Item', 'إضافة منتج / خدمة سريع')}
+            {t('Add New Catalog Item', 'إضافة منتج / خدمة جديدة')}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            {t('Add a new product or service and fill this line immediately.', 'أضف منتجاً أو خدمة جديدة واملأ هذا البند فوراً.')}
+            {t('Create a complete product or service and fill this line item immediately.', 'إنشاء منتج أو خدمة كاملة وملء هذا البند فوراً.')}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
-          {error && (
-            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-600 dark:text-red-400">
-              {error}
-            </div>
-          )}
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            {error && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-600 dark:text-red-400">
+                {error}
+              </div>
+            )}
 
-          <div className="flex gap-2 bg-muted p-1 rounded-lg text-xs">
-            <button
-              type="button"
-              onClick={() => setType('SERVICE')}
-              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors ${
-                type === 'SERVICE' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('Service', 'خدمة')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setType('PRODUCT')}
-              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors ${
-                type === 'PRODUCT' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('Product', 'منتج')}
-            </button>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-muted-foreground uppercase">
-              {t('Item Name (English)', 'اسم المنتج / الخدمة')} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              autoFocus
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t('e.g. Consulting Service', 'مثال: خدمة استشارية')}
-              className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                {t('Name (Arabic)', 'الاسم بالعربية')}
-              </label>
-              <input
-                type="text"
-                dir="rtl"
-                value={nameAr}
-                onChange={(e) => setNameAr(e.target.value)}
-                placeholder="الاسم بالعربية"
-                className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                {t('SKU / Code (Optional)', 'الرمز / SKU')}
-              </label>
-              <input
-                type="text"
-                value={sku}
-                onChange={(e) => setSku(e.target.value)}
-                placeholder="SKU-001"
-                className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                {defaultMode === 'purchase' ? t('Purchase Price (SAR)', 'سعر الشراء') : t('Sales Price (SAR)', 'سعر البيع')}
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={defaultMode === 'purchase' ? purchasePrice : salesPrice}
-                onChange={(e) =>
-                  defaultMode === 'purchase' ? setPurchasePrice(e.target.value) : setSalesPrice(e.target.value)
-                }
-                placeholder="0.00"
-                className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                {t('VAT Category', 'فئة الضريبة')}
-              </label>
-              <select
-                value={taxCategory}
-                onChange={(e) => setTaxCategory(e.target.value as any)}
-                className="w-full px-2.5 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+            <div className="flex gap-2 bg-muted p-1 rounded-xl text-xs">
+              <button
+                type="button"
+                onClick={() => { setType('SERVICE'); setTrackInventory(false); }}
+                className={`flex-1 py-2 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  type === 'SERVICE' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                }`}
               >
-                <option value="STANDARD">{t('Standard VAT 15%', 'ضريبة 15%')}</option>
-                <option value="ZERO_RATED">{t('Zero-Rated 0%', 'نسبة صفرية 0%')}</option>
-                <option value="EXEMPT">{t('Exempt 0%', 'معفى 0%')}</option>
-                <option value="OUT_OF_SCOPE">{t('Out of Scope', 'خارج النطاق')}</option>
-              </select>
+                {t('Service', 'خدمة')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setType('PRODUCT')}
+                className={`flex-1 py-2 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  type === 'PRODUCT' ? 'bg-[#027C45] text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t('Product', 'منتج')}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Item Name (English)', 'اسم المنتج / الخدمة')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t('e.g. Consulting Service', 'مثال: خدمة استشارية')}
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Name (Arabic)', 'الاسم بالعربية')}
+                </label>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={nameAr}
+                  onChange={(e) => setNameAr(e.target.value)}
+                  placeholder="الاسم بالعربية (اختياري)"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('SKU / Code', 'الرمز / SKU')}
+                </label>
+                <input
+                  type="text"
+                  value={sku}
+                  onChange={(e) => setSku(e.target.value)}
+                  placeholder="SKU-001"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Barcode (Optional)', 'الباركود (اختياري)')}
+                </label>
+                <input
+                  type="text"
+                  value={barcode}
+                  onChange={(e) => setBarcode(e.target.value)}
+                  placeholder="6281000000000"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Sales Price (SAR)', 'سعر البيع (ر.س)')}
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={salesPrice}
+                  onChange={(e) => setSalesPrice(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('Purchase Price (SAR)', 'سعر الشراء (ر.س)')}
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={purchasePrice}
+                  onChange={(e) => setPurchasePrice(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                  {t('VAT Category', 'فئة الضريبة')}
+                </label>
+                <select
+                  value={taxCategory}
+                  onChange={(e) => setTaxCategory(e.target.value as any)}
+                  className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                >
+                  <option value="STANDARD">{t('Standard VAT 15%', 'ضريبة 15%')}</option>
+                  <option value="ZERO_RATED">{t('Zero-Rated 0%', 'نسبة صفرية 0%')}</option>
+                  <option value="EXEMPT">{t('Exempt 0%', 'معفى 0%')}</option>
+                  <option value="OUT_OF_SCOPE">{t('Out of Scope', 'خارج النطاق')}</option>
+                </select>
+              </div>
+
+              {units.length > 0 && (
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                    {t('Unit', 'الوحدة')}
+                  </label>
+                  <select
+                    value={unitId}
+                    onChange={(e) => setUnitId(e.target.value)}
+                    className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+                  >
+                    {units.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {isRtl && u.nameAr ? u.nameAr : u.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {type === 'PRODUCT' && (
+              <label className="flex items-center justify-between p-3 rounded-xl bg-muted/30 border border-border cursor-pointer">
+                <div>
+                  <span className="text-xs font-bold text-foreground block">{t('Track Inventory', 'تتبع المخزون')}</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {t('Automatically deduct/add stock levels on invoices and purchase bills.', 'خصم وإضافة الكميات تلقائياً في المخزون عند الفوترة.')}
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={trackInventory}
+                  onChange={(e) => setTrackInventory(e.target.checked)}
+                  className="h-4 w-4 accent-[#027C45]"
+                />
+              </label>
+            )}
+
+            <div className="space-y-1">
+              <label className="text-[11px] font-bold text-muted-foreground uppercase">
+                {t('Description (Optional)', 'الوصف (اختياري)')}
+              </label>
+              <textarea
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t('Optional item description...', 'وصف اختياري للمنتج أو الخدمة...')}
+                className="w-full px-3 py-2 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+              />
             </div>
           </div>
 
-          {units.length > 0 && (
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                {t('Unit', 'الوحدة')}
-              </label>
-              <select
-                value={unitId}
-                onChange={(e) => setUnitId(e.target.value)}
-                className="w-full px-2.5 py-2 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
-              >
-                {units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {isRtl && u.nameAr ? u.nameAr : u.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          <div className="px-6 py-4 border-t border-border bg-muted/20 flex items-center justify-end gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="px-4 py-2 rounded-lg text-xs font-semibold border border-input bg-background hover:bg-muted transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-semibold border border-input bg-background hover:bg-muted transition-colors cursor-pointer"
             >
               {t('Cancel', 'إلغاء')}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#027C45] hover:bg-[#026638] text-white inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors"
+              className="px-5 py-2 rounded-xl text-xs font-semibold bg-[#027C45] hover:bg-[#026638] text-white inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
               {t('Save & Select Item', 'حفظ وتحديد المنتج')}
