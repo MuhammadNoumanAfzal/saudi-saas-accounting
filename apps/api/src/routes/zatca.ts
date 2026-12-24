@@ -18,6 +18,7 @@ import { writeAuditLog } from "../lib/audit";
 import { buildSignedZatcaInvoice } from "../lib/zatcaSigner";
 import {buildSignedPayloadForInvoice,loadOrganizationContext,sellerFromContext} from '../lib/zatcaInvoicePayload';
 import {baseUrlFor,joinUrl,encryptSecret,decryptSecret,zatcaRequest,encryptionKey} from '../lib/zatcaGateway';
+import { generateZatcaCsr } from '../lib/zatcaCsr';
 import {pool} from '@workspace/db';
 import {getActiveBranchId} from '../lib/branchScope';
 import {isUuid} from '../lib/partyStatement';
@@ -278,17 +279,46 @@ router.post("/organizations/:organizationId/zatca/onboard", async (req, res) => 
       res.status(400).json({ error: "Enter the valid 6-digit OTP generated from the ZATCA Fatoora portal." });
       return;
     }
-    if (!hasCsr()) {
-      res.status(503).json({ error: "ZATCA CSR is not configured. Add ZATCA_CSR_BASE64 before onboarding." });
+    if (!/^3\d{13}3$/.test(vatNumber)) {
+      res.status(400).json({ error: "Enter a valid 15-digit Saudi VAT number (starting and ending with 3)." });
       return;
     }
     encryptionKey();
+
+    let csrBase64 = "";
+    let csrMeta: Record<string, unknown> = {};
+    try {
+      const generated = generateZatcaCsr({
+        envMode,
+        vatNumber,
+        companyName: companyName || "KB Daftar Organization",
+        organizationId,
+      });
+      csrBase64 = generated.csrBase64;
+      csrMeta = {
+        csrSource: "dynamic",
+        commonName: generated.commonName,
+        serialNumber: generated.serialNumber,
+        templateName: generated.templateName,
+        privateKeyEncrypted: encryptSecret(generated.privateKeyPem),
+      };
+    } catch (csrError: any) {
+      if (hasCsr()) {
+        csrBase64 = String(process.env.ZATCA_CSR_BASE64 || "").trim();
+        csrMeta = { csrSource: "env_fallback", csrGenerationError: csrError?.message };
+      } else {
+        res.status(503).json({
+          error: `Could not generate ZATCA CSR: ${csrError?.message || "OpenSSL unavailable"}`,
+        });
+        return;
+      }
+    }
 
     const { endpoint, data } = await zatcaRequest({
       envMode,
       path: complianceCsidPath(),
       headers: { OTP: otpCode },
-      body: { csr: process.env.ZATCA_CSR_BASE64 },
+      body: { csr: csrBase64 },
     });
 
     const credential = await saveCredential({
@@ -299,7 +329,7 @@ router.post("/organizations/:organizationId/zatca/onboard", async (req, res) => 
       companyName,
       data,
       userId: actorId(res),
-      metadata: { endpoint },
+      metadata: { endpoint, ...csrMeta },
     });
 
     await writeAuditLog({
