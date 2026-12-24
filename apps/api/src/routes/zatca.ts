@@ -215,8 +215,15 @@ const zatcaValidationSummary = (details: any) => {
 
 const handleZatcaError = (res: any, error: ZatcaHttpError, fallback: string) => {
   const summary = zatcaValidationSummary(error.details);
+  const detailsObj = error.details && typeof error.details === "object" ? (error.details as any) : null;
+  const gatewayMsg =
+    detailsObj?.message ||
+    detailsObj?.dispositionMessage ||
+    (Array.isArray(detailsObj?.errors) && detailsObj.errors.length > 0
+      ? detailsObj.errors.map((e: any) => e?.message || e?.code || String(e)).join(" · ")
+      : null);
   res.status(error.statusCode || 500).json({
-    error: summary || error.userMessage || fallback,
+    error: summary || gatewayMsg || error.userMessage || fallback,
     code: error.statusCode || 500,
     details: process.env.NODE_ENV === "production" ? undefined : error.details || error.message,
   });
@@ -369,7 +376,11 @@ router.post("/organizations/:organizationId/zatca/production-csid", async (req, 
       envMode,
       path: renewal ? productionRenewalPath() : productionCsidPath(),
       authCredential: complianceCredential,
-      body: { compliance_request_id: complianceRequestId },
+      body: {
+        compliance_request_id: /^\d+$/.test(complianceRequestId)
+          ? Number(complianceRequestId)
+          : complianceRequestId,
+      },
     });
 
     const credential = await saveCredential({
