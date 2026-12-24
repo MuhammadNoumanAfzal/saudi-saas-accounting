@@ -247,15 +247,19 @@ export function InvoiceDetail({ id }: { id: string }) {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) {
-      showAlert.error('PDF download failed', getErrorMessage(error, 'Could not generate the PDF. Please retry.'));
+    } catch {
+      showAlert.toast(
+        t('Opening Print / Save as PDF...', 'جاري فتح نافذة الطباعة / حفظ PDF...'),
+        'info'
+      );
+      window.setTimeout(() => window.print(), 150);
     } finally { setPdfDownloading(false); }
   };
 
   const handleDownloadXml = async () => {
     if (!orgId || !id) return;
     try {
-      const payload = await customFetch<{ signedXml: string }>(`/api/organizations/${orgId}/zatca/invoices/${id}/signed-payload?envMode=sandbox`, {
+      const payload = await customFetch<{ signedXml: string }>(`/api/organizations/${orgId}/zatca/invoices/${id}/signed-payload?envMode=production`, {
         responseType: 'json',
       });
       const invNum = invoice?.invoiceNumber || 'invoice';
