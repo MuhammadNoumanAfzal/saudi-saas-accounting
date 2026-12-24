@@ -84,7 +84,7 @@ subjectAltName = dirName:alt_names
 [ alt_names ]
 SN = ${serialNumber}
 UID = ${vat}
-title = 1100
+title = 1000
 registeredAddress = ${address}
 businessCategory = Commercial
 `;
