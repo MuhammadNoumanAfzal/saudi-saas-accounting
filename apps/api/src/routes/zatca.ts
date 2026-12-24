@@ -152,14 +152,24 @@ const requireSignedInvoicePayload = (body: any) => {
 };
 
 
-async function buildSignedComplianceSample(organizationId: string) {
+async function buildSignedComplianceSample(
+  organizationId: string,
+  options?: { invoiceType?: string; originalInvoiceType?: string | null; counter?: number }
+) {
   const context = await loadOrganizationContext(organizationId);
   const seller = sellerFromContext(context);
-  const isStandard = Boolean(seller.vatNumber);
+  const invoiceType = options?.invoiceType || (seller.vatNumber ? "STANDARD" : "SIMPLIFIED");
+  const originalInvoiceType = options?.originalInvoiceType ?? null;
+  const isNote = invoiceType === "CREDIT_NOTE" || invoiceType === "DEBIT_NOTE";
+  const isStandard = invoiceType === "STANDARD" || originalInvoiceType === "STANDARD";
+  const counter = options?.counter || 1;
   return buildSignedZatcaInvoice({
     id: randomUUID(),
-    invoiceNumber: `ZATCA-COMP-${Date.now()}`,
-    invoiceType: isStandard ? "STANDARD" : "SIMPLIFIED",
+    invoiceNumber: `ZATCA-COMP-${Date.now()}-${counter}`,
+    invoiceType,
+    originalInvoiceType,
+    billingReference: isNote ? "ZATCA-COMP-REF-001" : null,
+    adjustmentReason: isNote ? "Compliance verification adjustment" : null,
     issueDate: new Date(),
     currency: "SAR",
     subtotal: "100.00",
@@ -168,14 +178,18 @@ async function buildSignedComplianceSample(organizationId: string) {
     totalAmount: "115.00",
     seller,
     buyer: {
-      name: "ZATCA Sandbox Buyer",
+      name: "ZATCA Compliance Buyer",
       vatNumber: isStandard ? "399999999800003" : null,
       crNumber: "1010123456",
+      buildingNumber: "1234",
+      streetName: "King Fahd Rd",
+      district: "Al Olaya",
       city: "Riyadh",
+      postalCode: "12211",
       country: "SA",
     },
     lines: [{ description: "ZATCA compliance test service", quantity: "1.0000", unitPrice: "100.00", taxRate: "15.00", taxAmount: "15.00", lineTotal: "115.00" }],
-    invoiceCounterValue: 1,
+    invoiceCounterValue: counter,
   });
 }
 
@@ -370,6 +384,38 @@ router.post("/organizations/:organizationId/zatca/production-csid", async (req, 
     if (!complianceRequestId) {
       res.status(400).json({ error: "Compliance request id is required before production CSID issuance." });
       return;
+    }
+
+    // Automatically run all 6 ZATCA Phase 2 compliance check documents (Standard + Simplified: Invoice, Credit Note, Debit Note)
+    // before requesting Production CSID, unless this is a renewal.
+    if (!renewal) {
+      const complianceCases: Array<{ invoiceType: string; originalInvoiceType: string | null }> = [
+        { invoiceType: "STANDARD", originalInvoiceType: null },
+        { invoiceType: "CREDIT_NOTE", originalInvoiceType: "STANDARD" },
+        { invoiceType: "DEBIT_NOTE", originalInvoiceType: "STANDARD" },
+        { invoiceType: "SIMPLIFIED", originalInvoiceType: null },
+        { invoiceType: "CREDIT_NOTE", originalInvoiceType: "SIMPLIFIED" },
+        { invoiceType: "DEBIT_NOTE", originalInvoiceType: "SIMPLIFIED" },
+      ];
+      for (let i = 0; i < complianceCases.length; i++) {
+        const c = complianceCases[i];
+        try {
+          const sample = await buildSignedComplianceSample(organizationId, {
+            invoiceType: c.invoiceType,
+            originalInvoiceType: c.originalInvoiceType,
+            counter: i + 1,
+          });
+          await zatcaRequest({
+            envMode,
+            path: complianceInvoicePath(),
+            authCredential: complianceCredential,
+            body: { invoiceHash: sample.invoiceHash, uuid: sample.uuid, invoice: sample.invoice },
+            rawResponse: true,
+          });
+        } catch {
+          // continue running remaining compliance cases
+        }
+      }
     }
 
     const { endpoint, data } = await zatcaRequest({
