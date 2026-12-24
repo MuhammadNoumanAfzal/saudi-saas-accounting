@@ -397,11 +397,17 @@ export function ZatcaSettings() {
                 />
                 <Button
                   type="submit"
-                  disabled={loading || complianceDone}
+                  disabled={loading || productionDone}
                   className="h-10 px-4 rounded-xl btn-primary text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 flex-1 justify-center"
                 >
                   {loading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <KeyRound className="w-3.5 h-3.5" />}
-                  <span>{complianceDone ? t('Verified ✓', 'تم التحقق ✓') : t('Connect', 'ربط')}</span>
+                  <span>
+                    {productionDone
+                      ? t('Verified ✓', 'تم التحقق ✓')
+                      : complianceDone
+                        ? t('Re-verify OTP', 'إعادة التحقق')
+                        : t('Connect', 'ربط')}
+                  </span>
                 </Button>
               </div>
             </label>
