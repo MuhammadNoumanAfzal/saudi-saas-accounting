@@ -615,7 +615,10 @@ export function InvoiceDetail({ id }: { id: string }) {
                   <div className="p-2 bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center shrink-0">
                     <QRCodeSVG value={invoice.zatcaQrCode} size={90} level="M" />
                     <span className="text-[9px] font-bold font-mono text-slate-600 mt-1 flex items-center gap-0.5">
-                      <ShieldCheck size={11} className="text-emerald-600" /> ZATCA Phase 2
+                      <ShieldCheck size={11} className="text-emerald-600" />
+                      {(invoice as any).zatcaStatus === 'CLEARED' || (invoice as any).zatcaStatus === 'REPORTED'
+                        ? t('ZATCA Cleared ✓', 'معتمدة من الزكاة ✓')
+                        : t('ZATCA QR (Ready to Submit)', 'جاهزة للإرسال للزكاة')}
                     </span>
                   </div>
                 )

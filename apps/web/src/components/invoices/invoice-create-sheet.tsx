@@ -25,7 +25,7 @@ import { Plus, Trash2, Receipt, Calculator, User, Calendar, Tag, Percent, Shield
 import { showAlert } from '@/lib/alerts';
 import type { InvoiceInput, InvoiceItemInput } from '@workspace/api-client-react';
 import { InvoiceTaxSummary } from './invoice-tax-summary';
-import { QuickCreatePartyModal, QuickCreateCatalogModal } from '@/components/shared/quick-create-modals';
+import { QuickCreatePartyModal, QuickCreateCatalogModal, QuickBankDetailsModal } from '@/components/shared/quick-create-modals';
 
 export interface InvoiceCreateSheetProps {
   open: boolean;
@@ -72,6 +72,7 @@ export function InvoiceCreateSheet({
 
   const [quickCustomerOpen, setQuickCustomerOpen] = useState(false);
   const [quickCatalogRowIdx, setQuickCatalogRowIdx] = useState<number | null>(null);
+  const [quickBankOpen, setQuickBankOpen] = useState(false);
 
   const [invoiceType, setInvoiceType] = useState<'STANDARD' | 'SIMPLIFIED' | 'CREDIT_NOTE' | 'DEBIT_NOTE'>('STANDARD');
   const [customerId, setCustomerId] = useState('');
@@ -661,39 +662,58 @@ export function InvoiceCreateSheet({
           </div>
 
           {/* Bank / IBAN Display Toggle */}
-          <div className="p-3.5 rounded-xl bg-muted/30 border border-border/80 flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <p className="text-xs font-bold text-foreground">
-                {t('Show Bank / IBAN Details on Invoice', 'إظهار تفاصيل الحساب البنكي / الآيبان على الفاتورة')}
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                {(session?.organizations?.find((o: any) => o.organization.id === orgId)?.organization as any)?.bankIban
-                  ? t(
-                      'Displays your company bank name, beneficiary, and IBAN on the invoice and PDF.',
-                      'يعرض اسم البنك والمستفيد ورقم الآيبان على الفاتورة وملف PDF.'
-                    )
-                  : t(
-                      'Configure your default IBAN in Settings → Organization Profile → Financial & Tax Setup.',
-                      'قم بإعداد رقم الآيبان الافتراضي من الإعدادات ← ملف المنشأة ← الإعدادات المالية والضريبية.'
-                    )}
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={showBankDetails}
-              onClick={() => setShowBankDetails((v) => !v)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                showBankDetails ? 'bg-[#027C45]' : 'bg-muted-foreground/30'
-              }`}
-            >
-              <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
-                  showBankDetails ? (isRtl ? '-translate-x-5' : 'translate-x-5') : 'translate-x-0'
-                }`}
-              />
-            </button>
-          </div>
+          {(() => {
+            const activeOrg: any = session?.organizations?.find((o: any) => o.organization.id === orgId)?.organization;
+            const hasBank = Boolean(activeOrg?.bankName || activeOrg?.bankIban);
+            return (
+              <div className="p-3.5 rounded-xl bg-muted/30 border border-border/80 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5 flex-1 min-w-[200px]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-xs font-bold text-foreground">
+                      {t('Show Bank / IBAN Details on Invoice', 'إظهار تفاصيل الحساب البنكي / الآيبان على الفاتورة')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setQuickBankOpen(true)}
+                      className="text-[11px] font-semibold text-[#027C45] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <Plus size={11} />
+                      {hasBank ? t('Edit Bank Details', 'تعديل بيانات البنك') : t('Add Bank Details', 'إضافة بيانات البنك')}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    {hasBank
+                      ? `${activeOrg.bankName || ''}${activeOrg.bankIban ? ` · ${activeOrg.bankIban}` : ''}`
+                      : t(
+                          'Click "Add Bank Details" to enter your Bank Name & IBAN right here.',
+                          'اضغط "إضافة بيانات البنك" لإدخال اسم البنك ورقم الآيبان هنا مباشرة.'
+                        )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showBankDetails}
+                  onClick={() => {
+                    if (!showBankDetails && !hasBank) {
+                      setQuickBankOpen(true);
+                      return;
+                    }
+                    setShowBankDetails((v) => !v);
+                  }}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                    showBankDetails ? 'bg-[#027C45]' : 'bg-muted-foreground/30'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
+                      showBankDetails ? (isRtl ? '-translate-x-5' : 'translate-x-5') : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+            );
+          })()}
 
           {/* Terms & Notes Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -780,6 +800,13 @@ export function InvoiceCreateSheet({
           applyCatalogItemToRow(quickCatalogRowIdx, created);
         }
       }}
+    />
+    <QuickBankDetailsModal
+      open={quickBankOpen}
+      onOpenChange={setQuickBankOpen}
+      orgId={orgId}
+      initial={session?.organizations?.find((o: any) => o.organization.id === orgId)?.organization as any}
+      onSaved={() => setShowBankDetails(true)}
     />
     </>
   );

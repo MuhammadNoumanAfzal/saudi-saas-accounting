@@ -18,7 +18,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Building2, Loader2, MapPin, Package, Plus, UserPlus } from 'lucide-react';
+import { Building2, Landmark, Loader2, MapPin, Package, Plus, UserPlus } from 'lucide-react';
 
 function formatDetailedError(err: any, fallback: string): string {
   const base = getErrorMessage(err, fallback);
@@ -794,6 +794,181 @@ export function QuickCreateCatalogModal({
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
               {t('Save & Select Item', 'حفظ وتحديد المنتج')}
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export interface QuickBankDetailsModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  orgId: string;
+  initial?: {
+    bankName?: string | null;
+    bankAccountName?: string | null;
+    bankIban?: string | null;
+    bankSwift?: string | null;
+    legalNameEnglish?: string | null;
+  };
+  onSaved: () => void;
+}
+
+export function QuickBankDetailsModal({
+  open,
+  onOpenChange,
+  orgId,
+  initial,
+  onSaved,
+}: QuickBankDetailsModalProps) {
+  const { t, isRtl } = useTranslation();
+  const [bankName, setBankName] = useState('');
+  const [bankAccountName, setBankAccountName] = useState('');
+  const [bankIban, setBankIban] = useState('');
+  const [bankSwift, setBankSwift] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setBankName(initial?.bankName || '');
+      setBankAccountName(initial?.bankAccountName || initial?.legalNameEnglish || '');
+      setBankIban(initial?.bankIban || '');
+      setBankSwift(initial?.bankSwift || '');
+      setError('');
+    }
+  }, [open, initial]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!bankName.trim() && !bankIban.trim()) {
+      setError(t('Please enter at least Bank Name or IBAN.', 'يرجى إدخال اسم البنك أو رقم الآيبان على الأقل.'));
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await customFetch(`/api/organizations/${orgId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bankName: bankName.trim() || null,
+          bankAccountName: bankAccountName.trim() || null,
+          bankIban: bankIban.trim() || null,
+          bankSwift: bankSwift.trim() || null,
+        }),
+      });
+      await queryClient.invalidateQueries({
+        predicate: (q) => {
+          const k = JSON.stringify(q.queryKey || []);
+          return k.includes('session') || k.includes('organizations') || k.includes('invoices');
+        },
+      });
+      showAlert.toast(t('Bank / IBAN details saved!', 'تم حفظ تفاصيل الحساب البنكي!'), 'success');
+      onSaved();
+      onOpenChange(false);
+    } catch (err: any) {
+      const msg = formatDetailedError(err, t('Could not save bank details.', 'تعذر حفظ تفاصيل البنك.'));
+      setError(msg);
+      showAlert.toast(msg, 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg rounded-2xl p-0 overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
+        <DialogHeader className="px-6 py-4 border-b border-border bg-muted/20">
+          <DialogTitle className="text-base font-bold flex items-center gap-2.5">
+            <span className="p-2 rounded-xl bg-[#027C45]/10 text-[#027C45]">
+              <Landmark size={18} />
+            </span>
+            {t('Company Bank / IBAN Details', 'تفاصيل الحساب البنكي / الآيبان للمنشأة')}
+          </DialogTitle>
+          <DialogDescription className="text-xs">
+            {t('Saved to your organization profile and displayed on invoices when enabled.', 'تُحفظ في ملف المنشأة وتظهر على الفواتير عند تفعيل الخيار.')}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && (
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-600 dark:text-red-400">
+              {error}
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-muted-foreground uppercase">
+              {t('Bank Name', 'اسم البنك')}
+            </label>
+            <input
+              type="text"
+              autoFocus
+              value={bankName}
+              onChange={(e) => setBankName(e.target.value)}
+              placeholder={t('e.g. Al Rajhi Bank / SNB', 'مثال: مصرف الراجحي / البنك الأهلي')}
+              className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-muted-foreground uppercase">
+              {t('Beneficiary / Account Holder Name', 'اسم المستفيد / صاحب الحساب')}
+            </label>
+            <input
+              type="text"
+              value={bankAccountName}
+              onChange={(e) => setBankAccountName(e.target.value)}
+              placeholder={initial?.legalNameEnglish || t('Company Legal Name', 'الاسم القانوني للمنشأة')}
+              className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-muted-foreground uppercase">
+              {t('IBAN Number', 'رقم الآيبان (IBAN)')}
+            </label>
+            <input
+              type="text"
+              value={bankIban}
+              onChange={(e) => setBankIban(e.target.value)}
+              placeholder="SA00 0000 0000 0000 0000 0000"
+              className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-muted-foreground uppercase">
+              {t('SWIFT / BIC Code (Optional)', 'رمز السويفت (اختياري)')}
+            </label>
+            <input
+              type="text"
+              value={bankSwift}
+              onChange={(e) => setBankSwift(e.target.value)}
+              placeholder="RJHISARI"
+              className="w-full h-10 px-3 bg-background border border-input rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#027C45]/25"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="px-4 py-2 rounded-xl text-xs font-semibold border border-input bg-background hover:bg-muted transition-colors cursor-pointer"
+            >
+              {t('Cancel', 'إلغاء')}
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2 rounded-xl text-xs font-semibold bg-[#027C45] hover:bg-[#026638] text-white inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
+            >
+              {saving ? <Loader2 size={14} className="animate-spin" /> : <Landmark size={14} />}
+              {t('Save Bank Details', 'حفظ تفاصيل البنك')}
             </button>
           </div>
         </form>
