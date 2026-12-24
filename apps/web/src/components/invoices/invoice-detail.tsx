@@ -248,11 +248,7 @@ export function InvoiceDetail({ id }: { id: string }) {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      showAlert.toast(
-        t('Opening Print / Save as PDF...', 'جاري فتح نافذة الطباعة / حفظ PDF...'),
-        'info'
-      );
-      window.setTimeout(() => window.print(), 150);
+      window.print();
     } finally { setPdfDownloading(false); }
   };
 
