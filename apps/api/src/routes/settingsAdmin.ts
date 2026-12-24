@@ -157,6 +157,9 @@ router.post("/organizations/:organizationId/members", requireModule("users"), as
   const displayName = String(req.body.displayName || "").trim();
   const role = roles.includes(req.body.role) ? req.body.role as Role : "viewer";
   const branchId = req.body.branchId || null;
+  const allowedModules = Array.isArray(req.body.allowedModules)
+    ? req.body.allowedModules.filter((m: unknown): m is string => typeof m === "string" && m.trim().length > 0)
+    : null;
   if (!email || !/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: "Valid email is required" });
   if (branchId) {
     const [branch] = await db.select({ id: organizationBranchesTable.id }).from(organizationBranchesTable).where(and(eq(organizationBranchesTable.organizationId, req.params.organizationId), eq(organizationBranchesTable.id, branchId))).limit(1);
@@ -170,10 +173,24 @@ router.post("/organizations/:organizationId/members", requireModule("users"), as
       .where(and(eq(organizationMembershipsTable.organizationId, req.params.organizationId), eq(organizationMembershipsTable.userId, targetUser.id)))
       .limit(1);
     if (existingMember) return res.status(409).json({ error: "User is already a member of this organization" });
+    if (actor.membership.role === "owner") {
+      const [member] = await db
+        .insert(organizationMembershipsTable)
+        .values({ organizationId: req.params.organizationId, userId: targetUser.id, role, branchId, allowedModules, status: "ACTIVE" })
+        .returning();
+      await audit(req.params.organizationId, actor.user.id, "member.created", "organization_membership", member.id, null, member);
+      return res.status(201).json(serializeMember({ ...member, displayName: targetUser.displayName, email: targetUser.email }));
+    }
   }
-  const [invite] = await db.insert(organizationInvitationsTable).values({ organizationId: req.params.organizationId, email, displayName: displayName || null, role, branchId, status: "PENDING", invitedByUserId: actor.user.id }).onConflictDoUpdate({ target: [organizationInvitationsTable.organizationId, organizationInvitationsTable.email], set: { displayName: displayName || null, role, branchId, status: "PENDING", invitedByUserId: actor.user.id, updatedAt: new Date() } }).returning();
+  const initialInviteStatus = actor.membership.role === "owner" ? "APPROVED" : "PENDING";
+  const [invite] = await db.insert(organizationInvitationsTable).values({ organizationId: req.params.organizationId, email, displayName: displayName || null, role, branchId, status: initialInviteStatus, invitedByUserId: actor.user.id }).onConflictDoUpdate({ target: [organizationInvitationsTable.organizationId, organizationInvitationsTable.email], set: { displayName: displayName || null, role, branchId, status: initialInviteStatus, invitedByUserId: actor.user.id, updatedAt: new Date() } }).returning();
   await audit(req.params.organizationId, actor.user.id, "invitation.created", "organization_invitation", invite.id, null, invite);
-  res.status(202).json({ ...serializeInvite(invite), message: "Invitation saved. The organization owner can approve it when ready." });
+  res.status(201).json({
+    ...serializeInvite(invite),
+    message: initialInviteStatus === "APPROVED"
+      ? "User approved! They will automatically get access when they sign up with this email."
+      : "Invitation saved. The organization owner can approve it when ready.",
+  });
 });
 
 router.patch("/organizations/:organizationId/members/:memberId", requireModule("users"), async (req, res) => {
@@ -192,6 +209,11 @@ router.patch("/organizations/:organizationId/members/:memberId", requireModule("
     const updates: any = {};
     if (role) updates.role = role;
     if (branchId !== undefined) updates.branchId = branchId;
+    if (req.body.allowedModules !== undefined) {
+      updates.allowedModules = Array.isArray(req.body.allowedModules)
+        ? req.body.allowedModules.filter((m: unknown): m is string => typeof m === "string" && m.trim().length > 0)
+        : null;
+    }
     if (status) updates.status = status;
     const [updated] = await db.update(organizationMembershipsTable).set(updates).where(eq(organizationMembershipsTable.id, existing.id)).returning();
     if (req.body.displayName) await db.update(usersTable).set({ displayName: String(req.body.displayName).trim() }).where(eq(usersTable.id, existing.userId));
