@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation, Button } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/form-errors';
 import { showAlert } from '@/lib/alerts';
+import { PendingFilesPicker, uploadPendingFiles } from '@/components/shared/document-attachments';
 import { 
   useGetCurrentSession, 
   useGetSuppliers,
@@ -68,6 +69,7 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
   const [expenseDate, setExpenseDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [referenceNumber, setReferenceNumber] = useState('');
   const [notes, setNotes] = useState('');
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -195,6 +197,11 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
+        const savedId = expenseId || initialExpense?.id;
+        if (savedId && pendingFiles.length > 0) {
+          await uploadPendingFiles(orgId, 'EXPENSE', savedId, pendingFiles);
+          setPendingFiles([]);
+        }
         showAlert.toast(
           isRtl ? 'تم تحديث المصروف بنجاح!' : 'Expense Updated Successfully!',
           'success'
@@ -204,7 +211,11 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
         const key = expenseAttempt?.payload === fingerprint ? expenseAttempt.key : crypto.randomUUID();
         setExpenseAttempt({ payload: fingerprint, key });
         const requestPayload = { ...payload, idempotencyKey: key };
-        await createMutation.mutateAsync({ organizationId: orgId, data: requestPayload });
+        const created: any = await createMutation.mutateAsync({ organizationId: orgId, data: requestPayload });
+        if (created?.id && pendingFiles.length > 0) {
+          await uploadPendingFiles(orgId, 'EXPENSE', created.id, pendingFiles);
+          setPendingFiles([]);
+        }
         setExpenseAttempt(null);
         showAlert.toast(
           isRtl ? 'تم تسجيل المصروف بنجاح!' : 'Expense Recorded Successfully!',
@@ -507,6 +518,9 @@ export function ExpenseCreateSheet({ open, onOpenChange, onSuccess, expenseId, i
                 </div>
               </div>
             </div>
+
+            {/* Section 4: Supporting Documents / Receipts */}
+            <PendingFilesPicker files={pendingFiles} onChange={setPendingFiles} />
           </form>
         </div>
 

@@ -25,6 +25,7 @@ import {
   SheetDescription,
 } from '@/components/ui/sheet';
 import { QuickCreatePartyModal, QuickCreateCatalogModal } from '@/components/shared/quick-create-modals';
+import { PendingFilesPicker, uploadPendingFiles } from '@/components/shared/document-attachments';
 
 interface BillCreateSheetProps {
   open: boolean;
@@ -66,6 +67,7 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
 
   const [quickSupplierOpen, setQuickSupplierOpen] = useState(false);
   const [quickCatalogRowIdx, setQuickCatalogRowIdx] = useState<number | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
   const { data: accountsData } = useQuery<any>({
     queryKey: ['accounting-accounts', orgId],
@@ -252,10 +254,17 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
         }))
       };
 
+      let savedId = billId;
       if (billId) {
         await updateMutation.mutateAsync({ organizationId: orgId, billId, data: payload });
       } else {
-        await createMutation.mutateAsync({ organizationId: orgId, data: payload });
+        const created: any = await createMutation.mutateAsync({ organizationId: orgId, data: payload });
+        savedId = created?.id;
+      }
+
+      if (savedId && pendingFiles.length > 0) {
+        await uploadPendingFiles(orgId, 'BILL', savedId, pendingFiles);
+        setPendingFiles([]);
       }
 
       showAlert.toast(
@@ -562,6 +571,9 @@ export function BillCreateSheet({ open, onOpenChange, onSuccess, billId, initial
               <span className="text-indigo-600 dark:text-indigo-400">{grandTotal.toFixed(2)} SAR</span>
             </div>
           </div>
+
+          {/* Supporting Documents / Receipts */}
+          <PendingFilesPicker files={pendingFiles} onChange={setPendingFiles} />
 
           {/* Footer Submit Actions */}
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">

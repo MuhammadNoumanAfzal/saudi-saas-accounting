@@ -9,6 +9,7 @@ import {
 } from '@workspace/api-client-react';
 import { X, Plus, Trash2, FileSpreadsheet, Calculator, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
 import { showAlert } from '@/lib/alerts';
+import { PendingFilesPicker, uploadPendingFiles } from '@/components/shared/document-attachments';
 import {journalBalance,openingBalanceWarnings} from '@workspace/platform-core';
 import {JournalPartyPicker} from './journal-party-picker';
 import {useJournalPeriod} from '@/hooks/use-journal-period';
@@ -59,6 +60,7 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
   const [errorMsg, setErrorMsg] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const period=useJournalPeriod(orgId,branch,entryDate,entryDate,open);
   const [confirmedWarning,setConfirmedWarning]=useState('');
   const [openingEntry,setOpeningEntry]=useState(false);
@@ -181,6 +183,11 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
           }))
         }
       });
+
+      if (result?.id && pendingFiles.length > 0) {
+        await uploadPendingFiles(orgId, 'JOURNAL', result.id, pendingFiles);
+        setPendingFiles([]);
+      }
 
       if(result.status==='POSTED')showAlert.toast(
         isRtl ? 'تم ترحيل القيد المحاسبي بنجاح!' : 'Journal Voucher Posted Successfully!',
@@ -411,6 +418,9 @@ export function JournalEntryCreateSheet({ open, onOpenChange, onSuccess }: Journ
               </div>
             </div>
           </div>
+
+          {/* Supporting Documents / Evidence */}
+          <PendingFilesPicker files={pendingFiles} onChange={setPendingFiles} />
 
           {/* Footer Submit Actions */}
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">

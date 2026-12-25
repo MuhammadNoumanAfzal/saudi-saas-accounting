@@ -5,7 +5,8 @@ import { useTranslation } from '@/lib/utils';
 import { showAlert } from '@/lib/alerts';
 import { getErrorMessage } from '@/lib/form-errors';
 import { Button } from '@/components/ui/button';
-import { Paperclip, Upload, FileText, Image as ImageIcon, ExternalLink, Trash2, Loader2 } from 'lucide-react';
+import { Paperclip, Upload, FileText, Image as ImageIcon, ExternalLink, Trash2, Loader2, X } from 'lucide-react';
+import { queryClient } from '@/lib/queryClient';
 
 interface DocumentAttachmentsProps {
   orgId: string;
@@ -185,5 +186,147 @@ export function DocumentAttachments({ orgId, entityType, entityId }: DocumentAtt
         </div>
       )}
     </section>
+  );
+}
+
+const ALLOWED_ATTACHMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+
+export async function uploadPendingFiles(
+  orgId: string,
+  entityType: 'BILL' | 'EXPENSE' | 'JOURNAL',
+  entityId: string,
+  files: File[]
+): Promise<number> {
+  if (!orgId || !entityId || !files.length) return 0;
+  let uploaded = 0;
+  for (const file of files) {
+    try {
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read file'));
+        reader.readAsDataURL(file);
+      });
+      await customFetch(`/api/organizations/${orgId}/attachments/${entityType}/${entityId}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          fileName: file.name,
+          mimeType: file.type,
+          dataBase64,
+        }),
+      });
+      uploaded += 1;
+    } catch {
+      // continue uploading remaining files
+    }
+  }
+  await queryClient.invalidateQueries({ queryKey: ['document-attachments', orgId, entityType, entityId] });
+  return uploaded;
+}
+
+export function PendingFilesPicker({
+  files,
+  onChange,
+}: {
+  files: File[];
+  onChange: (next: File[]) => void;
+}) {
+  const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!picked.length) return;
+    const valid: File[] = [];
+    for (const file of picked) {
+      if (!ALLOWED_ATTACHMENT_TYPES.includes(file.type)) {
+        showAlert.toast(
+          t(`Skipped "${file.name}": only PDF, PNG, JPG, WebP allowed.`, `تم تخطي "${file.name}": يُسمح فقط بملفات PDF والصور.`),
+          'warning'
+        );
+        continue;
+      }
+      if (file.size > MAX_ATTACHMENT_BYTES) {
+        showAlert.toast(
+          t(`Skipped "${file.name}": max size is 5 MB.`, `تم تخطي "${file.name}": الحد الأقصى 5 ميجابايت.`),
+          'warning'
+        );
+        continue;
+      }
+      valid.push(file);
+    }
+    if (valid.length) onChange([...files, ...valid]);
+  };
+
+  return (
+    <div className="rounded-xl border border-dashed border-border bg-muted/20 p-3.5 space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="h-7 w-7 rounded-lg bg-[#027C45]/10 text-[#027C45] flex items-center justify-center shrink-0">
+            <Paperclip className="w-3.5 h-3.5" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-foreground">
+              {t('Supporting Documents / Receipts (Optional)', 'المستندات والإيصالات المرفقة (اختياري)')}
+            </p>
+            <p className="text-[10px] text-muted-foreground">
+              {t('Attach PDF, PNG, JPG, or WebP (max 5 MB each)', 'إرفاق PDF أو صور حتى 5 ميجابايت لكل ملف')}
+            </p>
+          </div>
+        </div>
+        <div>
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            accept="application/pdf,image/png,image/jpeg,image/webp"
+            onChange={handleSelect}
+            className="hidden"
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => inputRef.current?.click()}
+            className="h-8 rounded-lg text-xs gap-1.5 border-[#027C45]/40 text-[#027C45] hover:bg-[#027C45]/10 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            {t('Attach Files', 'إرفاق ملفات')}
+          </Button>
+        </div>
+      </div>
+
+      {files.length > 0 && (
+        <div className="flex flex-wrap gap-2 pt-1">
+          {files.map((file, idx) => {
+            const isPdf = file.type === 'application/pdf';
+            return (
+              <div
+                key={`${file.name}-${idx}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs max-w-full"
+              >
+                {isPdf ? (
+                  <FileText className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                ) : (
+                  <ImageIcon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                )}
+                <span className="truncate max-w-[160px] font-medium text-foreground">{file.name}</span>
+                <span className="text-[10px] text-muted-foreground shrink-0">({formatSize(file.size)})</span>
+                <button
+                  type="button"
+                  onClick={() => onChange(files.filter((_, i) => i !== idx))}
+                  className="text-muted-foreground hover:text-rose-600 cursor-pointer"
+                  aria-label="Remove file"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
