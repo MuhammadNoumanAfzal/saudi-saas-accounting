@@ -9,7 +9,7 @@ const router: IRouter = Router();
 router.use(requireAuthentication);
 
 const UPLOAD_ROOT = path.resolve(process.cwd(), "uploads", "attachments");
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_BYTES = 50 * 1024 * 1024; // 50 MB
 const ALLOWED_MIMES: Record<string, string> = {
   "application/pdf": ".pdf",
   "image/png": ".png",

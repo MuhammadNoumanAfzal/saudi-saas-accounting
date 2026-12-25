@@ -19,7 +19,7 @@ import {
 validateRuntimeEnv();
 
 const isProduction = process.env.NODE_ENV === "production";
-const bodyLimit = process.env.REQUEST_BODY_LIMIT ?? "12mb";
+const bodyLimit = process.env.REQUEST_BODY_LIMIT ?? "75mb";
 const apiRateLimit = rateLimit({
   windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS ?? 60_000),
   max: Number(process.env.RATE_LIMIT_MAX ?? 300),

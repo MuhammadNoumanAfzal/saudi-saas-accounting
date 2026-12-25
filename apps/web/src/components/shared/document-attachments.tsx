@@ -44,10 +44,10 @@ export function DocumentAttachments({ orgId, entityType, entityId }: DocumentAtt
       );
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > 50 * 1024 * 1024) {
       showAlert.error(
         t('File Too Large', 'الملف كبير جداً'),
-        t('Maximum allowed size is 5 MB.', 'الحد الأقصى لحجم الملف هو 5 ميجابايت.')
+        t('Maximum allowed size is 50 MB.', 'الحد الأقصى لحجم الملف هو 50 ميجابايت.')
       );
       return;
     }
@@ -109,7 +109,7 @@ export function DocumentAttachments({ orgId, entityType, entityId }: DocumentAtt
               {t('Supporting Documents / Receipts', 'المستندات والإيصالات المرفقة')}
             </h3>
             <p className="text-[11px] text-muted-foreground">
-              {t('PDF, PNG, JPG, or WebP up to 5 MB', 'ملفات PDF أو صور حتى 5 ميجابايت')}
+              {t('PDF, PNG, JPG, or WebP supporting files', 'ملفات PDF أو صور PNG/JPG/WebP')}
             </p>
           </div>
         </div>
@@ -190,7 +190,7 @@ export function DocumentAttachments({ orgId, entityType, entityId }: DocumentAtt
 }
 
 const ALLOWED_ATTACHMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
-const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024;
 
 export async function uploadPendingFiles(
   orgId: string,
@@ -250,7 +250,7 @@ export function PendingFilesPicker({
       }
       if (file.size > MAX_ATTACHMENT_BYTES) {
         showAlert.toast(
-          t(`Skipped "${file.name}": max size is 5 MB.`, `تم تخطي "${file.name}": الحد الأقصى 5 ميجابايت.`),
+          t(`Skipped "${file.name}": max size is 50 MB.`, `تم تخطي "${file.name}": الحد الأقصى 50 ميجابايت.`),
           'warning'
         );
         continue;
@@ -272,7 +272,7 @@ export function PendingFilesPicker({
               {t('Supporting Documents / Receipts (Optional)', 'المستندات والإيصالات المرفقة (اختياري)')}
             </p>
             <p className="text-[10px] text-muted-foreground">
-              {t('Attach PDF, PNG, JPG, or WebP (max 5 MB each)', 'إرفاق PDF أو صور حتى 5 ميجابايت لكل ملف')}
+              {t('Attach PDF, PNG, JPG, or WebP receipts', 'إرفاق ملفات PDF أو صور PNG/JPG/WebP')}
             </p>
           </div>
         </div>
