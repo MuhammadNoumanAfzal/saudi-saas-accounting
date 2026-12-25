@@ -124,7 +124,7 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
     res.status(409).json({error:(err as Error).message,code:(err as {code:string}).code});return;
   }
   if ((err as {type?: string; status?: number})?.type === 'entity.too.large' || (err as {status?: number})?.status === 413) {
-    res.status(413).json({ error: 'File is too large. Maximum allowed size is 5 MB.' });
+    res.status(413).json({ error: 'File is too large. Maximum allowed size is 50 MB.' });
     return;
   }
   logger.error({ err, path: req.path }, "Unhandled API error");

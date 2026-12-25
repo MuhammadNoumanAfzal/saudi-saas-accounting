@@ -109,7 +109,7 @@ router.post("/organizations/:organizationId/attachments/:entityType/:entityId", 
     const cleanB64 = dataBase64.replace(/^data:[^;]+;base64,/, "");
     const buf = Buffer.from(cleanB64, "base64");
     if (buf.length === 0 || buf.length > MAX_BYTES) {
-      return res.status(400).json({ error: "File size must be between 1 byte and 5 MB." });
+      return res.status(400).json({ error: "File size must be between 1 byte and 50 MB." });
     }
 
     const orgDir = path.join(UPLOAD_ROOT, orgId);
