@@ -217,8 +217,11 @@ export async function uploadPendingFiles(
         }),
       });
       uploaded += 1;
-    } catch {
-      // continue uploading remaining files
+    } catch (err) {
+      showAlert.toast(
+        `Failed to attach "${file.name}": ${getErrorMessage(err)}`,
+        'error'
+      );
     }
   }
   await queryClient.invalidateQueries({ queryKey: ['document-attachments', orgId, entityType, entityId] });
