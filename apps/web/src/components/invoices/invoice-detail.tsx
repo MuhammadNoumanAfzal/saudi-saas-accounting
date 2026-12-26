@@ -118,13 +118,13 @@ export function InvoiceDetail({ id }: { id: string }) {
     const isCancelled = newStatus === 'CANCELLED';
 
     const confirmTitle = newStatus === 'ISSUED'
-      ? t('Issue & Submit to ZATCA?', 'إصدار وإرسال إلى الزكاة؟')
+      ? t('Issue & Submit Invoice to ZATCA?', 'إصدار وإرسال الفاتورة إلى هيئة الزكاة؟')
       : isPaid
       ? t('Record Payment?', 'هل تريد تسجيل السداد؟')
       : t('Cancel Invoice?', 'هل تريد إلغاء الفاتورة؟');
 
     const confirmMessage = newStatus === 'ISSUED'
-      ? t('This will finalize the invoice, post accounting entries, and submit it to ZATCA (Fatoora).', 'سيتم اعتماد الفاتورة وترحيل القيود المحاسبية وإرسالها تلقائياً إلى هيئة الزكاة (فاتورة).')
+      ? t('This will finalize the invoice, record accounting entries, and submit it directly to ZATCA. Once submitted, it cannot be edited or deleted.', 'سيتم اعتماد الفاتورة وترحيل القيود المحاسبية وإرسالها مباشرة إلى هيئة الزكاة. لا يمكن التعديل أو الحذف بعد الإرسال.')
       : isPaid
       ? t('This will mark the invoice as PAID and post journal entries to your General Ledger.', 'سيتم تحديد الفاتورة كمدفوعة وتسجيل قيود السداد في دفتر الاستاد.')
       : t('This will void the tax invoice. Are you sure?', 'سيتم إلغاء هذه الفاتورة الضريبية. هل أنت تأكد؟');
@@ -172,8 +172,8 @@ export function InvoiceDetail({ id }: { id: string }) {
         );
       } else if (zatcaAutoCleared) {
         showAlert.success(
-          t('Issued & Cleared by ZATCA!', 'تم الإصدار والاعتماد من الزكاة!'),
-          t('Invoice was finalized and cleared by ZATCA (Fatoora).', 'تم اعتماد الفاتورة وإرسالها بنجاح إلى هيئة الزكاة (فاتورة).')
+          t('Invoice Cleared by ZATCA!', 'تم اعتماد الفاتورة من هيئة الزكاة!'),
+          t('Your tax invoice has been officially approved and stamped by ZATCA.', 'تم اعتماد وختم الفاتورة الضريبية رسمياً من هيئة الزكاة والضريبة والجمارك.')
         );
       } else {
         showAlert.toast(t('Invoice issued successfully!', 'تم إصدار الفاتورة بنجاح!'));
@@ -233,8 +233,8 @@ export function InvoiceDetail({ id }: { id: string }) {
       return;
     }
     const confirmed = await showAlert.confirm(
-      t('Submit this invoice to ZATCA (Fatoora)?', 'هل تريد إرسال هذه الفاتورة إلى هيئة الزكاة (فاتورة)؟'),
-      t('Submit to ZATCA', 'إرسال إلى الزكاة'),
+      t('Once submitted to ZATCA, this tax invoice is finalized and cannot be edited or deleted.', 'بمجرد إرسال الفاتورة إلى هيئة الزكاة، لا يمكن تعديلها أو حذفها.'),
+      t('Submit Invoice to ZATCA?', 'إرسال الفاتورة إلى هيئة الزكاة؟'),
     );
     if (!confirmed) return;
     try {
@@ -249,8 +249,8 @@ export function InvoiceDetail({ id }: { id: string }) {
         await refetch();return;
       }
       showAlert.success(
-        t('Invoice Cleared by ZATCA!', 'تم اعتماد الفاتورة من الزكاة!'),
-        t('Your tax invoice has been officially approved and stamped by ZATCA (Fatoora).', 'تم اعتماد وختم الفاتورة الضريبية رسمياً من هيئة الزكاة (فاتورة).'),
+        t('Invoice Cleared by ZATCA!', 'تم اعتماد الفاتورة من هيئة الزكاة!'),
+        t('Your tax invoice has been officially approved and stamped by ZATCA.', 'تم اعتماد وختم الفاتورة الضريبية رسمياً من هيئة الزكاة والضريبة والجمارك.'),
       );
       await refetch();
     } catch (err: any) {
