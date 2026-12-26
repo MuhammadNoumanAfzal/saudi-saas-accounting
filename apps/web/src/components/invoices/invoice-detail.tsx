@@ -207,7 +207,7 @@ export function InvoiceDetail({ id }: { id: string }) {
       return;
     }
     const confirmed = await showAlert.confirm(
-      t('Submit this signed invoice to ZATCA sandbox gateway?', 'هل تريد إرسال هذه الفاتورة الموقعة إلى بوابة الزكاة التجريبية؟'),
+      t('Submit this signed invoice to ZATCA Live Production (Fatoora) gateway?', 'هل تريد إرسال هذه الفاتورة الموقعة إلى بوابة فاتورة الإنتاجية (هيئة الزكاة)؟'),
       t('Submit to ZATCA', 'إرسال إلى الزكاة'),
     );
     if (!confirmed) return;
@@ -216,7 +216,7 @@ export function InvoiceDetail({ id }: { id: string }) {
       const data = await customFetch<any>(`/api/organizations/${orgId}/zatca/invoices/${id}/submit`, {
         method: 'POST',
         responseType: 'json',
-        body: JSON.stringify({ envMode: 'sandbox' }),
+        body: JSON.stringify({ envMode: 'production' }),
       });
       if(!['ACCEPTED','ACCEPTED_WITH_WARNINGS'].includes(data?.status)){
         showAlert.warning('ZATCA submission queued',`Status: ${data?.status||'QUEUED'}. Check submission history for the gateway outcome.`);
