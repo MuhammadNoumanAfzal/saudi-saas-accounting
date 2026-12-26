@@ -290,6 +290,15 @@ export function InvoiceCreateSheet({
                   method: 'PATCH',
                   body: JSON.stringify({ status: 'ISSUED' }),
                 });
+                // Auto-submit to ZATCA (Fatoora) in 1 click if connected
+                try {
+                  await customFetch(`/api/organizations/${orgId}/zatca/invoices/${invoiceId}/submit`, {
+                    method: 'POST',
+                    body: JSON.stringify({ envMode: 'production' }),
+                  });
+                } catch {
+                  // Issued successfully; user can retry ZATCA from Invoice Detail if not connected
+                }
               } catch {
                 // Saved as draft if issue fails
               } finally {
@@ -321,6 +330,15 @@ export function InvoiceCreateSheet({
                   method: 'PATCH',
                   body: JSON.stringify({ status: 'ISSUED' }),
                 });
+                // Auto-submit to ZATCA (Fatoora) in 1 click if connected
+                try {
+                  await customFetch(`/api/organizations/${orgId}/zatca/invoices/${created.id}/submit`, {
+                    method: 'POST',
+                    body: JSON.stringify({ envMode: 'production' }),
+                  });
+                } catch {
+                  // Issued successfully; user can retry ZATCA from Invoice Detail if not connected
+                }
               } catch {
                 // Saved as draft if issue fails
               } finally {
@@ -771,8 +789,8 @@ export function InvoiceCreateSheet({
               className="bg-[#027C45] hover:bg-[#026437] text-white"
             >
               {isSubmitting && submitMode === 'ISSUED'
-                ? t('Issuing...', 'جاري الإصدار...')
-                : t('Issue Tax Invoice', 'إصدار الفاتورة الضريبية')}
+                ? t('Issuing & Submitting...', 'جاري الإصدار والإرسال...')
+                : t('Issue & Submit to ZATCA', 'إصدار وإرسال للزكاة')}
             </Button>
           </div>
         </form>

@@ -316,7 +316,7 @@ export function ZatcaSettings() {
           {/* Production Environment Badge */}
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#027C45] border border-emerald-200 shrink-0">
             <ShieldCheck className="w-3.5 h-3.5" />
-            {t('ZATCA Phase 2 · Production', 'المرحلة الثانية · الإنتاج')}
+            {t('ZATCA Phase 2 · Live', 'المرحلة الثانية · مباشر')}
           </span>
         </div>
 

@@ -117,11 +117,15 @@ export function InvoiceDetail({ id }: { id: string }) {
     const isPaid = newStatus === 'PAID';
     const isCancelled = newStatus === 'CANCELLED';
 
-    const confirmTitle = newStatus === 'ISSUED' ? 'Issue document?' : isPaid
+    const confirmTitle = newStatus === 'ISSUED'
+      ? t('Issue & Submit to ZATCA?', 'إصدار وإرسال إلى الزكاة؟')
+      : isPaid
       ? t('Record Payment?', 'هل تريد تسجيل السداد؟')
       : t('Cancel Invoice?', 'هل تريد إلغاء الفاتورة؟');
 
-    const confirmMessage = newStatus === 'ISSUED' ? 'Issue this document and post its accounting entries?' : isPaid
+    const confirmMessage = newStatus === 'ISSUED'
+      ? t('This will finalize the invoice, post accounting entries, and submit it to ZATCA (Fatoora).', 'سيتم اعتماد الفاتورة وترحيل القيود المحاسبية وإرسالها تلقائياً إلى هيئة الزكاة (فاتورة).')
+      : isPaid
       ? t('This will mark the invoice as PAID and post journal entries to your General Ledger.', 'سيتم تحديد الفاتورة كمدفوعة وتسجيل قيود السداد في دفتر الاستاد.')
       : t('This will void the tax invoice. Are you sure?', 'سيتم إلغاء هذه الفاتورة الضريبية. هل أنت تأكد؟');
 
@@ -135,6 +139,23 @@ export function InvoiceDetail({ id }: { id: string }) {
         invoiceId: id,
         data: { status: newStatus as any }
       });
+
+      let zatcaAutoCleared = false;
+      if (newStatus === 'ISSUED') {
+        try {
+          const zRes = await customFetch<any>(`/api/organizations/${orgId}/zatca/invoices/${id}/submit`, {
+            method: 'POST',
+            responseType: 'json',
+            body: JSON.stringify({ envMode: 'production' }),
+          });
+          if (['ACCEPTED', 'ACCEPTED_WITH_WARNINGS'].includes(zRes?.status)) {
+            zatcaAutoCleared = true;
+          }
+        } catch {
+          // Issued cleanly; user can manually retry Submit to ZATCA if needed
+        }
+      }
+
       await refetch();
       queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey(orgId) });
       if (linkedInvoice?.originalInvoiceId) queryClient.invalidateQueries({ queryKey: getGetInvoiceQueryKey(orgId, linkedInvoice.originalInvoiceId) });
@@ -149,8 +170,13 @@ export function InvoiceDetail({ id }: { id: string }) {
           t('Invoice Cancelled', 'تم إلغاء الفاتورة'),
           t('Tax invoice has been voided successfully.', 'تم إلغاء الفاتورة الضريبية بنجاح.')
         );
+      } else if (zatcaAutoCleared) {
+        showAlert.success(
+          t('Issued & Cleared by ZATCA!', 'تم الإصدار والاعتماد من الزكاة!'),
+          t('Invoice was finalized and cleared by ZATCA (Fatoora).', 'تم اعتماد الفاتورة وإرسالها بنجاح إلى هيئة الزكاة (فاتورة).')
+        );
       } else {
-        showAlert.toast(t('Invoice status updated successfully!', 'تم تحديث حالة الفاتورة بنجاح!'));
+        showAlert.toast(t('Invoice issued successfully!', 'تم إصدار الفاتورة بنجاح!'));
       }
     } catch (err: any) {
       showAlert.error(t('Error', 'خطأ'), getErrorMessage(err, t('Failed to update invoice status', 'فشل تحديث حالة الفاتورة')));
@@ -207,7 +233,7 @@ export function InvoiceDetail({ id }: { id: string }) {
       return;
     }
     const confirmed = await showAlert.confirm(
-      t('Submit this signed invoice to ZATCA Live Production (Fatoora) gateway?', 'هل تريد إرسال هذه الفاتورة الموقعة إلى بوابة فاتورة الإنتاجية (هيئة الزكاة)؟'),
+      t('Submit this invoice to ZATCA (Fatoora)?', 'هل تريد إرسال هذه الفاتورة إلى هيئة الزكاة (فاتورة)؟'),
       t('Submit to ZATCA', 'إرسال إلى الزكاة'),
     );
     if (!confirmed) return;
@@ -513,7 +539,7 @@ export function InvoiceDetail({ id }: { id: string }) {
                 className="h-9 px-4 text-xs gap-1.5 bg-[#027C45] hover:bg-[#026638] text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap"
               >
                 <ShieldCheck size={14} />
-                <span>{t('Finalize / Issue', 'إصدار')}</span>
+                <span>{t('Issue & Submit to ZATCA', 'إصدار وإرسال للزكاة')}</span>
               </Button>
 
               <Button
