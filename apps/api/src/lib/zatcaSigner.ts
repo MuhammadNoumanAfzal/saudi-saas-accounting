@@ -144,7 +144,7 @@ function addSignatureExtension(unsignedXml: string, signature: string, invoiceHa
   return unsignedXml.replace(/<Invoice([^>]*)>/, `<Invoice$1>${extension}`);
 }
 
-export function buildSignedZatcaInvoice(input: ZatcaInvoiceInput): SignedZatcaInvoicePayload {
+export function buildSignedZatcaInvoice(input: ZatcaInvoiceInput, privateKeyPem?: string): SignedZatcaInvoicePayload {
   if (['CREDIT_NOTE', 'DEBIT_NOTE'].includes(input.invoiceType) && (!input.billingReference || !input.adjustmentReason?.trim())) {
     throw new Error('Credit/debit notes require an original invoice reference and adjustment reason.');
   }
@@ -170,7 +170,7 @@ export function buildSignedZatcaInvoice(input: ZatcaInvoiceInput): SignedZatcaIn
   const signer = createSign("sha256");
   signer.update(canonicalXml);
   signer.end();
-  const signature = signer.sign(privateKeyFromEnv()).toString("base64");
+  const signature = signer.sign(privateKeyPem || privateKeyFromEnv()).toString("base64");
   const signedXml = addSignatureExtension(unsignedXml, signature, invoiceHash);
 
   return {

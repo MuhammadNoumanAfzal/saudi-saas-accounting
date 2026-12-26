@@ -429,6 +429,9 @@ router.post("/organizations/:organizationId/zatca/production-csid", async (req, 
       },
     });
 
+    const complianceMeta = (complianceCredential.metadata && typeof complianceCredential.metadata === "object"
+      ? complianceCredential.metadata
+      : {}) as Record<string, unknown>;
     const credential = await saveCredential({
       organizationId,
       envMode,
@@ -437,7 +440,12 @@ router.post("/organizations/:organizationId/zatca/production-csid", async (req, 
       companyName: complianceCredential.companyName,
       data,
       userId: actorId(res),
-      metadata: { endpoint, renewal, complianceRequestId },
+      metadata: {
+        endpoint,
+        renewal,
+        complianceRequestId,
+        ...(complianceMeta.privateKeyEncrypted ? { privateKeyEncrypted: complianceMeta.privateKeyEncrypted } : {}),
+      },
     });
 
     await writeAuditLog({

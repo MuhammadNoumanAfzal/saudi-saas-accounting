@@ -4,7 +4,15 @@ import {existsSync} from 'node:fs';
 import {decryptSecret} from './zatcaGateway';
 import {privateKeyFromEnv} from './zatcaSigner';
 export const submissionError=(message:string,statusCode=409)=>Object.assign(new Error(message),{statusCode,userMessage:message});
-export function inspectSubmissionCertificate(credential:any,vat:string) {
+export function resolveCredentialPrivateKeyPem(credential:any,fallbackComplianceCredential?:any):string|undefined {
+ const encrypted=credential?.metadata?.privateKeyEncrypted||fallbackComplianceCredential?.metadata?.privateKeyEncrypted;
+ if(!encrypted||typeof encrypted!=='string')return undefined;
+ try{
+  const pem=decryptSecret(encrypted);
+  return pem&&pem.includes('PRIVATE KEY')?pem:undefined;
+ }catch{return undefined;}
+}
+export function inspectSubmissionCertificate(credential:any,vat:string,privateKeyPem?:string) {
  if(credential.vat_number!==vat||!/^3\d{13}3$/.test(vat))throw submissionError('Seller VAT and selected CSID VAT do not match.');
  const token=decryptSecret(credential.binary_security_token_encrypted),secret=decryptSecret(credential.secret_encrypted);
  if(!token||!secret)throw submissionError('The selected production CSID is incomplete.');
@@ -30,9 +38,9 @@ export function inspectSubmissionCertificate(credential:any,vat:string) {
  }
  const vats=[...subject.matchAll(/(?:UID|userId|0\.9\.2342\.19200300\.100\.1\.1)\s*=\s*(3\d{13}3)(?!\d)/gi)].map(m=>m[1]);
  if(!vats.length||vats.some(v=>v!==vat))throw submissionError('Cannot verify seller VAT against the authentication certificate UID. Check the CSID and OpenSSL runtime.');
- const key=createPrivateKey(privateKeyFromEnv()),publicKey=createPublicKey(key).export({type:'spki',format:'der'});
+ const key=createPrivateKey(privateKeyPem||privateKeyFromEnv()),publicKey=createPublicKey(key).export({type:'spki',format:'der'});
  if(key.asymmetricKeyType!=='ec'||key.asymmetricKeyDetails?.namedCurve!=='secp256k1'||!publicKey.equals(cert.publicKey.export({type:'spki',format:'der'})))throw submissionError('The configured signing key does not match this CSID.');
  const expectedRef=process.env.ZATCA_PRIVATE_KEY_REF||(process.env.ZATCA_PRIVATE_KEY_PEM?'ZATCA_PRIVATE_KEY_PEM':null);
- if(credential.private_key_ref&&credential.private_key_ref!==expectedRef)throw submissionError('This CSID references a different signing device key.');
+ if(!privateKeyPem&&credential.private_key_ref&&credential.private_key_ref!==expectedRef)throw submissionError('This CSID references a different signing device key.');
  return cert.fingerprint256;
 }

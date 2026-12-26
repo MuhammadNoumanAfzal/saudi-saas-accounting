@@ -4,7 +4,7 @@ import {loadPlanAccess} from './planAccess';
 import {recurringTransaction} from './recurringInvoices';
 import {buildSignedPayloadForInvoice,loadOrganizationContext,sellerFromContext} from './zatcaInvoicePayload';
 import {zatcaRequest,baseUrlFor,joinUrl} from './zatcaGateway';
-import {inspectSubmissionCertificate,submissionError} from './zatcaCertificate';
+import {inspectSubmissionCertificate,resolveCredentialPrivateKeyPem,submissionError} from './zatcaCertificate';
 import {classifyZatcaResponse,clearedQr,clearedXmlMatches,retryDelay,type SubmissionType} from './zatcaAcceptance';
 
 export const submissionRoles=['owner','admin','accountant','sales'];
@@ -26,12 +26,18 @@ export async function submissionPreflight(org:string,branch:string|null,invoiceI
  if(branch&&context.branch?.status!=='ACTIVE')throw submissionError('Selected branch is inactive.');
  const creds=await pool.query("select * from zatca_credentials where organization_id=$1 and environment=$2 and credential_type='production' and status='ACTIVE'",[org,env]);
  const credential=creds.rows[0];if(!credential)throw submissionError('Issue a production CSID for this environment first.');
- const fingerprint=inspectSubmissionCertificate(credential,vat);
+ let complianceCred:any=null;
+ if(!credential.metadata?.privateKeyEncrypted){
+  const comp=await pool.query("select metadata from zatca_credentials where organization_id=$1 and environment=$2 and credential_type='compliance' order by updated_at desc limit 1",[org,env]);
+  complianceCred=comp.rows[0]||null;
+ }
+ const privateKeyPem=resolveCredentialPrivateKeyPem(credential,complianceCred);
+ const fingerprint=inspectSubmissionCertificate(credential,vat,privateKeyPem);
  const endpoint=new URL(baseUrlFor(env as any));
  if(endpoint.protocol!=='https:'||endpoint.hostname!=='gw-fatoora.zatca.gov.sa')throw submissionError('Gateway must use the official HTTPS ZATCA host.');
  const expectedPath=env==='production'?'/e-invoicing/core':env==='simulation'?'/e-invoicing/simulation':'/e-invoicing/developer-portal';
  if(endpoint.pathname.replace(/\/$/,'')!==expectedPath)throw submissionError('Gateway URL does not match the selected environment.');
- return {invoice,credential,fingerprint,vat,type:((invoice.original_type||invoice.invoice_type)==='STANDARD'?'CLEARANCE':'REPORTING') as SubmissionType};
+ return {invoice,credential,fingerprint,vat,privateKeyPem,type:((invoice.original_type||invoice.invoice_type)==='STANDARD'?'CLEARANCE':'REPORTING') as SubmissionType};
 }
 export async function enqueueSubmissions(org:string,branch:string|null,env:string,actor:string,ids:string[],key:string,mode='BULK') {
  const ordered=[...new Set(ids)].sort();if(!ordered.length||ordered.length>50||ordered.length!==ids.length)throw submissionError('Select 1-50 distinct invoices.',400);
@@ -103,7 +109,7 @@ export async function processSubmission(id?:string) {
    await pool.query("update zatca_submission_items set state='UNCERTAIN',uncertain_outcome=true,lease_until=null,last_error='Historical submission outcome cannot be verified. Review old logs before any resubmission.' where id=$1 and state='PREPARING' and lease_token=$2",[claim.id,token]);return true;
   }
   if(claim.signed_payload&&claim.certificate_fingerprint!==current.fingerprint)throw submissionError('Certificate changed after payload preparation. Review this submission before retrying.');
-  const signed=claim.signed_payload||await buildSignedPayloadForInvoice(claim.organization_id,claim.invoice_id);
+  const signed=claim.signed_payload||await buildSignedPayloadForInvoice(claim.organization_id,claim.invoice_id,current.privateKeyPem);
   const payload={uuid:signed.uuid,invoiceHash:signed.invoiceHash,invoice:signed.invoice};
   if(!clearedXmlMatches(payload.invoice,payload.uuid,current.vat))throw submissionError('Signed payload UUID/seller VAT does not match this job or exceeds the safe XML size limit.');
   const path=current.type==='CLEARANCE'?(process.env.ZATCA_CLEARANCE_PATH||'/invoices/clearance/single'):(process.env.ZATCA_REPORTING_PATH||'/invoices/reporting/single');

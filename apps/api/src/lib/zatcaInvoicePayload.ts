@@ -32,7 +32,7 @@ export function sellerFromContext(context: Awaited<ReturnType<typeof loadOrganiz
   };
 }
 
-export async function buildSignedPayloadForInvoice(organizationId: string, invoiceId: string) {
+export async function buildSignedPayloadForInvoice(organizationId: string, invoiceId: string, privateKeyPem?: string) {
   const invoiceRows = await db
     .select()
     .from(invoicesTable)
@@ -87,6 +87,6 @@ export async function buildSignedPayloadForInvoice(organizationId: string, invoi
       lineTotal: item.lineTotal,
     })),
     invoiceCounterValue: invoice.invoiceNumber.replace(/\D/g, "") || 1,
-  });
+  }, privateKeyPem);
 }
 
