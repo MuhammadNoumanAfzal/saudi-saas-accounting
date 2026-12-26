@@ -249,8 +249,8 @@ export function InvoiceDetail({ id }: { id: string }) {
         await refetch();return;
       }
       showAlert.success(
-        t('ZATCA submission accepted', 'تم قبول إرسال الزكاة'),
-        `${data?.submissionType || 'SUBMITTED'} - ${data?.zatcaStatus || data?.status || 'Accepted'}`,
+        t('Invoice Cleared by ZATCA!', 'تم اعتماد الفاتورة من الزكاة!'),
+        t('Your tax invoice has been officially approved and stamped by ZATCA (Fatoora).', 'تم اعتماد وختم الفاتورة الضريبية رسمياً من هيئة الزكاة (فاتورة).'),
       );
       await refetch();
     } catch (err: any) {
@@ -491,17 +491,19 @@ export function InvoiceDetail({ id }: { id: string }) {
             </DropdownMenu>
           )}
 
-          {/* Submit to ZATCA Button */}
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={zatcaSubmitting || invoice.status === 'DRAFT' || invoice.status === 'CANCELLED' || (String(invoice.invoiceType).includes('NOTE') && !linkedInvoice?.originalInvoiceId)}
-            onClick={handleSubmitToZatca}
-            className="h-9 px-4 text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-50"
-          >
-            {zatcaSubmitting ? <Clock size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
-            <span>{t('Submit to ZATCA', 'إرسال للزكاة')}</span>
-          </Button>
+          {/* Submit to ZATCA Button (only when issued/unsubmitted — hidden once Cleared/Submitted or Draft/Cancelled) */}
+          {!['DRAFT', 'CANCELLED', 'CLEARED', 'SUBMITTED'].includes(invoice.status) && (
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={zatcaSubmitting || (String(invoice.invoiceType).includes('NOTE') && !linkedInvoice?.originalInvoiceId)}
+              onClick={handleSubmitToZatca}
+              className="h-9 px-4 text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-50"
+            >
+              {zatcaSubmitting ? <Clock size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
+              <span>{t('Submit to ZATCA', 'إرسال للزكاة')}</span>
+            </Button>
+          )}
 
           {/* Mark as Paid Action */}
           {invoice.invoiceType !== 'CREDIT_NOTE' && invoice.status !== 'DRAFT' && invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
@@ -638,9 +640,9 @@ export function InvoiceDetail({ id }: { id: string }) {
                     <QRCodeSVG value={invoice.zatcaQrCode} size={90} level="M" />
                     <span className="text-[9px] font-bold font-mono text-slate-600 mt-1 flex items-center gap-0.5">
                       <ShieldCheck size={11} className="text-emerald-600" />
-                      {(invoice as any).zatcaStatus === 'CLEARED' || (invoice as any).zatcaStatus === 'REPORTED'
+                      {['CLEARED', 'SUBMITTED'].includes(invoice.status) || (invoice as any).zatcaStatus === 'CLEARED' || (invoice as any).zatcaStatus === 'REPORTED'
                         ? t('ZATCA Cleared ✓', 'معتمدة من الزكاة ✓')
-                        : t('ZATCA QR (Ready to Submit)', 'جاهزة للإرسال للزكاة')}
+                        : t('ZATCA QR (Pending Submit)', 'جاهزة للإرسال للزكاة')}
                     </span>
                   </div>
                 )
