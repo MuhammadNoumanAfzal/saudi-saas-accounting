@@ -126,19 +126,17 @@ export function TrendChart({ analytics, isRtl }: TrendChartProps) {
       </CardHeader>
 
       <CardContent className="p-6 space-y-5">
-        {/* Dynamic Tooltip Bar */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-muted/40 border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-2">
-            <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+        {/* Dynamic Tooltip Bar (fixed min-height & nowrap to prevent layout shift / trembling on hover) */}
+        <div className="p-3 sm:px-4 sm:py-3 min-h-[52px] rounded-xl bg-muted/40 border border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shadow-xs">
+          <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+            <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0" />
             <span className="text-xs font-bold text-foreground">
-              {hoveredIdx !== null
-                ? `${t('Month:', 'الشهر:')} ${activeMonthLabel}`
-                : `${t('Latest Month:', 'الشهر الحالي:')} ${activeMonthLabel}`}
+              {t('Month:', 'الشهر:')} {activeMonthLabel}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-mono">
-            <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
               <span className="text-muted-foreground font-sans text-xs">{t('Revenue:', 'الإيراد:')}</span>
               <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -146,7 +144,7 @@ export function TrendChart({ analytics, isRtl }: TrendChartProps) {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
               <span className="text-muted-foreground font-sans text-xs">{t('Expenses:', 'المصروف:')}</span>
               <span className="font-extrabold text-amber-600 dark:text-amber-400">
@@ -154,12 +152,12 @@ export function TrendChart({ analytics, isRtl }: TrendChartProps) {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 border-l border-border pl-4 rtl:pl-0 rtl:pr-4 rtl:border-r">
+            <div className="flex items-center gap-1.5 whitespace-nowrap border-l border-border pl-3 rtl:pl-0 rtl:pr-3 rtl:border-r">
               <span className="text-muted-foreground font-sans text-xs">{t('Net:', 'الصافي:')}</span>
               <span className={cn('font-black', activeNet >= 0 ? 'text-primary' : 'text-destructive')}>
                 {formatCurrency(activeNet, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
               </span>
-              <span className="text-[10px] font-sans font-bold px-1.5 py-0.2 rounded bg-muted text-foreground ml-1">
+              <span className="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-muted text-foreground ml-1">
                 {activeMargin}%
               </span>
             </div>
@@ -197,7 +195,7 @@ export function TrendChart({ analytics, isRtl }: TrendChartProps) {
                         style={{ height: `${revHeight}px` }}
                       >
                         {isHovered && rev > 0 && (
-                          <div className="absolute -top-7 left-1/2 -translate-x-1/2 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-card px-1 rounded shadow-xs border whitespace-nowrap">
+                          <div className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-card px-1 rounded shadow-xs border whitespace-nowrap">
                             {formatCurrency(rev, 'SAR', isRtl ? 'ar-SA' : 'en-US')}
                           </div>
                         )}
